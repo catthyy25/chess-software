@@ -27,4 +27,17 @@ public record Square(File file, Rank rank) {
     private static Rank rankIn(char c) {
         return Arrays.stream(Rank.values()).filter(rank -> rank.symbol() == c).findFirst().orElseThrow();
     }
+
+    public static Square towards(Square from, Square to) {
+        return Square.of(from.fileIndex() + Integer.compare(to.fileIndex(), from.fileIndex()),
+                from.rankIndex() + Integer.compare(to.rankIndex(), from.rankIndex()));
+    }
+
+    private int fileIndex() {
+        return file.ordinal();
+    }
+
+    private int rankIndex() {
+        return rank.ordinal();
+    }
 }

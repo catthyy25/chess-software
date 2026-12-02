@@ -57,4 +57,13 @@ public record Board(Map<Square, Piece> pieces) {
                 entry(Square.of("h8"), Piece.BlackRook)
         );
     }
+
+    public boolean isPathClear(Square from, Square to) {
+        Square next = Square.towards(from, to);
+        return next.equals(to) || (isEmpty(next) && isPathClear(next, to));
+    }
+
+    private boolean isEmpty(Square square) {
+        return !pieces.containsKey(square);
+    }
 }
