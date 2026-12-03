@@ -20,4 +20,8 @@ public class State {
     public Set<CastlingRight> castlingRights() {
         return castlingRights;
     }
+
+    public State next() {
+        return new State(side.opposite(), castlingRights);
+    }
 }
