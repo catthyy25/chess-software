@@ -63,7 +63,11 @@ public record Board(Map<Square, Piece> pieces) {
         return next.equals(to) || (isEmpty(next) && isPathClear(next, to));
     }
 
-    private boolean isEmpty(Square square) {
+    public boolean isEmpty(Square square) {
         return !pieces.containsKey(square);
+    }
+
+    public Piece pieceAt(Square square) {
+        return pieces.get(square);
     }
 }

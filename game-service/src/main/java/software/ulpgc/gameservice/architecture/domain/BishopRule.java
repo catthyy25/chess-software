@@ -11,15 +11,6 @@ public class BishopRule implements Rule {
     }
 
     private boolean isDiagonal(Move move) {
-        return fileDistance(move) == rankDistance(move);
+        return move.fileDistance() == move.rankDistance();
     }
-
-    private int fileDistance(Move move) {
-        return Math.abs(move.from().file().ordinal() - move.to().file().ordinal());
-    }
-
-    private int rankDistance(Move move) {
-        return Math.abs(move.from().rank().ordinal() - move.to().rank().ordinal());
-    }
-
 }
