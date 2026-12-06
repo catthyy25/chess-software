@@ -1,5 +1,9 @@
 package software.ulpgc.gameservice.architecture.model;
 
+import software.ulpgc.gameservice.architecture.model.board.Color;
+
+import java.util.Set;
+
 public record Position(Board board, State state) {
 
     public Position apply(Move move) {
@@ -13,4 +17,9 @@ public record Position(Board board, State state) {
                 .map(right -> moved.move(right.rookFrom(), right.rookTo()))
                 .orElse(moved);
     }
+
+    public static Position initial() {
+        return new Position(Board.initial(), new State(Color.White, Set.of(CastlingRight.values())));
+    }
+
 }

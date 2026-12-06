@@ -12,16 +12,9 @@ public class RetrieveGameOperation implements UseCase {
 
     @Override
     public Output execute(Input input) {
-        return new Output() {
-            @Override
-            public int status() {
-                return 200;
-            }
-
-            @Override
-            public byte[] result() {
-                return store.load(input.get("id")).getBytes();
-            }
-        };
+        String id = input.get("id");
+        return store.exists(id)
+                ? new Response(200, store.load(id).getBytes())
+                : new Response(404, "Partida no encontrada".getBytes());
     }
 }

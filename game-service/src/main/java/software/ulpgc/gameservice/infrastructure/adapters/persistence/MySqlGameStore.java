@@ -12,4 +12,9 @@ public class MySqlGameStore implements GameStore {
     public void save(String id, String game) {
 
     }
+
+    @Override
+    public boolean exists(String id) {
+        return false;
+    }
 }

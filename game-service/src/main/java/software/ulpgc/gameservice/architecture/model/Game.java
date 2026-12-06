@@ -22,4 +22,12 @@ public class Game implements Iterable<Position> {
     public Stream<Position> stream() {
         return positions.stream();
     }
+
+    public Position last() {
+        return positions.get(positions.size()-1);
+    }
+
+    public Game with(Position position) {
+        return new Game(Stream.concat(positions.stream(), Stream.of(position)).toList());
+    }
 }

@@ -29,10 +29,17 @@ public class FileGameStore implements GameStore {
     @Override
     public void save(String id, String game) {
         try {
-            Files.write(toFile(id).toPath(), game.getBytes());
+            File file = toFile(id);
+            Files.createDirectories(file.getParentFile().toPath());
+            Files.write(file.toPath(), game.getBytes());
         } catch (IOException e) {
             throw new RuntimeException(e);
         }
+    }
+
+    @Override
+    public boolean exists(String id) {
+        return toFile(id).exists();
     }
 
     private File toFile(String id) {
