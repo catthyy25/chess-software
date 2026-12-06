@@ -28,4 +28,18 @@ public class CreatePlayerOperationTest {
         UseCase.Input input = key -> key.equals("name") ? "Ana" : "";
         assertThat(operation.execute(input).status()).isEqualTo(201);
     }
+
+    @Test
+    @DisplayName("Con email mal escrito devuelve 400")
+    void shouldRejectInvalidEmail() {
+        UseCase.Input input = key -> key.equals("name") ? "Ana" : key.equals("email") ? "no-es-email" : "";
+        assertThat(operation.execute(input).status()).isEqualTo(400);
+    }
+
+    @Test
+    @DisplayName("Con email correcto devuelve 201")
+    void shouldAcceptValidEmail() {
+        UseCase.Input input = key -> key.equals("name") ? "Ana" : key.equals("email") ? "ana@mail.com" : "";
+        assertThat(operation.execute(input).status()).isEqualTo(201);
+    }
 }
