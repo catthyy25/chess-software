@@ -5,6 +5,7 @@ import io.javalin.config.JavalinConfig;
 import io.javalin.http.Context;
 import software.ulpgc.playerservice.architecture.UseCase;
 import software.ulpgc.playerservice.architecture.ports.PlayerStore;
+import software.ulpgc.playerservice.architecture.usecases.CreateGuestOperation;
 import software.ulpgc.playerservice.architecture.usecases.CreatePlayerOperation;
 import software.ulpgc.playerservice.architecture.usecases.RetrievePlayerOperation;
 import software.ulpgc.playerservice.infrastructure.adapters.JavalinContextInput;
@@ -23,6 +24,7 @@ public class Main {
     private static void init(JavalinConfig config) {
         config.routes.post("/players", c -> execute(c, new CreatePlayerOperation(store, new JsonPlayerSerializer())));
         config.routes.get("/players/{id}", c -> execute(c, new RetrievePlayerOperation(store)));
+        config.routes.post("/players/guest", c -> execute(c, new CreateGuestOperation(store, new JsonPlayerSerializer())));
     }
 
     private static void execute(Context context, UseCase usecase) {
