@@ -1,4 +1,4 @@
-package software.ulpgc.gameservice.architecture.domain;
+package software.ulpgc.gameservice.architecture.domain.pieces;
 
 import software.ulpgc.gameservice.architecture.model.Board;
 import software.ulpgc.gameservice.architecture.model.Move;

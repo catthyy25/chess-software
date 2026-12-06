@@ -1,5 +1,8 @@
 package software.ulpgc.gameservice.architecture.domain;
 
+import software.ulpgc.gameservice.architecture.domain.pieces.PieceRule;
+import software.ulpgc.gameservice.architecture.domain.special.CastlingRule;
+import software.ulpgc.gameservice.architecture.domain.special.EnPassantRule;
 import software.ulpgc.gameservice.architecture.exceptions.MoveException;
 import software.ulpgc.gameservice.architecture.model.Board;
 import software.ulpgc.gameservice.architecture.model.Move;
@@ -8,19 +11,11 @@ import software.ulpgc.gameservice.architecture.model.State;
 import software.ulpgc.gameservice.architecture.model.board.Color;
 import software.ulpgc.gameservice.architecture.model.board.Piece;
 
-import java.util.Map;
-
 public class MoveValidator {
-    private final Map<Character, Rule> rules = Map.of(
-            'p', new PawnRule(),
-            'n', new KnightRule(),
-            'b', new BishopRule(),
-            'r', new RookRule(),
-            'q', new QueenRule(new RookRule(), new BishopRule()),
-            'k', new KingRule()
-    );
+    private final PieceRule rules = new PieceRule();
     private final CastlingRule castling = new CastlingRule();
     private final EnPassantRule enPassant = new EnPassantRule();
+    private final CheckDetector check = new CheckDetector(rules);
 
     public void validate(Position position, Move move) throws MoveException {
         Board board = position.board();
@@ -28,12 +23,10 @@ public class MoveValidator {
         if (piece == null) throw new MoveException("No hay ninguna pieza en la casilla de origen");
         if (!isTurnOf(piece, position.state())) throw new MoveException("No es tu turno");
         if (capturesOwnPiece(board, move, piece)) throw new MoveException("No puedes capturar una pieza tuya");
-        if (!ruleFor(piece).allows(board, move) && !castling.allows(position, move) && !enPassant.allows(position, move))
+        if (!rules.of(piece).allows(board, move) && !castling.allows(position, move) && !enPassant.allows(position, move))
             throw new MoveException("Movimiento no permitido para " + piece);
-    }
-
-    private Rule ruleFor(Piece piece) {
-        return rules.get(Character.toLowerCase(piece.symbol()));
+        if (check.isInCheck(position.apply(move).board(), position.state().side()))
+            throw new MoveException("No puedes dejar a tu rey en jaque");
     }
 
     private boolean capturesOwnPiece(Board board, Move move, Piece piece) {

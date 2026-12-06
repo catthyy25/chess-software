@@ -1,4 +1,4 @@
-package software.ulpgc.gameservice.architecture.domain;
+package software.ulpgc.gameservice.architecture.domain.special;
 
 import software.ulpgc.gameservice.architecture.model.Move;
 import software.ulpgc.gameservice.architecture.model.Position;

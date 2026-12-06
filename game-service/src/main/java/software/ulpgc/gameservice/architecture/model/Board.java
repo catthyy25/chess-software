@@ -1,10 +1,12 @@
 package software.ulpgc.gameservice.architecture.model;
 
+import software.ulpgc.gameservice.architecture.model.board.Color;
 import software.ulpgc.gameservice.architecture.model.board.Piece;
 import software.ulpgc.gameservice.architecture.model.board.Square;
 
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Optional;
 
 import static java.util.Map.entry;
 
@@ -82,4 +84,13 @@ public record Board(Map<Square, Piece> pieces) {
         newPieces.put(square, piece);
         return new Board(Map.copyOf(newPieces));
     }
+
+    public Optional<Square> kingOf(Color color) {
+        return pieces.entrySet().stream()
+                .filter(entry -> entry.getValue().isKing())
+                .filter(entry -> entry.getValue().isWhite() == (color == Color.White))
+                .map(Map.Entry::getKey)
+                .findFirst();
+    }
+
 }

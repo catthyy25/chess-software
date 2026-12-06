@@ -2,8 +2,8 @@ package tests;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import software.ulpgc.gameservice.architecture.domain.KnightRule;
-import software.ulpgc.gameservice.architecture.domain.Rule;
+import software.ulpgc.gameservice.architecture.domain.pieces.KnightRule;
+import software.ulpgc.gameservice.architecture.domain.pieces.Rule;
 import software.ulpgc.gameservice.architecture.model.Board;
 import software.ulpgc.gameservice.architecture.model.Move;
 import software.ulpgc.gameservice.architecture.model.board.Square;
