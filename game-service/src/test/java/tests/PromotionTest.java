@@ -38,4 +38,22 @@ public class PromotionTest {
         Position after = Position.initial().apply(new Move(Square.of("e2"), Square.of("e4")));
         assertThat(after.board().pieceAt(Square.of("e4"))).isEqualTo(Piece.WhitePawn);
     }
+
+    @Test
+    @DisplayName("El peón blanco puede coronar a caballo")
+    void shouldPromoteWhitePawnToKnight() {
+        Position position = new Position(new Board(Map.of(Square.of("a7"), Piece.WhitePawn)),
+                new State(Color.White, Set.of()));
+        Position after = position.apply(new Move(Square.of("a7"), Square.of("a8"), 'n'));
+        assertThat(after.board().pieceAt(Square.of("a8"))).isEqualTo(Piece.WhiteKnight);
+    }
+
+    @Test
+    @DisplayName("El peón negro puede coronar a torre")
+    void shouldPromoteBlackPawnToRook() {
+        Position position = new Position(new Board(Map.of(Square.of("h2"), Piece.BlackPawn)),
+                new State(Color.Black, Set.of()));
+        Position after = position.apply(new Move(Square.of("h2"), Square.of("h1"), 'r'));
+        assertThat(after.board().pieceAt(Square.of("h1"))).isEqualTo(Piece.BlackRook);
+    }
 }

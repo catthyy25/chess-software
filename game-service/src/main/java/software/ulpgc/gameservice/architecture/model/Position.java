@@ -18,7 +18,7 @@ public record Position(Board board, State state) {
 
     private Board boardAfter(Move move) {
         Board moved = board.move(move.from(), move.to());
-        return promoted(castled(enPassantCaptured(moved, move), move), move.to());
+        return promoted(castled(enPassantCaptured(moved, move), move), move);
     }
 
     private Board enPassantCaptured(Board moved, Move move) {
@@ -36,8 +36,8 @@ public record Position(Board board, State state) {
                 .orElse(moved);
     }
 
-    private Board promoted(Board moved, Square to) {
-        Piece piece = moved.pieceAt(to);
-        return piece.isPawn() && to.isLastRank() ? moved.place(to, piece.promoted()) : moved;
+    private Board promoted(Board moved, Move move) {
+        Piece piece = moved.pieceAt(move.to());
+        return piece.isPawn() && move.to().isLastRank() ? moved.place(move.to(), piece.promoted(move.promotion())) : moved;
     }
 }

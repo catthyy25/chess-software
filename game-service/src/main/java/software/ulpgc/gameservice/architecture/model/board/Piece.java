@@ -1,5 +1,7 @@
 package software.ulpgc.gameservice.architecture.model.board;
 
+import java.util.Arrays;
+
 public enum Piece {
     WhitePawn('P'), WhiteKnight('N'), WhiteBishop('B'), WhiteRook('R'), WhiteQueen('Q'), WhiteKing('K'),
     BlackPawn('p'), BlackKnight('n'), BlackBishop('b'), BlackRook('r'), BlackQueen('q'), BlackKing('k');
@@ -46,7 +48,11 @@ public enum Piece {
         return this.name().endsWith("King");
     }
 
-    public Piece promoted() {
-        return isWhite() ? Piece.WhiteQueen : Piece.BlackQueen;
+    public Piece promoted(char choice) {
+        return of(isWhite() ? Character.toUpperCase(choice) : Character.toLowerCase(choice));
+    }
+
+    private static Piece of(char symbol) {
+        return Arrays.stream(values()).filter(piece -> piece.symbol == symbol).findFirst().orElseThrow();
     }
 }

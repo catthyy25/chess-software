@@ -39,7 +39,7 @@ public class CoordinateMoveDeserializerTest {
     void shouldRejectWrongLength() {
         assertThatThrownBy(() -> deserializer.deserialize("e2"))
                 .isInstanceOf(MoveException.class);
-        assertThatThrownBy(() -> deserializer.deserialize("e2e4q"))
+        assertThatThrownBy(() -> deserializer.deserialize("e2e4qq"))
                 .isInstanceOf(MoveException.class);
     }
 
@@ -56,4 +56,24 @@ public class CoordinateMoveDeserializerTest {
         assertThatThrownBy(() -> deserializer.deserialize("z9z9"))
                 .isInstanceOf(MoveException.class);
     }
+
+    @Test
+    @DisplayName("Debe leer la pieza elegida al coronar")
+    void shouldDeserializePromotionChoice() throws MoveException {
+        assertThat(deserializer.deserialize("e7e8n").promotion()).isEqualTo('n');
+    }
+
+    @Test
+    @DisplayName("Sin letra de coronación se elige dama")
+    void shouldDefaultPromotionToQueen() throws MoveException {
+        assertThat(deserializer.deserialize("e7e8").promotion()).isEqualTo('q');
+    }
+
+    @Test
+    @DisplayName("Debe rechazar una pieza de coronación que no existe")
+    void shouldRejectInvalidPromotionChoice() {
+        assertThatThrownBy(() -> deserializer.deserialize("e7e8k"))
+                .isInstanceOf(MoveException.class);
+    }
+
 }
