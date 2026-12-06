@@ -45,4 +45,8 @@ public enum Piece {
     public boolean isKing() {
         return this.name().endsWith("King");
     }
+
+    public Piece promoted() {
+        return isWhite() ? Piece.WhiteQueen : Piece.BlackQueen;
+    }
 }

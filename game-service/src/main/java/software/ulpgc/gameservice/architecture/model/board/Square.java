@@ -40,4 +40,8 @@ public record Square(File file, Rank rank) {
     private int rankIndex() {
         return rank.ordinal();
     }
+
+    public boolean isLastRank() {
+        return rank.ordinal() == 0 || rank.ordinal() == 7;
+    }
 }

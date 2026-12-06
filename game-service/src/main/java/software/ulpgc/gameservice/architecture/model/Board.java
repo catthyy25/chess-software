@@ -70,4 +70,10 @@ public record Board(Map<Square, Piece> pieces) {
     public Piece pieceAt(Square square) {
         return pieces.get(square);
     }
+
+    public Board place(Square square, Piece piece) {
+        Map<Square, Piece> newPieces = new HashMap<>(this.pieces);
+        newPieces.put(square, piece);
+        return new Board(Map.copyOf(newPieces));
+    }
 }
