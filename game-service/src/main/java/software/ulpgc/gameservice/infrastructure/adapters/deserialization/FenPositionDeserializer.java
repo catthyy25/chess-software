@@ -1,9 +1,9 @@
-package software.ulpgc.gameservice.infrastructure.adapters.serialization;
+package software.ulpgc.gameservice.infrastructure.adapters.deserialization;
 
 import software.ulpgc.gameservice.architecture.model.Position;
-import software.ulpgc.gameservice.architecture.ports.BoardDeserializer;
-import software.ulpgc.gameservice.architecture.ports.PositionDeserializer;
-import software.ulpgc.gameservice.architecture.ports.StateDeserializer;
+import software.ulpgc.gameservice.architecture.ports.deserialization.BoardDeserializer;
+import software.ulpgc.gameservice.architecture.ports.deserialization.PositionDeserializer;
+import software.ulpgc.gameservice.architecture.ports.deserialization.StateDeserializer;
 
 public class FenPositionDeserializer implements PositionDeserializer {
     private final BoardDeserializer boardDeserializer;

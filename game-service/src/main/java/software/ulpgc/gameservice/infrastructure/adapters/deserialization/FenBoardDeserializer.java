@@ -1,9 +1,9 @@
-package software.ulpgc.gameservice.infrastructure.adapters.serialization;
+package software.ulpgc.gameservice.infrastructure.adapters.deserialization;
 
 import software.ulpgc.gameservice.architecture.model.Board;
 import software.ulpgc.gameservice.architecture.model.board.Piece;
 import software.ulpgc.gameservice.architecture.model.board.Square;
-import software.ulpgc.gameservice.architecture.ports.BoardDeserializer;
+import software.ulpgc.gameservice.architecture.ports.deserialization.BoardDeserializer;
 
 import java.util.Arrays;
 import java.util.HashMap;

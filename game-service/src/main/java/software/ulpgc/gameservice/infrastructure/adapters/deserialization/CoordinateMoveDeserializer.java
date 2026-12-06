@@ -1,8 +1,8 @@
-package software.ulpgc.gameservice.infrastructure.adapters.serialization;
+package software.ulpgc.gameservice.infrastructure.adapters.deserialization;
 
 import software.ulpgc.gameservice.architecture.model.Move;
 import software.ulpgc.gameservice.architecture.model.board.Square;
-import software.ulpgc.gameservice.architecture.ports.MoveDeserializer;
+import software.ulpgc.gameservice.architecture.ports.deserialization.MoveDeserializer;
 
 import java.util.regex.Pattern;
 

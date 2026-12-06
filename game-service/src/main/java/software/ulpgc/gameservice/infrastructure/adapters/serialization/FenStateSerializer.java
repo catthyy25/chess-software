@@ -3,7 +3,7 @@ package software.ulpgc.gameservice.infrastructure.adapters.serialization;
 import software.ulpgc.gameservice.architecture.model.CastlingRight;
 import software.ulpgc.gameservice.architecture.model.State;
 import software.ulpgc.gameservice.architecture.model.board.Color;
-import software.ulpgc.gameservice.architecture.ports.StateSerializer;
+import software.ulpgc.gameservice.architecture.ports.serialization.StateSerializer;
 
 import java.util.Arrays;
 import java.util.Set;

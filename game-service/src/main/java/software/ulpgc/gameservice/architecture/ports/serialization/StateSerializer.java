@@ -1,4 +1,4 @@
-package software.ulpgc.gameservice.architecture.ports;
+package software.ulpgc.gameservice.architecture.ports.serialization;
 
 import software.ulpgc.gameservice.architecture.model.State;
 

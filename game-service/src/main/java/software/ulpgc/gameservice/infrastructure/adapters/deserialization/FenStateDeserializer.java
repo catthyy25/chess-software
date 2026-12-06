@@ -1,9 +1,9 @@
-package software.ulpgc.gameservice.infrastructure.adapters.serialization;
+package software.ulpgc.gameservice.infrastructure.adapters.deserialization;
 
 import software.ulpgc.gameservice.architecture.model.CastlingRight;
 import software.ulpgc.gameservice.architecture.model.State;
 import software.ulpgc.gameservice.architecture.model.board.Color;
-import software.ulpgc.gameservice.architecture.ports.StateDeserializer;
+import software.ulpgc.gameservice.architecture.ports.deserialization.StateDeserializer;
 
 import java.util.Arrays;
 import java.util.Set;
