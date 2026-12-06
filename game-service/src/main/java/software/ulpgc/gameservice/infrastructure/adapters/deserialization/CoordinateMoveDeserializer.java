@@ -1,5 +1,6 @@
 package software.ulpgc.gameservice.infrastructure.adapters.deserialization;
 
+import software.ulpgc.gameservice.architecture.exceptions.MoveException;
 import software.ulpgc.gameservice.architecture.model.Move;
 import software.ulpgc.gameservice.architecture.model.board.Square;
 import software.ulpgc.gameservice.architecture.ports.deserialization.MoveDeserializer;
@@ -10,9 +11,9 @@ public class CoordinateMoveDeserializer implements MoveDeserializer {
     private static final Pattern FORMAT = Pattern.compile("[a-h][1-8][a-h][1-8]");
 
     @Override
-    public Move deserialize(String value) {
+    public Move deserialize(String value) throws MoveException {
         if (!FORMAT.matcher(value).matches())
-            throw new IllegalArgumentException("Invalid move: " + value);
+            throw new MoveException("Formato de movimiento no válido: " + value);
         return new Move(squareIn(value, 0), squareIn(value, 2));
     }
 

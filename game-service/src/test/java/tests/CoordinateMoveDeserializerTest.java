@@ -3,6 +3,7 @@ package tests;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import software.ulpgc.gameservice.architecture.exceptions.MoveException;
 import software.ulpgc.gameservice.architecture.model.Move;
 import software.ulpgc.gameservice.architecture.model.board.Square;
 import software.ulpgc.gameservice.infrastructure.adapters.deserialization.CoordinateMoveDeserializer;
@@ -20,7 +21,7 @@ public class CoordinateMoveDeserializerTest {
 
     @Test
     @DisplayName("Debe deserializar un movimiento en notación de coordenadas")
-    void shouldDeserializeMove() {
+    void shouldDeserializeMove() throws MoveException {
         Move move = deserializer.deserialize("e2e4");
         assertThat(move.from()).isEqualTo(Square.of("e2"));
         assertThat(move.to()).isEqualTo(Square.of("e4"));
@@ -28,7 +29,7 @@ public class CoordinateMoveDeserializerTest {
 
     @Test
     @DisplayName("Debe deserializar un movimiento de caballo")
-    void shouldDeserializeKnightMove() {
+    void shouldDeserializeKnightMove() throws MoveException {
         Move move = deserializer.deserialize("g1f3");
         assertThat(move).isEqualTo(new Move(Square.of("g1"), Square.of("f3")));
     }
@@ -37,22 +38,22 @@ public class CoordinateMoveDeserializerTest {
     @DisplayName("Debe rechazar textos con longitud incorrecta")
     void shouldRejectWrongLength() {
         assertThatThrownBy(() -> deserializer.deserialize("e2"))
-                .isInstanceOf(IllegalArgumentException.class);
+                .isInstanceOf(MoveException.class);
         assertThatThrownBy(() -> deserializer.deserialize("e2e4q"))
-                .isInstanceOf(IllegalArgumentException.class);
+                .isInstanceOf(MoveException.class);
     }
 
     @Test
     @DisplayName("Debe rechazar un texto vacío")
     void shouldRejectEmptyText() {
         assertThatThrownBy(() -> deserializer.deserialize(""))
-                .isInstanceOf(IllegalArgumentException.class);
+                .isInstanceOf(MoveException.class);
     }
 
     @Test
     @DisplayName("Debe rechazar casillas que no existen")
     void shouldRejectInvalidSquares() {
         assertThatThrownBy(() -> deserializer.deserialize("z9z9"))
-                .isInstanceOf(IllegalArgumentException.class);
+                .isInstanceOf(MoveException.class);
     }
 }
