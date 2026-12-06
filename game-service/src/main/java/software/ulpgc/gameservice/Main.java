@@ -4,12 +4,16 @@ import io.javalin.Javalin;
 import io.javalin.config.JavalinConfig;
 import io.javalin.http.Context;
 import software.ulpgc.gameservice.architecture.UseCase;
+import software.ulpgc.gameservice.architecture.domain.CheckDetector;
+import software.ulpgc.gameservice.architecture.domain.CheckmateDetector;
 import software.ulpgc.gameservice.architecture.domain.MoveValidator;
+import software.ulpgc.gameservice.architecture.domain.pieces.PieceRule;
 import software.ulpgc.gameservice.architecture.ports.GameStore;
 import software.ulpgc.gameservice.architecture.ports.deserialization.GameDeserializer;
 import software.ulpgc.gameservice.architecture.ports.serialization.GameSerializer;
 import software.ulpgc.gameservice.architecture.usecases.CreateGameOperation;
 import software.ulpgc.gameservice.architecture.usecases.RetrieveGameOperation;
+import software.ulpgc.gameservice.architecture.usecases.RetrieveStatusOperation;
 import software.ulpgc.gameservice.architecture.usecases.UpdateGameOperation;
 import software.ulpgc.gameservice.infrastructure.adapters.JavalinContextInput;
 import software.ulpgc.gameservice.infrastructure.adapters.deserialization.*;
@@ -34,6 +38,9 @@ public class Main {
         config.routes.get("/games/{id}", c -> execute(c, new RetrieveGameOperation(store)));
         config.routes.put("/games/{id}/{move}", c -> execute(c, new UpdateGameOperation(
                 store, deserializer, serializer, new CoordinateMoveDeserializer(), new MoveValidator())));
+        config.routes.get("/games/{id}/status", c -> execute(c, new RetrieveStatusOperation(store, deserializer,
+                new CheckDetector(new PieceRule()),
+                new CheckmateDetector(new MoveValidator(), new CheckDetector(new PieceRule())))));
     }
 
     private static void execute(Context context, UseCase usecase) {

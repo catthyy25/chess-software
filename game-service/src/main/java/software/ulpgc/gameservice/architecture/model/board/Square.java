@@ -1,6 +1,8 @@
 package software.ulpgc.gameservice.architecture.model.board;
 
 import java.util.Arrays;
+import java.util.stream.IntStream;
+import java.util.stream.Stream;
 
 public record Square(File file, Rank rank) {
 
@@ -47,5 +49,9 @@ public record Square(File file, Rank rank) {
 
     public String name() {
         return "" + file.symbol() + rank.symbol();
+    }
+
+    public static Stream<Square> all() {
+        return IntStream.range(0, 64).mapToObj(index -> Square.of(index % 8, index / 8));
     }
 }
