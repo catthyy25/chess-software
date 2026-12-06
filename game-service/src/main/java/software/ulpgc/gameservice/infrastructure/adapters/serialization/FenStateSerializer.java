@@ -3,6 +3,7 @@ package software.ulpgc.gameservice.infrastructure.adapters.serialization;
 import software.ulpgc.gameservice.architecture.model.CastlingRight;
 import software.ulpgc.gameservice.architecture.model.State;
 import software.ulpgc.gameservice.architecture.model.board.Color;
+import software.ulpgc.gameservice.architecture.model.board.Square;
 import software.ulpgc.gameservice.architecture.ports.serialization.StateSerializer;
 
 import java.util.Arrays;
@@ -12,7 +13,11 @@ import java.util.stream.Collectors;
 public class FenStateSerializer implements StateSerializer {
     @Override
     public String serialize(State state) {
-        return sideOf(state.side()) + " " + castlingRightsOf(state.castlingRights());
+        return sideOf(state.side()) + " " + castlingRightsOf(state.castlingRights()) + " " + enPassantOf(state);
+    }
+
+    private String enPassantOf(State state) {
+        return state.enPassant().map(Square::name).orElse("-");
     }
 
     private String sideOf(Color side) {
@@ -26,4 +31,5 @@ public class FenStateSerializer implements StateSerializer {
                 .collect(Collectors.joining());
         return symbols.isEmpty() ? "-" : symbols;
     }
+
 }

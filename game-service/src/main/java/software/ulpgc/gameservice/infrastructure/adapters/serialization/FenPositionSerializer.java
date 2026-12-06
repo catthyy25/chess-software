@@ -16,6 +16,6 @@ public class FenPositionSerializer implements PositionSerializer {
 
     @Override
     public String serialize(Position position) {
-        return boardSerializer.serialize(position.board()) + " " + stateSerializer.serialize(position.state()) + " - 0 1";
+        return boardSerializer.serialize(position.board()) + " " + stateSerializer.serialize(position.state()) + " 0 1";
     }
 }

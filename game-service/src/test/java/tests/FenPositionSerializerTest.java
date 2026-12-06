@@ -30,6 +30,6 @@ public class FenPositionSerializerTest {
     void shouldSerializeAfterMove() {
         Position position = initial.apply(new Move(Square.of("e2"), Square.of("e4")));
         assertThat(serializer.serialize(position))
-                .isEqualTo("rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1");
+                .isEqualTo("rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq e3 0 1");
     }
 }

@@ -13,11 +13,20 @@ public record Position(Board board, State state) {
     }
 
     public Position apply(Move move) {
-        return new Position(boardAfter(move), state.next(move));
+        return new Position(boardAfter(move), state.next(move, board.pieceAt(move.from())));
     }
 
     private Board boardAfter(Move move) {
-        return promoted(castled(board.move(move.from(), move.to()), move), move.to());
+        Board moved = board.move(move.from(), move.to());
+        return promoted(castled(enPassantCaptured(moved, move), move), move.to());
+    }
+
+    private Board enPassantCaptured(Board moved, Move move) {
+        return isEnPassant(move) ? moved.remove(new Square(move.to().file(), move.from().rank())) : moved;
+    }
+
+    private boolean isEnPassant(Move move) {
+        return board.pieceAt(move.from()).isPawn() && state.enPassant().filter(move.to()::equals).isPresent();
     }
 
     private Board castled(Board moved, Move move) {

@@ -20,6 +20,7 @@ public class MoveValidator {
             'k', new KingRule()
     );
     private final CastlingRule castling = new CastlingRule();
+    private final EnPassantRule enPassant = new EnPassantRule();
 
     public void validate(Position position, Move move) throws MoveException {
         Board board = position.board();
@@ -27,7 +28,8 @@ public class MoveValidator {
         if (piece == null) throw new MoveException("No hay ninguna pieza en la casilla de origen");
         if (!isTurnOf(piece, position.state())) throw new MoveException("No es tu turno");
         if (capturesOwnPiece(board, move, piece)) throw new MoveException("No puedes capturar una pieza tuya");
-        if (!ruleFor(piece).allows(board, move) && !castling.allows(position, move)) throw new MoveException("Movimiento no permitido para " + piece);
+        if (!ruleFor(piece).allows(board, move) && !castling.allows(position, move) && !enPassant.allows(position, move))
+            throw new MoveException("Movimiento no permitido para " + piece);
     }
 
     private Rule ruleFor(Piece piece) {

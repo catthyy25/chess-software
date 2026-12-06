@@ -44,4 +44,8 @@ public record Square(File file, Rank rank) {
     public boolean isLastRank() {
         return rank.ordinal() == 0 || rank.ordinal() == 7;
     }
+
+    public String name() {
+        return "" + file.symbol() + rank.symbol();
+    }
 }
