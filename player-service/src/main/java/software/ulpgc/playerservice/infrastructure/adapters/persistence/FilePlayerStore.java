@@ -37,7 +37,7 @@ public class FilePlayerStore implements PlayerStore {
 
     @Override
     public boolean exists(String id) {
-        return toFile(id).exists();
+        return id.length() >= 9 && toFile(id).exists();
     }
 
     private File toFile(String id) {

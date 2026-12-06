@@ -8,7 +8,9 @@ import software.ulpgc.playerservice.architecture.ports.PlayerStore;
 import software.ulpgc.playerservice.architecture.usecases.CreateGuestOperation;
 import software.ulpgc.playerservice.architecture.usecases.CreatePlayerOperation;
 import software.ulpgc.playerservice.architecture.usecases.RetrievePlayerOperation;
+import software.ulpgc.playerservice.architecture.usecases.UpdatePlayerOperation;
 import software.ulpgc.playerservice.infrastructure.adapters.JavalinContextInput;
+import software.ulpgc.playerservice.infrastructure.adapters.deserialization.JsonPlayerDeserializer;
 import software.ulpgc.playerservice.infrastructure.adapters.persistence.FilePlayerStore;
 import software.ulpgc.playerservice.infrastructure.adapters.serialization.JsonPlayerSerializer;
 
@@ -25,6 +27,7 @@ public class Main {
         config.routes.post("/players", c -> execute(c, new CreatePlayerOperation(store, new JsonPlayerSerializer())));
         config.routes.get("/players/{id}", c -> execute(c, new RetrievePlayerOperation(store)));
         config.routes.post("/players/guest", c -> execute(c, new CreateGuestOperation(store, new JsonPlayerSerializer())));
+        config.routes.put("/players/{id}", c -> execute(c, new UpdatePlayerOperation(store, new JsonPlayerSerializer(), new JsonPlayerDeserializer())));
     }
 
     private static void execute(Context context, UseCase usecase) {
