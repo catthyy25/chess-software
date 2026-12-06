@@ -4,6 +4,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import software.ulpgc.gameservice.architecture.domain.CheckDetector;
 import software.ulpgc.gameservice.architecture.domain.CheckmateDetector;
+import software.ulpgc.gameservice.architecture.domain.LegalMoveDetector;
 import software.ulpgc.gameservice.architecture.domain.MoveValidator;
 import software.ulpgc.gameservice.architecture.domain.pieces.PieceRule;
 import software.ulpgc.gameservice.architecture.model.Move;
@@ -14,7 +15,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 public class CheckmateTest {
     private final CheckmateDetector detector =
-            new CheckmateDetector(new MoveValidator(), new CheckDetector(new PieceRule()));
+            new CheckmateDetector(new CheckDetector(new PieceRule()), new LegalMoveDetector(new MoveValidator()));
 
     @Test
     @DisplayName("Mate del pastor tonto: las blancas están en jaque mate")

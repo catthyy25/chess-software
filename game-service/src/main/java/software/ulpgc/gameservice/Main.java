@@ -6,7 +6,9 @@ import io.javalin.http.Context;
 import software.ulpgc.gameservice.architecture.UseCase;
 import software.ulpgc.gameservice.architecture.domain.CheckDetector;
 import software.ulpgc.gameservice.architecture.domain.CheckmateDetector;
+import software.ulpgc.gameservice.architecture.domain.LegalMoveDetector;
 import software.ulpgc.gameservice.architecture.domain.MoveValidator;
+import software.ulpgc.gameservice.architecture.domain.StalemateDetector;
 import software.ulpgc.gameservice.architecture.domain.pieces.PieceRule;
 import software.ulpgc.gameservice.architecture.ports.GameStore;
 import software.ulpgc.gameservice.architecture.ports.deserialization.GameDeserializer;
@@ -28,6 +30,8 @@ public class Main {
             new FenPositionSerializer(new FenBoardSerializer(), new FenStateSerializer()));
     private static final GameDeserializer deserializer = new FenGameDeserializer(
             new FenPositionDeserializer(new FenBoardDeserializer(), new FenStateDeserializer()));
+    private static final CheckDetector check = new CheckDetector(new PieceRule());
+    private static final LegalMoveDetector legalMoves = new LegalMoveDetector(new MoveValidator());
 
     static void main() {
         Javalin.create(Main::init).start(8080);
@@ -38,9 +42,8 @@ public class Main {
         config.routes.get("/games/{id}", c -> execute(c, new RetrieveGameOperation(store)));
         config.routes.put("/games/{id}/{move}", c -> execute(c, new UpdateGameOperation(
                 store, deserializer, serializer, new CoordinateMoveDeserializer(), new MoveValidator())));
-        config.routes.get("/games/{id}/status", c -> execute(c, new RetrieveStatusOperation(store, deserializer,
-                new CheckDetector(new PieceRule()),
-                new CheckmateDetector(new MoveValidator(), new CheckDetector(new PieceRule())))));
+        config.routes.get("/games/{id}/status", c -> execute(c, new RetrieveStatusOperation(store, deserializer, check,
+                new CheckmateDetector(check, legalMoves), new StalemateDetector(check, legalMoves))));
     }
 
     private static void execute(Context context, UseCase usecase) {
