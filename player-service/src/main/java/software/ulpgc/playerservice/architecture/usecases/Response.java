@@ -1,4 +1,6 @@
 package software.ulpgc.playerservice.architecture.usecases;
 
-public record Response() {
+import software.ulpgc.playerservice.architecture.UseCase;
+
+public record Response(int status, byte[] result) implements UseCase.Output {
 }
