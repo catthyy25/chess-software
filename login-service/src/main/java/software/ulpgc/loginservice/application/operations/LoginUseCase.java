@@ -1,4 +1,4 @@
-package software.ulpgc.loginservice.application.usecases;
+package software.ulpgc.loginservice.application.operations;
 
 import software.ulpgc.loginservice.application.UseCase;
 import software.ulpgc.loginservice.application.ports.ErrorDialog;

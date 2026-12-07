@@ -1,10 +1,11 @@
-package software.ulpgc.gameservice.architecture.usecases;
+package software.ulpgc.gameservice.architecture.operations;
 
 import software.ulpgc.gameservice.architecture.UseCase;
 import software.ulpgc.gameservice.architecture.domain.MoveValidator;
 import software.ulpgc.gameservice.architecture.exceptions.MoveException;
 import software.ulpgc.gameservice.architecture.model.Game;
 import software.ulpgc.gameservice.architecture.model.Move;
+import software.ulpgc.gameservice.architecture.observers.GameSaver;
 import software.ulpgc.gameservice.architecture.ports.GameStore;
 import software.ulpgc.gameservice.architecture.ports.deserialization.GameDeserializer;
 import software.ulpgc.gameservice.architecture.ports.deserialization.MoveDeserializer;
@@ -36,13 +37,11 @@ public class UpdateGameOperation implements UseCase {
     }
 
     private String update(Input input) throws MoveException {
-        Game game = gameDeserializer.deserialize(store.load(input.get("id")));
+        String id = input.get("id");
+        Game game = gameDeserializer.deserialize(store.load(id)).add(new GameSaver(id, store, gameSerializer));
         Move move = moveDeserializer.deserialize(input.get("move"));
         validator.validate(game.last(), move);
-        Game updated = game.with(game.last().apply(move));
-        String serialized = gameSerializer.serialize(updated);
-        store.save(input.get("id"), serialized);
-        return serialized;
+        return gameSerializer.serialize(game.with(game.last().apply(move)));
     }
 
 }

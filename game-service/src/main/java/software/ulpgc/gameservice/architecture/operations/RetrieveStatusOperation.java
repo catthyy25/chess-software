@@ -1,4 +1,4 @@
-package software.ulpgc.gameservice.architecture.usecases;
+package software.ulpgc.gameservice.architecture.operations;
 
 import software.ulpgc.gameservice.architecture.UseCase;
 import software.ulpgc.gameservice.architecture.domain.CheckDetector;

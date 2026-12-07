@@ -2,15 +2,18 @@ package software.ulpgc.gameservice.architecture.model;
 
 import org.jetbrains.annotations.NotNull;
 
+import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
 import java.util.stream.Stream;
 
 public class Game implements Iterable<Position> {
     private final List<Position> positions;
+    private final List<Observer> observers;
 
     public Game(List<Position> positions) {
         this.positions = positions;
+        this.observers = new ArrayList<>();
     }
 
     @NotNull
@@ -27,7 +30,19 @@ public class Game implements Iterable<Position> {
         return positions.get(positions.size()-1);
     }
 
+    public Game add(Observer observer){
+        observers.add(observer);
+        return this;
+    }
+
     public Game with(Position position) {
-        return new Game(Stream.concat(positions.stream(), Stream.of(position)).toList());
+        Game next = new Game(Stream.concat(positions.stream(), Stream.of(position)).toList());
+        observers.forEach(next::add);
+        observers.forEach(o -> o.gameChanged(next));
+        return next;
+    }
+
+    public interface Observer {
+        void gameChanged(Game game);
     }
 }
