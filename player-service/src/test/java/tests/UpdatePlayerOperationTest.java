@@ -6,7 +6,7 @@ import org.junit.jupiter.api.Test;
 import software.ulpgc.playerservice.architecture.UseCase;
 import software.ulpgc.playerservice.architecture.model.Player;
 import software.ulpgc.playerservice.architecture.ports.PlayerStore;
-import software.ulpgc.playerservice.architecture.usecases.UpdatePlayerOperation;
+import software.ulpgc.playerservice.architecture.operations.UpdatePlayerOperation;
 import software.ulpgc.playerservice.infrastructure.adapters.deserialization.JsonPlayerDeserializer;
 import software.ulpgc.playerservice.infrastructure.adapters.persistence.FilePlayerStore;
 import software.ulpgc.playerservice.infrastructure.adapters.serialization.JsonPlayerSerializer;

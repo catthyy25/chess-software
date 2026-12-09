@@ -1,4 +1,4 @@
-package software.ulpgc.playerservice.architecture.usecases;
+package software.ulpgc.playerservice.architecture.operations;
 
 import software.ulpgc.playerservice.architecture.UseCase;
 

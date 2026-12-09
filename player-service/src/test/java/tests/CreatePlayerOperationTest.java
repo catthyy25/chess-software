@@ -3,7 +3,7 @@ package tests;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import software.ulpgc.playerservice.architecture.UseCase;
-import software.ulpgc.playerservice.architecture.usecases.CreatePlayerOperation;
+import software.ulpgc.playerservice.architecture.operations.CreatePlayerOperation;
 import software.ulpgc.playerservice.infrastructure.adapters.persistence.FilePlayerStore;
 import software.ulpgc.playerservice.infrastructure.adapters.serialization.JsonPlayerSerializer;
 
