@@ -16,7 +16,6 @@
         <module>player-service</module>
         <module>match-service</module>
         <module>register-service</module>
-        <module>auth-service</module>
     </modules>
 
     <properties>
