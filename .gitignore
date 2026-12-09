@@ -4,6 +4,8 @@ build/
 bin/
 games/
 players/
+users/
+db/
 !.mvn/wrapper/maven-wrapper.jar
 !**/src/main/**/target/
 !**/src/test/**/target/
@@ -13,8 +15,11 @@ players/
 .war
 .zip
 .exe
+.env
+
 
 ### IntelliJ IDEA ###
+.idea/
 .idea/modules.xml
 .idea/jarRepositories.xml
 .idea/compiler.xml

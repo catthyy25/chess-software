@@ -1,0 +1,22 @@
+services:
+  mysql-db:
+    image: mysql:8.4
+    container_name: chess-mysql
+    environment:
+      MYSQL_DATABASE: ${MYSQL_DATABASE}
+      MYSQL_USER: ${MYSQL_USER}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+    ports:
+      - "3306:3306"
+    volumes:
+      - ./db/mysql:/var/lib/mysql
+
+  adminer:
+    image: adminer
+    container_name: chess-adminer
+    restart: always
+    ports:
+      - "8080:8080"
+    depends_on:
+      - mysql-db
