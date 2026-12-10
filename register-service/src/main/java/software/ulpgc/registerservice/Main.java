@@ -4,13 +4,16 @@ import io.javalin.Javalin;
 import io.javalin.config.JavalinConfig;
 import io.javalin.http.Context;
 import software.ulpgc.registerservice.architecture.UseCase;
+import software.ulpgc.registerservice.architecture.domain.UserValidator;
 import software.ulpgc.registerservice.architecture.operations.RegisterUserOperation;
 import software.ulpgc.registerservice.architecture.operations.RetrieveUserOperation;
+import software.ulpgc.registerservice.architecture.ports.PasswordHasher;
 import software.ulpgc.registerservice.architecture.ports.UserStore;
 import software.ulpgc.registerservice.architecture.ports.serialization.UserSerializer;
 import software.ulpgc.registerservice.infrastructure.adapters.JavalinContextInput;
 import software.ulpgc.registerservice.infrastructure.adapters.persistence.SqlUserStore;
 import software.ulpgc.registerservice.infrastructure.adapters.persistence.dialects.MySqlDialect;
+import software.ulpgc.registerservice.infrastructure.adapters.security.Sha256PasswordHasher;
 import software.ulpgc.registerservice.infrastructure.adapters.serialization.JsonUserSerializer;
 
 import java.sql.Connection;
@@ -20,6 +23,8 @@ import java.sql.SQLException;
 public class Main {
     private static final UserStore store = createStore();
     private static final UserSerializer serializer = new JsonUserSerializer();
+    private static final PasswordHasher hasher = new Sha256PasswordHasher();
+    private static final UserValidator validator = new UserValidator();
 
     static void main() {
         Javalin.create(Main::init).start(8082);
@@ -36,7 +41,7 @@ public class Main {
     }
 
     private static void init(JavalinConfig config) {
-        config.routes.post("/users", c -> execute(c, new RegisterUserOperation(store, serializer)));
+        config.routes.post("/users", c -> execute(c, new RegisterUserOperation(store, serializer, hasher, validator)));
         config.routes.get("/users/{id}", c -> execute(c, new RetrieveUserOperation(store)));
     }
 
