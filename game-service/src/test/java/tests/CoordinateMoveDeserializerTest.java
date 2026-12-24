@@ -20,7 +20,7 @@ public class CoordinateMoveDeserializerTest {
     }
 
     @Test
-    @DisplayName("Debe deserializar un movimiento en notación de coordenadas")
+    @DisplayName("Should deserialize a move in coordinate notation")
     void shouldDeserializeMove() throws MoveException {
         Move move = deserializer.deserialize("e2e4");
         assertThat(move.from()).isEqualTo(Square.of("e2"));
@@ -28,14 +28,14 @@ public class CoordinateMoveDeserializerTest {
     }
 
     @Test
-    @DisplayName("Debe deserializar un movimiento de caballo")
+    @DisplayName("Should deserialize a knight move")
     void shouldDeserializeKnightMove() throws MoveException {
         Move move = deserializer.deserialize("g1f3");
         assertThat(move).isEqualTo(new Move(Square.of("g1"), Square.of("f3")));
     }
 
     @Test
-    @DisplayName("Debe rechazar textos con longitud incorrecta")
+    @DisplayName("Should reject text with the wrong length")
     void shouldRejectWrongLength() {
         assertThatThrownBy(() -> deserializer.deserialize("e2"))
                 .isInstanceOf(MoveException.class);
@@ -44,33 +44,33 @@ public class CoordinateMoveDeserializerTest {
     }
 
     @Test
-    @DisplayName("Debe rechazar un texto vacío")
+    @DisplayName("Should reject empty text")
     void shouldRejectEmptyText() {
         assertThatThrownBy(() -> deserializer.deserialize(""))
                 .isInstanceOf(MoveException.class);
     }
 
     @Test
-    @DisplayName("Debe rechazar casillas que no existen")
+    @DisplayName("Should reject squares that do not exist")
     void shouldRejectInvalidSquares() {
         assertThatThrownBy(() -> deserializer.deserialize("z9z9"))
                 .isInstanceOf(MoveException.class);
     }
 
     @Test
-    @DisplayName("Debe leer la pieza elegida al coronar")
+    @DisplayName("Should read the piece chosen for promotion")
     void shouldDeserializePromotionChoice() throws MoveException {
         assertThat(deserializer.deserialize("e7e8n").promotion()).isEqualTo('n');
     }
 
     @Test
-    @DisplayName("Sin letra de coronación se elige dama")
+    @DisplayName("Promotes to a queen when no letter is given")
     void shouldDefaultPromotionToQueen() throws MoveException {
         assertThat(deserializer.deserialize("e7e8").promotion()).isEqualTo('q');
     }
 
     @Test
-    @DisplayName("Debe rechazar una pieza de coronación que no existe")
+    @DisplayName("Should reject an invalid promotion piece")
     void shouldRejectInvalidPromotionChoice() {
         assertThatThrownBy(() -> deserializer.deserialize("e7e8k"))
                 .isInstanceOf(MoveException.class);

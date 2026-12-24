@@ -19,14 +19,14 @@ public class FenPositionSerializerTest {
     private final Position initial = new Position(Board.initial(), new State(Color.White, Set.of(CastlingRight.values())));
 
     @Test
-    @DisplayName("Debe serializar la posición inicial en FEN")
+    @DisplayName("Should serialize the initial position to FEN")
     void shouldSerializeInitialPosition() {
         assertThat(serializer.serialize(initial))
                 .isEqualTo("rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1");
     }
 
     @Test
-    @DisplayName("Debe cambiar de turno después de mover")
+    @DisplayName("Should switch turns after a move")
     void shouldSerializeAfterMove() {
         Position position = initial.apply(new Move(Square.of("e2"), Square.of("e4")));
         assertThat(serializer.serialize(position))

@@ -18,7 +18,7 @@ public class CheckmateTest {
             new CheckmateDetector(new CheckDetector(new PieceRule()), new LegalMoveDetector(new MoveValidator()));
 
     @Test
-    @DisplayName("Mate del pastor tonto: las blancas están en jaque mate")
+    @DisplayName("Fool's mate: White is in checkmate")
     void shouldDetectFoolsMate() {
         Position position = Position.initial()
                 .apply(move("f2", "f3"))
@@ -29,13 +29,13 @@ public class CheckmateTest {
     }
 
     @Test
-    @DisplayName("La posición inicial no es jaque mate")
+    @DisplayName("The initial position is not checkmate")
     void shouldNotDetectCheckmateAtStart() {
         assertThat(detector.isCheckmate(Position.initial())).isFalse();
     }
 
     @Test
-    @DisplayName("Estar en jaque con salida no es jaque mate")
+    @DisplayName("Being in check with an escape is not checkmate")
     void shouldNotDetectCheckmateWhenKingCanEscape() {
         Position position = Position.initial()
                 .apply(move("e2", "e4"))

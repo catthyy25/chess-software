@@ -27,14 +27,14 @@ public class FenGameDeserializerTest {
     }
 
     @Test
-    @DisplayName("Debe deserializar una partida vacía cuando el texto está vacío")
+    @DisplayName("Should deserialize an empty game when the text is empty")
     void shouldDeserializeEmptyGame() {
         Game game = deserializer.deserialize("");
         assertThat(game).isEmpty();
     }
 
     @Test
-    @DisplayName("Debe deserializar una partida con una sola posición")
+    @DisplayName("Should deserialize a game with a single position")
     void shouldDeserializeSinglePosition() {
         Game game = deserializer.deserialize(INITIAL);
         assertThat(game).hasSize(1);
@@ -42,7 +42,7 @@ public class FenGameDeserializerTest {
     }
 
     @Test
-    @DisplayName("Debe deserializar varias posiciones, una por línea, en orden")
+    @DisplayName("Should deserialize several positions, one per line, in order")
     void shouldDeserializeSeveralPositionsInOrder() {
         Game game = deserializer.deserialize(INITIAL + "\n" + AFTER_E4);
         assertThat(game)
@@ -52,14 +52,14 @@ public class FenGameDeserializerTest {
     }
 
     @Test
-    @DisplayName("Debe ignorar las líneas en blanco")
+    @DisplayName("Should ignore blank lines")
     void shouldIgnoreBlankLines() {
         Game game = deserializer.deserialize("\n" + INITIAL + "\n\n" + AFTER_E4 + "\n");
         assertThat(game).hasSize(2);
     }
 
     @Test
-    @DisplayName("Debe rechazar posiciones con símbolos inválidos")
+    @DisplayName("Should reject positions with invalid symbols")
     void shouldRejectInvalidPositions() {
         assertThatThrownBy(() -> deserializer.deserialize(INITIAL + "\nx7/8/8/8/8/8/8/8 w - - 0 1"))
                 .isInstanceOf(IllegalArgumentException.class);

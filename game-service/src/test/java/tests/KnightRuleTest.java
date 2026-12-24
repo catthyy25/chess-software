@@ -15,13 +15,13 @@ public class KnightRuleTest {
     private final Board board = Board.initial();
 
     @Test
-    @DisplayName("El caballo puede moverse en L")
+    @DisplayName("The knight can move in an L shape")
     void shouldAllowLShapedMove() {
         assertThat(rule.allows(board, new Move(Square.of("g1"), Square.of("f3")))).isTrue();
     }
 
     @Test
-    @DisplayName("El caballo no puede moverse en línea recta")
+    @DisplayName("The knight cannot move in a straight line")
     void shouldNotAllowStraightMove() {
         assertThat(rule.allows(board, new Move(Square.of("g1"), Square.of("g2")))).isFalse();
     }

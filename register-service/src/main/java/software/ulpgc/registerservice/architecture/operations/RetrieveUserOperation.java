@@ -15,6 +15,6 @@ public class RetrieveUserOperation implements UseCase {
         String id = input.get("id");
         return store.exists(id)
                 ? new Response(200, store.load(id).getBytes())
-                : new Response(404, "Usuario no encontrado".getBytes());
+                : new Response(404, "User not found".getBytes());
     }
 }

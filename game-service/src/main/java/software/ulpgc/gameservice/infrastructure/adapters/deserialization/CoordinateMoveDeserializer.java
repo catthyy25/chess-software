@@ -12,7 +12,7 @@ public class CoordinateMoveDeserializer implements MoveDeserializer {
 
     @Override
     public Move deserialize(String value) throws MoveException {
-        if (!FORMAT.matcher(value).matches()) throw new MoveException("Formato de movimiento no válido: " + value);
+        if (!FORMAT.matcher(value).matches()) throw new MoveException("Invalid move format: " + value);
         return value.length() == 5
                 ? new Move(squareIn(value, 0), squareIn(value, 2), value.charAt(4))
                 : new Move(squareIn(value, 0), squareIn(value, 2));

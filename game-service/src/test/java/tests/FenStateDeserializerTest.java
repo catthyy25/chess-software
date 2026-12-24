@@ -20,7 +20,7 @@ public class FenStateDeserializerTest {
     }
 
     @Test
-    @DisplayName("Debe deserializar el estado de la posición inicial")
+    @DisplayName("Should deserialize the state of the initial position")
     void shouldDeserializeInitialState() {
         State state = deserializer.deserialize("rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1");
         assertThat(state.side()).isEqualTo(Color.White);
@@ -30,21 +30,21 @@ public class FenStateDeserializerTest {
     }
 
     @Test
-    @DisplayName("Debe deserializar el turno de las negras cuando el FEN indica b")
+    @DisplayName("Should deserialize Black to move when the FEN says b")
     void shouldDeserializeBlackToMove() {
         State state = deserializer.deserialize("4k3/8/8/8/8/8/8/4K3 b - - 0 1");
         assertThat(state.side()).isEqualTo(Color.Black);
     }
 
     @Test
-    @DisplayName("Debe deserializar un conjunto vacío de enroques cuando el FEN indica -")
+    @DisplayName("Should deserialize an empty set of castling rights when the FEN says -")
     void shouldDeserializeNoCastlingRights() {
         State state = deserializer.deserialize("4k3/8/8/8/8/8/8/4K3 w - - 0 1");
         assertThat(state.castlingRights()).isEmpty();
     }
 
     @Test
-    @DisplayName("Debe deserializar enroques parciales")
+    @DisplayName("Should deserialize partial castling rights")
     void shouldDeserializePartialCastlingRights() {
         State state = deserializer.deserialize("4k3/8/8/8/8/8/8/4K3 w Kq - 0 1");
         assertThat(state.castlingRights())
@@ -52,7 +52,7 @@ public class FenStateDeserializerTest {
     }
 
     @Test
-    @DisplayName("Debe rechazar símbolos de enroque inválidos")
+    @DisplayName("Should reject invalid castling symbols")
     void shouldRejectInvalidCastlingSymbols() {
         assertThatThrownBy(() -> deserializer.deserialize("4k3/8/8/8/8/8/8/4K3 w X - 0 1"))
                 .isInstanceOf(IllegalArgumentException.class);

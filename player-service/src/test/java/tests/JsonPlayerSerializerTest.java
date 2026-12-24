@@ -15,7 +15,7 @@ public class JsonPlayerSerializerTest {
     private final PlayerDeserializer deserializer = new JsonPlayerDeserializer();
 
     @Test
-    @DisplayName("Un jugador serializado y deserializado es el mismo")
+    @DisplayName("A player stays the same after being serialized and deserialized")
     void shouldRoundTrip() {
         Player player = new Player("1", "Ana", "cat.png", "ana@mail.com");
         assertThat(deserializer.deserialize(serializer.serialize(player))).isEqualTo(player);

@@ -19,13 +19,13 @@ public class CreateGuestOperationTest {
     private final UseCase operation = new CreateGuestOperation(store, new JsonPlayerSerializer());
 
     @Test
-    @DisplayName("Crear un invitado devuelve 201")
+    @DisplayName("Creating a guest returns 201")
     void shouldReturnCreated() {
         assertThat(operation.execute(key -> null).status()).isEqualTo(201);
     }
 
     @Test
-    @DisplayName("El invitado se llama Invitado- y no tiene email")
+    @DisplayName("The guest name starts with Invitado- and has no email")
     void shouldCreateGuestWithDefaultData() {
         Player guest = guestFrom(operation.execute(key -> null));
         assertThat(guest.name()).startsWith("Invitado-");
@@ -33,7 +33,7 @@ public class CreateGuestOperationTest {
     }
 
     @Test
-    @DisplayName("El invitado queda guardado")
+    @DisplayName("The guest is saved")
     void shouldSaveGuest() {
         Player guest = guestFrom(operation.execute(key -> null));
         assertThat(store.exists(guest.id())).isTrue();

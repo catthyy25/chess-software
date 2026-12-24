@@ -23,14 +23,14 @@ public class CheckTest {
     private final MoveValidator validator = new MoveValidator();
 
     @Test
-    @DisplayName("El rey está en jaque si una torre rival lo ataca")
+    @DisplayName("The king is in check when an enemy rook attacks it")
     void shouldDetectCheck() {
         Board board = new Board(Map.of(Square.of("e1"), Piece.WhiteKing, Square.of("e8"), Piece.BlackRook));
         assertThat(detector.isInCheck(board, Color.White)).isTrue();
     }
 
     @Test
-    @DisplayName("El rey no está en jaque si hay una pieza en medio")
+    @DisplayName("The king is not in check when a piece stands in between")
     void shouldNotDetectCheckWhenBlocked() {
         Board board = new Board(Map.of(Square.of("e1"), Piece.WhiteKing, Square.of("e2"), Piece.WhitePawn,
                 Square.of("e8"), Piece.BlackRook));
@@ -38,18 +38,18 @@ public class CheckTest {
     }
 
     @Test
-    @DisplayName("No se puede mover una pieza que protege al rey")
+    @DisplayName("A piece that shields the king cannot move away")
     void shouldRejectMoveThatExposesKing() {
         Position position = new Position(new Board(Map.of(Square.of("e1"), Piece.WhiteKing,
                 Square.of("e2"), Piece.WhiteBishop, Square.of("e8"), Piece.BlackRook)),
                 new State(Color.White, Set.of()));
         assertThatThrownBy(() -> validator.validate(position, new Move(Square.of("e2"), Square.of("d3"))))
                 .isInstanceOf(MoveException.class)
-                .hasMessage("No puedes dejar a tu rey en jaque");
+                .hasMessage("You cannot leave your king in check");
     }
 
     @Test
-    @DisplayName("El rey puede salir del jaque")
+    @DisplayName("The king can escape from check")
     void shouldAllowEscapingCheck() {
         Position position = new Position(new Board(Map.of(Square.of("e1"), Piece.WhiteKing,
                 Square.of("e8"), Piece.BlackRook)), new State(Color.White, Set.of()));

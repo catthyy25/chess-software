@@ -30,7 +30,7 @@ public class RegisterUserOperation implements UseCase {
         Optional<String> error = validator.errorIn(input);
         if (error.isPresent()) return new Response(400, error.get().getBytes());
         if (store.existsUsername(input.get("username")))
-            return new Response(409, "El nombre de usuario ya existe".getBytes());
+            return new Response(409, "Username already exists".getBytes());
         User user = userFrom(input);
         store.save(user.id(), serializer.serialize(user));
         return new Response(201, serializer.serialize(user).getBytes());

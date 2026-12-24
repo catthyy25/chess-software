@@ -20,8 +20,8 @@ public class CreatePlayerOperation implements UseCase {
 
     @Override
     public Output execute(Input input) {
-        if (isBlank(input.get("name"))) return new Response(400, "El nombre es obligatorio".getBytes());
-        if (isInvalidEmail(input.get("email"))) return new Response(400, "El email no es válido".getBytes());
+        if (isBlank(input.get("name"))) return new Response(400, "Name is required".getBytes());
+        if (isInvalidEmail(input.get("email"))) return new Response(400, "Invalid email".getBytes());
         return new Response(201, create(input).getBytes());
     }
 

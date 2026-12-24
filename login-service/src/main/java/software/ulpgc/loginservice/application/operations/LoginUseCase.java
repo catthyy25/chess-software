@@ -19,9 +19,9 @@ public class LoginUseCase implements UseCase {
     @Override
     public void execute(){
         if (sessionHandler.checkUser(input.username(), input.password())){
-            output.show("El usuario existe.");
+            output.show("The user exists.");
         } else {
-            output.show("El usuario no existe.");
+            output.show("The user does not exist.");
         }
     }
 }

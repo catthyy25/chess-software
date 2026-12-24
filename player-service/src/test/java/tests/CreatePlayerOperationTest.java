@@ -16,28 +16,28 @@ public class CreatePlayerOperationTest {
             new FilePlayerStore(new File("players")), new JsonPlayerSerializer());
 
     @Test
-    @DisplayName("Sin nombre devuelve 400")
+    @DisplayName("Returns 400 without a name")
     void shouldRejectMissingName() {
         UseCase.Input input = key -> null;
         assertThat(operation.execute(input).status()).isEqualTo(400);
     }
 
     @Test
-    @DisplayName("Con nombre devuelve 201")
+    @DisplayName("Returns 201 with a name")
     void shouldCreatePlayer() {
         UseCase.Input input = key -> key.equals("name") ? "Ana" : "";
         assertThat(operation.execute(input).status()).isEqualTo(201);
     }
 
     @Test
-    @DisplayName("Con email mal escrito devuelve 400")
+    @DisplayName("Returns 400 with a malformed email")
     void shouldRejectInvalidEmail() {
         UseCase.Input input = key -> key.equals("name") ? "Ana" : key.equals("email") ? "no-es-email" : "";
         assertThat(operation.execute(input).status()).isEqualTo(400);
     }
 
     @Test
-    @DisplayName("Con email correcto devuelve 201")
+    @DisplayName("Returns 201 with a valid email")
     void shouldAcceptValidEmail() {
         UseCase.Input input = key -> key.equals("name") ? "Ana" : key.equals("email") ? "ana@mail.com" : "";
         assertThat(operation.execute(input).status()).isEqualTo(201);

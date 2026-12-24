@@ -26,7 +26,7 @@ public class RetrieveStatusOperation implements UseCase {
     @Override
     public Output execute(Input input) {
         String id = input.get("id");
-        if (!store.exists(id)) return new Response(404, "Partida no encontrada".getBytes());
+        if (!store.exists(id)) return new Response(404, "Game not found".getBytes());
         Position position = deserializer.deserialize(store.load(id)).last();
         return new Response(200, statusOf(position).getBytes());
     }

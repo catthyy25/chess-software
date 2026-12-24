@@ -9,25 +9,25 @@ import static org.assertj.core.api.Assertions.assertThat;
 public class SquareTest {
 
     @Test
-    @DisplayName("Debe crear la misma casilla desde texto y desde números")
+    @DisplayName("Should create the same square from text and from numbers")
     void shouldCreateSameSquareFromTextAndNumbers() {
         assertThat(Square.of("e4")).isEqualTo(Square.of(4, 3));
     }
 
     @Test
-    @DisplayName("Debe avanzar una casilla en vertical")
+    @DisplayName("Should step one square vertically")
     void shouldStepVertically() {
         assertThat(Square.towards(Square.of("a1"), Square.of("a8"))).isEqualTo(Square.of("a2"));
     }
 
     @Test
-    @DisplayName("Debe avanzar una casilla en horizontal")
+    @DisplayName("Should step one square horizontally")
     void shouldStepHorizontally() {
         assertThat(Square.towards(Square.of("h5"), Square.of("c5"))).isEqualTo(Square.of("g5"));
     }
 
     @Test
-    @DisplayName("Debe avanzar una casilla en diagonal")
+    @DisplayName("Should step one square diagonally")
     void shouldStepDiagonally() {
         assertThat(Square.towards(Square.of("e4"), Square.of("b1"))).isEqualTo(Square.of("d3"));
     }

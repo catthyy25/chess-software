@@ -15,6 +15,6 @@ public class RetrievePlayerOperation implements UseCase {
         String id = input.get("id");
         return store.exists(id)
                 ? new Response(200, store.load(id).getBytes())
-                : new Response(404, "Jugador no encontrado".getBytes());
+                : new Response(404, "Player not found".getBytes());
     }
 }

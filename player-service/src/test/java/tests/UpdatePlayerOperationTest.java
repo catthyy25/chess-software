@@ -28,7 +28,7 @@ public class UpdatePlayerOperationTest {
     }
 
     @Test
-    @DisplayName("Cambiar el avatar mantiene el nombre")
+    @DisplayName("Changing the avatar keeps the name")
     void shouldUpdateAvatarAndKeepName() {
         UseCase.Output output = operation.execute(Map.of("id", id, "avatar", "dog.png")::get);
         Player updated = new JsonPlayerDeserializer().deserialize(new String(output.result()));
@@ -38,7 +38,7 @@ public class UpdatePlayerOperationTest {
     }
 
     @Test
-    @DisplayName("Un nombre vacío no borra el nombre anterior")
+    @DisplayName("A blank name does not erase the previous name")
     void shouldKeepNameWhenBlank() {
         UseCase.Output output = operation.execute(Map.of("id", id, "name", " ")::get);
         Player updated = new JsonPlayerDeserializer().deserialize(new String(output.result()));
@@ -46,7 +46,7 @@ public class UpdatePlayerOperationTest {
     }
 
     @Test
-    @DisplayName("Modificar un jugador que no existe devuelve 404")
+    @DisplayName("Updating a player that does not exist returns 404")
     void shouldReturnNotFoundForUnknownPlayer() {
         assertThat(operation.execute(Map.of("id", "noexiste")::get).status()).isEqualTo(404);
     }

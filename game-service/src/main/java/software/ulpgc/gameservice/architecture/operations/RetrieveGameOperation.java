@@ -15,6 +15,6 @@ public class RetrieveGameOperation implements UseCase {
         String id = input.get("id");
         return store.exists(id)
                 ? new Response(200, store.load(id).getBytes())
-                : new Response(404, "Partida no encontrada".getBytes());
+                : new Response(404, "Game not found".getBytes());
     }
 }

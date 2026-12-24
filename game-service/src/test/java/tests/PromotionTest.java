@@ -15,7 +15,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 public class PromotionTest {
 
     @Test
-    @DisplayName("El peón blanco que llega a la fila 8 se convierte en dama")
+    @DisplayName("A white pawn that reaches rank 8 becomes a queen")
     void shouldPromoteWhitePawn() {
         Position position = new Position(new Board(Map.of(Square.of("a7"), Piece.WhitePawn)),
                 new State(Color.White, Set.of()));
@@ -24,7 +24,7 @@ public class PromotionTest {
     }
 
     @Test
-    @DisplayName("El peón negro que llega a la fila 1 se convierte en dama")
+    @DisplayName("A black pawn that reaches rank 1 becomes a queen")
     void shouldPromoteBlackPawn() {
         Position position = new Position(new Board(Map.of(Square.of("h2"), Piece.BlackPawn)),
                 new State(Color.Black, Set.of()));
@@ -33,14 +33,14 @@ public class PromotionTest {
     }
 
     @Test
-    @DisplayName("Un peón que no llega al final sigue siendo peón")
+    @DisplayName("A pawn that has not reached the last rank stays a pawn")
     void shouldNotPromoteBeforeLastRank() {
         Position after = Position.initial().apply(new Move(Square.of("e2"), Square.of("e4")));
         assertThat(after.board().pieceAt(Square.of("e4"))).isEqualTo(Piece.WhitePawn);
     }
 
     @Test
-    @DisplayName("El peón blanco puede coronar a caballo")
+    @DisplayName("A white pawn can promote to a knight")
     void shouldPromoteWhitePawnToKnight() {
         Position position = new Position(new Board(Map.of(Square.of("a7"), Piece.WhitePawn)),
                 new State(Color.White, Set.of()));
@@ -49,7 +49,7 @@ public class PromotionTest {
     }
 
     @Test
-    @DisplayName("El peón negro puede coronar a torre")
+    @DisplayName("A black pawn can promote to a rook")
     void shouldPromoteBlackPawnToRook() {
         Position position = new Position(new Board(Map.of(Square.of("h2"), Piece.BlackPawn)),
                 new State(Color.Black, Set.of()));

@@ -24,7 +24,7 @@ public class UpdatePlayerOperation implements UseCase {
         String id = input.get("id");
         return store.exists(id)
                 ? new Response(200, update(id, input).getBytes())
-                : new Response(404, "Jugador no encontrado".getBytes());
+                : new Response(404, "Player not found".getBytes());
     }
 
     private String update(String id, Input input) {

@@ -17,25 +17,25 @@ public class BoardTest {
     }
 
     @Test
-    @DisplayName("El camino está libre si no hay piezas entre origen y destino")
+    @DisplayName("The path is clear when there are no pieces between origin and destination")
     void shouldBeClearWhenNoPiecesInBetween() {
         assertThat(board.isPathClear(Square.of("a2"), Square.of("a7"))).isTrue();
     }
 
     @Test
-    @DisplayName("El camino está bloqueado si hay una pieza en medio")
+    @DisplayName("The path is blocked when there is a piece in between")
     void shouldBeBlockedWhenPieceInBetween() {
         assertThat(board.isPathClear(Square.of("a1"), Square.of("a8"))).isFalse();
     }
 
     @Test
-    @DisplayName("El camino a una casilla vecina siempre está libre")
+    @DisplayName("The path to an adjacent square is always clear")
     void shouldBeClearForAdjacentSquare() {
         assertThat(board.isPathClear(Square.of("e2"), Square.of("e3"))).isTrue();
     }
 
     @Test
-    @DisplayName("El camino en diagonal se bloquea con un peón")
+    @DisplayName("A pawn blocks a diagonal path")
     void shouldBeBlockedDiagonally() {
         assertThat(board.isPathClear(Square.of("c1"), Square.of("h6"))).isFalse();
     }

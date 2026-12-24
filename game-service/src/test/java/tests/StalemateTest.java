@@ -23,20 +23,20 @@ public class StalemateTest {
             new FenPositionDeserializer(new FenBoardDeserializer(), new FenStateDeserializer());
 
     @Test
-    @DisplayName("Rey negro en a8 sin jaque y sin movimientos: es ahogado")
+    @DisplayName("Black king on a8, not in check and with no moves: stalemate")
     void shouldDetectStalemate() {
         Position position = fen.deserialize("k7/8/1Q6/8/8/8/8/7K b - - 0 1");
         assertThat(detector.isStalemate(position)).isTrue();
     }
 
     @Test
-    @DisplayName("La posición inicial no es ahogado")
+    @DisplayName("The initial position is not stalemate")
     void shouldNotDetectStalemateAtStart() {
         assertThat(detector.isStalemate(Position.initial())).isFalse();
     }
 
     @Test
-    @DisplayName("Un jaque mate no es ahogado")
+    @DisplayName("A checkmate is not a stalemate")
     void shouldNotDetectStalemateOnCheckmate() {
         Position position = Position.initial()
                 .apply(move("f2", "f3"))

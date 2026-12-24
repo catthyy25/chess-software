@@ -25,7 +25,7 @@ public class FenPositionDeserializerTest {
     }
 
     @Test
-    @DisplayName("Debe deserializar correctamente la posición inicial de ajedrez")
+    @DisplayName("Should correctly deserialize the initial chess position")
     void shouldDeserializeInitialPosition() {
         String fenInitial = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
         Position position = deserializer.deserialize(fenInitial);
@@ -37,21 +37,21 @@ public class FenPositionDeserializerTest {
     }
 
     @Test
-    @DisplayName("Debe deserializar el turno de las negras cuando el FEN indica b")
+    @DisplayName("Should deserialize Black to move when the FEN says b")
     void shouldDeserializeBlackToMove() {
         Position position = deserializer.deserialize("4k3/8/8/8/8/8/8/4K3 b - - 0 1");
         assertThat(position.state().side()).isEqualTo(Color.Black);
     }
 
     @Test
-    @DisplayName("Debe deserializar un conjunto vacío de enroques cuando el FEN indica -")
+    @DisplayName("Should deserialize an empty set of castling rights when the FEN says -")
     void shouldDeserializeNoCastlingRights() {
         Position position = deserializer.deserialize("4k3/8/8/8/8/8/8/4K3 w - - 0 1");
         assertThat(position.state().castlingRights()).isEmpty();
     }
 
     @Test
-    @DisplayName("Debe deserializar una posición personalizada con enroques parciales")
+    @DisplayName("Should deserialize a custom position with partial castling rights")
     void shouldDeserializeCustomPosition() {
         Position position = deserializer.deserialize("4k3/8/8/8/8/8/8/4K3 w Kq - 0 1");
         assertThat(position.board().pieces())
@@ -63,7 +63,7 @@ public class FenPositionDeserializerTest {
     }
 
     @Test
-    @DisplayName("Debe rechazar símbolos inválidos")
+    @DisplayName("Should reject invalid symbols")
     void shouldRejectInvalidSymbols() {
         assertThatThrownBy(() -> deserializer.deserialize("4k3/8/8/8/8/8/8/4K3 w X - 0 1"))
                 .isInstanceOf(IllegalArgumentException.class);

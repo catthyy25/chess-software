@@ -20,7 +20,7 @@ public class FenBoardDeserializerTest {
     }
 
     @Test
-    @DisplayName("Debe deserializar correctamente la posición inicial de ajedrez")
+    @DisplayName("Should correctly deserialize the initial chess position")
     void shouldDeserializeInitialBoard() {
         String fenInitial = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
         Board expectedBoard = Board.initial();
@@ -29,7 +29,7 @@ public class FenBoardDeserializerTest {
     }
 
     @Test
-    @DisplayName("Debe deserializar un tablero vacío cuando el FEN indica 8 filas vacías")
+    @DisplayName("Should deserialize an empty board when the FEN has 8 empty ranks")
     void shouldDeserializeEmptyBoard() {
         Board board = deserializer.deserialize("8/8/8/8/8/8/8/8");
         assertThat(board).isNotNull();
@@ -37,7 +37,7 @@ public class FenBoardDeserializerTest {
     }
 
     @Test
-    @DisplayName("Debe deserializar una posición personalizada con pocas piezas")
+    @DisplayName("Should deserialize a custom position with few pieces")
     void shouldDeserializeCustomPosition() {
         Board actualBoard = deserializer.deserialize("4k3/8/8/8/8/8/8/4K3 w - - 0 1");
         assertThat(actualBoard.pieces())
@@ -47,7 +47,7 @@ public class FenBoardDeserializerTest {
     }
 
     @Test
-    @DisplayName("Debe ignorar los metadatos de FEN (turno, enroques...) y centrarse solo en el tablero")
+    @DisplayName("Should ignore FEN metadata (turn, castling rights...) and read only the board")
     void shouldIgnoreFenMetadata() {
         Board actualBoard = deserializer.deserialize("4k3/8/8/8/8/8/8/4K3 b KQkq e3 5 12");
         assertThat(actualBoard.pieces())
@@ -56,7 +56,7 @@ public class FenBoardDeserializerTest {
     }
 
     @Test
-    @DisplayName("Debe rechazar símbolos inválidos")
+    @DisplayName("Should reject invalid symbols")
     void shouldRejectInvalidSymbols() {
         assertThatThrownBy(() -> deserializer.deserialize("x7/8/8/8/8/8/8/8"))
                 .isInstanceOf(IllegalArgumentException.class);

@@ -28,7 +28,7 @@ public class UpdateGameOperation implements UseCase {
 
     @Override
     public Output execute(Input input) {
-        if (!store.exists(input.get("id"))) return new Response(404, "Partida no encontrada".getBytes());
+        if (!store.exists(input.get("id"))) return new Response(404, "Game not found".getBytes());
         try {
             return new Response(200, update(input).getBytes());
         } catch (MoveException e) {
