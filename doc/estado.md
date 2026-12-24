@@ -1,19 +1,19 @@
 # Estado del proyecto
 
-Revisado el 24 de diciembre de 2026 sobre el commit `5228bef`.
+Revisado el 24 de diciembre de 2026 sobre el commit `f99844c`.
 
 ## Resumen
 
 | Servicio | Puerto | Estado | Guarda en | Tests |
 |---|---|---|---|---|
-| game-service | 8080 | Se puede jugar una partida | Ficheros (`games/`) | 70 |
+| game-service | 8080 | Se puede jugar una partida | Ficheros (`games/`) | 74 |
 | player-service | 8081 | Hecho | Ficheros (`players/`) | 11 |
 | register-service | 8082 | En curso: registro hecho, falta el login | MySQL | 0 |
 | match-service | sin asignar | Solo tiene el `pom.xml` | | 0 |
 | backend y frontend | sin asignar | Solo tienen el `pom.xml` | | 0 |
 | login-service | sin asignar | Esqueleto antiguo que no se usa | | 0 |
 
-Los 81 tests pasan.
+Los 85 tests pasan.
 
 ## Qué hay hecho
 
@@ -49,6 +49,7 @@ Los 81 tests pasan.
 | Las reglas de cada pieza van separadas de las especiales | El enroque y la captura al paso necesitan la `Position` entera; las demás, solo el `Board` |
 | Usuario y jugador son cosas distintas | Un invitado es jugador sin usuario, y un espectador es usuario sin jugador |
 | La tabla de usuarios se define solo en `MySqlDialect` | Para no tenerla escrita en dos sitios |
+| Adminer se abre en el puerto 8091 | El 8080 es de game-service, y el 8090 lo ocupa otro programa en el ordenador de desarrollo |
 | NGINX será la única entrada de las peticiones HTTP, sin Consul | NGINX reparte cada ruta a su servicio. Con pocos servicios y puertos fijos, basta con escribir sus direcciones en la configuración |
 | Un commit por cada cosa terminada y probada | Se puede volver atrás si algo se rompe |
 
@@ -69,3 +70,5 @@ Los 81 tests pasan.
 | 24 dic | Se decide usar NGINX sin Consul |
 | 24 dic | Se corrige el enroque: ni con el rey en jaque ni pasando por una casilla atacada |
 | 24 dic | Los mensajes de error y las descripciones de los tests pasan a inglés |
+| 24 dic | Adminer pasa al puerto 8091 para no chocar con game-service |
+| 24 dic | Se añade `EnPassantTest`, con 4 tests de la captura al paso |

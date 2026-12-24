@@ -61,7 +61,7 @@ Arrancar game-service (8080) y player-service (8081), cada uno en su terminal. S
 
 register-service (8082) necesita MySQL y las variables `MYSQL_USER` y `MYSQL_PASSWORD`, que pongo yo.
 Con Docker Desktop abierto, `docker compose up -d` enciende MySQL y Adminer. Después se arranca su `Main` desde IntelliJ.
-Adminer también usa el puerto 8080: no puede estar encendido a la vez que game-service.
+Adminer se abre en `http://localhost:8091` y puede estar encendido a la vez que game-service.
 
 ## Forma de trabajar
 

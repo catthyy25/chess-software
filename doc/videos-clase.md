@@ -94,7 +94,7 @@ server {
 
 Antes de aplicarlo aquí:
 
-- NGINX necesita un puerto libre en tu ordenador. El 8080 de la kata ya lo usan game-service y Adminer.
+- NGINX necesita un puerto libre en tu ordenador. El 8080 de la kata ya lo usa game-service, y el 8091, Adminer.
 - `host.docker.internal` vale mientras los servicios se arranquen desde IntelliJ. Cuando cada uno tenga su contenedor, se cambia por el nombre del contenedor en Docker Compose.
 - Para tener dos réplicas hay que poder cambiar el puerto, que está fijo en cada `Main`. Además, conviene pasar antes a MySQL: con los datos en ficheros, dos réplicas en contenedores distintos no verían las mismas partidas.
 

@@ -80,7 +80,7 @@ rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq e3 0 1
 ## Cómo arrancar
 
 1. Abrir Docker Desktop y, en la raíz del proyecto, ejecutar `docker compose up -d`.
-2. Esperar unos 30 segundos a que MySQL arranque.
+2. Esperar unos 30 segundos a que MySQL arranque. Adminer se abre en `http://localhost:8091`.
 3. Arrancar el `Main` de cada servicio en IntelliJ.
 
 El proyecto compila con Java 27. register-service necesita las variables de entorno `MYSQL_USER` y `MYSQL_PASSWORD` en su configuración de ejecución. El `.env` lo lee Docker, no Java.
@@ -97,7 +97,7 @@ curl.exe localhost:8080/games/TU_ID/status
 
 | Síntoma | Causa y solución |
 |---|---|
-| El puerto 8080 está ocupado | `docker-compose.yaml` pone Adminer en el mismo puerto que game-service. Cambiar `"8080:8080"` por `"8090:8080"` y volver a ejecutar `docker compose up -d` |
+| El puerto 8080 está ocupado | Puede quedar un contenedor de Adminer con la configuración antigua. Ejecutar `docker compose up -d` para que pase al 8091 |
 | `Communications link failure` | MySQL no está encendido. Primero Docker, después el servicio |
 | `Server Error` tras reiniciar Docker | register-service abre una sola conexión al arrancar. Reiniciarlo también |
 | `docker compose down -v` no vacía la base de datos | Los datos están en la carpeta `db/mysql` del proyecto. Hay que borrar las filas en Adminer, o esa carpeta con Docker parado |

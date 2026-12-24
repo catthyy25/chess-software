@@ -23,4 +23,4 @@ Al terminar cada cosa (una regla, una ruta, un servicio):
 
 Aquí no se escriben contraseñas ni el contenido del `.env`.
 
-Última revisión: 24 de diciembre de 2026, con el commit `5228bef`.
+Última revisión: 24 de diciembre de 2026, con el commit `f99844c`.

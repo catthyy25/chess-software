@@ -17,6 +17,6 @@ services:
     container_name: chess-adminer
     restart: always
     ports:
-      - "8080:8080"
+      - "8091:8080"
     depends_on:
       - mysql-db
