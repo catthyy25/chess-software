@@ -30,4 +30,11 @@ public class InMemoryUserStore implements UserStore {
                 .map(new JsonUserDeserializer()::deserialize)
                 .anyMatch(user -> user.username().equals(username));
     }
+
+    @Override
+    public boolean existsEmail(String email) {
+        return users.values().stream()
+                .map(new JsonUserDeserializer()::deserialize)
+                .anyMatch(user -> user.email().equalsIgnoreCase(email));
+    }
 }

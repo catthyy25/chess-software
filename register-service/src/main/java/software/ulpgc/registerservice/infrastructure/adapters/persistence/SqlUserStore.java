@@ -55,11 +55,17 @@ public class SqlUserStore implements UserStore {
         }
     }
 
+    @Override
+    public boolean existsEmail(String email){
+        return found(dialect.existsEmail(), email);
+    }
+
     public interface SqlDialect {
         String createUserTable();
         String load();
         String save();
         String exists();
         String existsUsername();
+        String existsEmail();
     }
 }

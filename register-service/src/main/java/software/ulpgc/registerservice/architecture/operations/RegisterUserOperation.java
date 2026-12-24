@@ -34,6 +34,8 @@ public class RegisterUserOperation implements UseCase {
         if (error.isPresent()) return new Response(400, error.get().getBytes());
         if (store.existsUsername(input.get("username")))
             return new Response(409, "Username already exists".getBytes());
+        if (store.existsEmail(input.get("email")))
+            return new Response(409, "Email already exists".getBytes());
         User user = userFrom(input);
         store.save(user.id(), storeSerializer.serialize(user));
         return new Response(201, responseSerializer.serialize(user).getBytes());

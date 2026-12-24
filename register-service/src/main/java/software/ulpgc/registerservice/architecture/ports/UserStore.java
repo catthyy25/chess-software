@@ -5,4 +5,5 @@ public interface UserStore {
     void save(String id, String value);
     boolean exists(String id);
     boolean existsUsername(String username);
+    boolean existsEmail(String email);
 }

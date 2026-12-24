@@ -8,12 +8,12 @@ Revisado el 24 de diciembre de 2026 sobre el commit `2eaf723`.
 |---|---|---|---|---|
 | game-service | 8080 | Se puede jugar una partida | Ficheros (`games/`) | 74 |
 | player-service | 8081 | Hecho | Ficheros (`players/`) | 11 |
-| register-service | 8082 | En curso: registro hecho, falta el login | MySQL | 11 |
+| register-service | 8082 | En curso: registro hecho, falta el login | MySQL | 14 |
 | match-service | sin asignar | Solo tiene el `pom.xml` | | 0 |
 | backend y frontend | sin asignar | Solo tienen el `pom.xml` | | 0 |
 | login-service | sin asignar | Esqueleto antiguo que no se usa | | 0 |
 
-Los 96 tests pasan.
+Los 99 tests pasan.
 
 ## Qué hay hecho
 
@@ -34,7 +34,7 @@ Los 96 tests pasan.
 ### register-service
 
 - Registro con nombre, edad, email, usuario, contraseña y tipo (`Player` o `Spectator`).
-- Validaciones en `UserValidator`. Si el nombre de usuario ya existe, responde 409.
+- Validaciones en `UserValidator`. Si el nombre de usuario o el email ya existen, responde 409. El email se compara sin distinguir mayúsculas.
 - Los datos llegan en el cuerpo de la petición, en JSON. Los lee `JsonBodyReader`.
 - La contraseña se guarda con hash SHA-256.
 - Las respuestas no incluyen el hash: `JsonUserResponseSerializer` convierte el `User` en un `UserResponse`, que no tiene ese campo.
@@ -76,3 +76,4 @@ Los 96 tests pasan.
 | 24 dic | Se añade `EnPassantTest`, con 4 tests de la captura al paso |
 | 24 dic | El registro recibe los datos en el cuerpo de la petición, no en la URL |
 | 24 dic | register-service deja de devolver el hash de la contraseña y tiene sus primeros 11 tests |
+| 24 dic | No se pueden registrar dos usuarios con el mismo email |

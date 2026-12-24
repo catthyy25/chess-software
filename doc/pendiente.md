@@ -6,7 +6,6 @@ En orden recomendado. Al terminar algo, se marca y se pasa a [estado.md](estado.
 
 - [ ] Acortar `SqlUserStore` juntando los `try/catch` repetidos.
 - [ ] Login con `POST /login`. El enunciado pide entrar con el usuario **o el correo**, más la contraseña.
-- [ ] Impedir que se repita el email. Ahora solo se comprueba el nombre de usuario, y hace falta para entrar con el correo.
 - [ ] Asociar un jugador a quien se registre como `Player`. Ahora `playerId` es opcional y no se comprueba.
 - [ ] Darse de baja. El enunciado pide borrar el usuario pero conservar su jugador, para el histórico.
 - [ ] Tests de `UserValidator` y del login. Los del registro ya están.

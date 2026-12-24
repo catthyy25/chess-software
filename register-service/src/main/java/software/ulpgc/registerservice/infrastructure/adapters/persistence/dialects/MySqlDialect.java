@@ -40,4 +40,9 @@ public class MySqlDialect implements SqlUserStore.SqlDialect {
     public String existsUsername() {
         return "SELECT 1 FROM users WHERE username = ?";
     }
+
+    @Override
+    public String existsEmail() {
+        return "SELECT 1 FROM users WHERE LOWER(data ->> '$.email') = LOWER(?)";
+    }
 }
