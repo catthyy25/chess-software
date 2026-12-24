@@ -1,0 +1,71 @@
+# Estado del proyecto
+
+Revisado el 24 de diciembre de 2026 sobre el commit `5228bef`.
+
+## Resumen
+
+| Servicio | Puerto | Estado | Guarda en | Tests |
+|---|---|---|---|---|
+| game-service | 8080 | Se puede jugar una partida | Ficheros (`games/`) | 70 |
+| player-service | 8081 | Hecho | Ficheros (`players/`) | 11 |
+| register-service | 8082 | En curso: registro hecho, falta el login | MySQL | 0 |
+| match-service | sin asignar | Solo tiene el `pom.xml` | | 0 |
+| backend y frontend | sin asignar | Solo tienen el `pom.xml` | | 0 |
+| login-service | sin asignar | Esqueleto antiguo que no se usa | | 0 |
+
+Los 81 tests pasan.
+
+## Qué hay hecho
+
+### game-service
+
+- **Modelo:** `Board`, `Square`, `File`, `Rank`, `Piece`, `Color`, `Move`, `Position`, `State`, `CastlingRight` y `Game`.
+- **Reglas:** una clase por pieza, más enroque, captura al paso y coronación eligiendo pieza. El detalle está en [reglas-del-juego.md](reglas-del-juego.md).
+- **Final de partida:** jaque, jaque mate y ahogado.
+- **Guardado automático:** `Game` avisa a sus observadores en cada movimiento y `GameSaver` guarda la partida.
+- **Formato:** las partidas se guardan en FEN, una línea por posición.
+
+### player-service
+
+- Crear, consultar y modificar jugadores (nombre, avatar y email).
+- Crear invitados con el nombre `Invitado-xxxx`, avatar por defecto y sin email.
+- Al modificar, solo cambian el nombre y el avatar, y lo que llega vacío no borra lo anterior.
+
+### register-service
+
+- Registro con nombre, edad, email, usuario, contraseña y tipo (`Player` o `Spectator`).
+- Validaciones en `UserValidator`. Si el nombre de usuario ya existe, responde 409.
+- La contraseña se guarda con hash SHA-256.
+- La tabla `users` de MySQL la crea `SqlUserStore` al arrancar.
+
+## Decisiones tomadas
+
+| Decisión | Motivo |
+|---|---|
+| Se elimina auth-service y el login irá en register-service | Los dos usarían el mismo usuario y la misma base de datos |
+| La carpeta de casos de uso se llama `operations` | Es el nombre que usa el profesor |
+| `MoveException` es un `RuntimeException` | Se lanza al validar y se captura en `UpdateGameOperation`, que responde 400 |
+| `Board`, `Position`, `State` y `Move` no cambian: cada movimiento crea objetos nuevos | Se puede probar un movimiento sin estropear la partida |
+| Las reglas de cada pieza van separadas de las especiales | El enroque y la captura al paso necesitan la `Position` entera; las demás, solo el `Board` |
+| Usuario y jugador son cosas distintas | Un invitado es jugador sin usuario, y un espectador es usuario sin jugador |
+| La tabla de usuarios se define solo en `MySqlDialect` | Para no tenerla escrita en dos sitios |
+| NGINX será la única entrada de las peticiones HTTP, sin Consul | NGINX reparte cada ruta a su servicio. Con pocos servicios y puertos fijos, basta con escribir sus direcciones en la configuración |
+| Un commit por cada cosa terminada y probada | Se puede volver atrás si algo se rompe |
+
+## Historial
+
+| Fecha | Qué se hizo |
+|---|---|
+| 31 oct | Primeras clases, interfaces y tests de game-service |
+| 17 nov | Paso a arquitectura hexagonal, lectura de FEN y de movimientos |
+| 2 y 3 dic | Reglas de todas las piezas, `MoveValidator` y cambio de turno |
+| 4 dic | Enroque y pérdida de los derechos de enroque |
+| 6 dic | Escritura de FEN, rutas de partidas, coronación, captura al paso, jaque, mate y ahogado. player-service completo |
+| 7 dic | Patrón Observer con `GameSaver` |
+| 9 dic | register-service con MySQL y Docker. Se elimina auth-service |
+| 10 dic | Contraseñas con hash y `UserValidator` |
+| 24 dic | Se crea esta documentación y se detectan los dos fallos del enroque |
+| 24 dic | Se añade `videos-clase.md` con lo que enseñan las 6 katas |
+| 24 dic | Se decide usar NGINX sin Consul |
+| 24 dic | Se corrige el enroque: ni con el rey en jaque ni pasando por una casilla atacada |
+| 24 dic | Los mensajes de error y las descripciones de los tests pasan a inglés |

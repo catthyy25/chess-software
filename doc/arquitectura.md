@@ -1,0 +1,103 @@
+# Arquitectura
+
+## Idea general
+
+Arquitectura hexagonal: la lógica del juego no conoce Javalin, Gson ni MySQL. Cada servicio es un módulo Maven con su `pom.xml` y su `Main`.
+
+```
+architecture/        lo esencial, sin librerías externas
+  model/             objetos de la realidad (Board, Player, User)
+  domain/            reglas (MoveValidator, UserValidator)
+  operations/        casos de uso (CreateGameOperation)
+  ports/             interfaces hacia fuera (GameStore, GameSerializer)
+infrastructure/
+  adapters/          implementaciones de los ports
+    serialization/   objeto a texto
+    deserialization/ texto a objeto
+    persistence/     ficheros o MySQL
+Main                 une las piezas y define las rutas
+```
+
+La regla importante: `infrastructure` depende de `architecture`, nunca al revés.
+
+Una excepción que queda por quitar: `Game` importa `@NotNull` de JetBrains, que es una librería externa.
+
+## Camino de una petición
+
+`PUT /games/{id}/e2e4` en game-service:
+
+1. `Main` recibe la petición y crea `UpdateGameOperation`.
+2. `JavalinContextInput` convierte el `Context` de Javalin en un `Input` propio.
+3. La operación carga la partida y le añade el observador `GameSaver`.
+4. `CoordinateMoveDeserializer` convierte `e2e4` en un `Move`.
+5. `MoveValidator` comprueba que sea legal.
+6. `Game.with(...)` crea la partida con la nueva posición y avisa a `GameSaver`, que la guarda.
+7. Se devuelve un `Response` con el código y el contenido.
+
+## Rutas
+
+### game-service, puerto 8080
+
+| Método y ruta | Qué hace | Respuestas |
+|---|---|---|
+| `POST /games` | Crea una partida y devuelve su id | 201 |
+| `GET /games/{id}` | Devuelve la partida en FEN | 200, 404 |
+| `PUT /games/{id}/{move}` | Hace un movimiento (`e2e4`, `e7e8n`) | 200, 400, 404 |
+| `GET /games/{id}/status` | Dice cómo va la partida | 200, 404 |
+
+### player-service, puerto 8081
+
+| Método y ruta | Qué hace | Respuestas |
+|---|---|---|
+| `POST /players` | Crea un jugador (`name`, `avatar`, `email`) | 201, 400 |
+| `POST /players/guest` | Crea un invitado | 201 |
+| `GET /players/{id}` | Devuelve el jugador | 200, 404 |
+| `PUT /players/{id}` | Cambia `name` o `avatar` | 200, 404 |
+
+### register-service, puerto 8082
+
+| Método y ruta | Qué hace | Respuestas |
+|---|---|---|
+| `POST /users` | Registra (`name`, `age`, `email`, `username`, `password`, `type`, `playerId`) | 201, 400, 409 |
+| `GET /users/{id}` | Devuelve el usuario | 200, 404 |
+
+En player-service y register-service los datos van en la URL: `?name=Ana&age=20`.
+
+## Formato FEN
+
+Cada posición es una línea, y la partida entera son todas sus líneas:
+
+```
+rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq e3 0 1
+```
+
+- Tablero de la fila 8 a la 1. Mayúsculas para blancas, minúsculas para negras y números para casillas vacías.
+- `b`: a quién le toca (`w` o `b`).
+- `KQkq`: enroques que quedan.
+- `e3`: casilla de captura al paso, o `-`.
+- `0 1`: contadores de movimientos. Aquí son fijos.
+
+## Cómo arrancar
+
+1. Abrir Docker Desktop y, en la raíz del proyecto, ejecutar `docker compose up -d`.
+2. Esperar unos 30 segundos a que MySQL arranque.
+3. Arrancar el `Main` de cada servicio en IntelliJ.
+
+El proyecto compila con Java 27. register-service necesita las variables de entorno `MYSQL_USER` y `MYSQL_PASSWORD` en su configuración de ejecución. El `.env` lo lee Docker, no Java.
+
+Prueba rápida en PowerShell:
+
+```
+curl.exe -X POST localhost:8080/games
+curl.exe -X PUT localhost:8080/games/TU_ID/e2e4
+curl.exe localhost:8080/games/TU_ID/status
+```
+
+## Problemas conocidos al arrancar
+
+| Síntoma | Causa y solución |
+|---|---|
+| El puerto 8080 está ocupado | `docker-compose.yaml` pone Adminer en el mismo puerto que game-service. Cambiar `"8080:8080"` por `"8090:8080"` y volver a ejecutar `docker compose up -d` |
+| `Communications link failure` | MySQL no está encendido. Primero Docker, después el servicio |
+| `Server Error` tras reiniciar Docker | register-service abre una sola conexión al arrancar. Reiniciarlo también |
+| `docker compose down -v` no vacía la base de datos | Los datos están en la carpeta `db/mysql` del proyecto. Hay que borrar las filas en Adminer, o esa carpeta con Docker parado |
