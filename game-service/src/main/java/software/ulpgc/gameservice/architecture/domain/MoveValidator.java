@@ -13,20 +13,20 @@ import software.ulpgc.gameservice.architecture.model.board.Piece;
 
 public class MoveValidator {
     private final PieceRule rules = new PieceRule();
-    private final CastlingRule castling = new CastlingRule();
     private final EnPassantRule enPassant = new EnPassantRule();
     private final CheckDetector check = new CheckDetector(rules);
+    private final CastlingRule castling = new CastlingRule(check);
 
     public void validate(Position position, Move move) throws MoveException {
         Board board = position.board();
         Piece piece = board.pieceAt(move.from());
-        if (piece == null) throw new MoveException("No hay ninguna pieza en la casilla de origen");
-        if (!isTurnOf(piece, position.state())) throw new MoveException("No es tu turno");
-        if (capturesOwnPiece(board, move, piece)) throw new MoveException("No puedes capturar una pieza tuya");
+        if (piece == null) throw new MoveException("There is no piece on the origin square");
+        if (!isTurnOf(piece, position.state())) throw new MoveException("It is not your turn");
+        if (capturesOwnPiece(board, move, piece)) throw new MoveException("You cannot capture your own piece");
         if (!rules.of(piece).allows(board, move) && !castling.allows(position, move) && !enPassant.allows(position, move))
-            throw new MoveException("Movimiento no permitido para " + piece);
+            throw new MoveException("Move not allowed for " + piece);
         if (check.isInCheck(position.apply(move).board(), position.state().side()))
-            throw new MoveException("No puedes dejar a tu rey en jaque");
+            throw new MoveException("You cannot leave your king in check");
     }
 
     private boolean capturesOwnPiece(Board board, Move move, Piece piece) {

@@ -19,20 +19,20 @@ public class CastlingTest {
     private final Position castled = position.apply(new Move(Square.of("e1"), Square.of("g1")));
 
     @Test
-    @DisplayName("El rey llega a g1 al enrocar corto")
+    @DisplayName("The king lands on g1 when castling kingside")
     void shouldMoveKing() {
         assertThat(castled.board().pieceAt(Square.of("g1"))).isEqualTo(Piece.WhiteKing);
     }
 
     @Test
-    @DisplayName("La torre salta a f1 al enrocar corto")
+    @DisplayName("The rook jumps to f1 when castling kingside")
     void shouldMoveRook() {
         assertThat(castled.board().pieceAt(Square.of("f1"))).isEqualTo(Piece.WhiteRook);
         assertThat(castled.board().isEmpty(Square.of("h1"))).isTrue();
     }
 
     @Test
-    @DisplayName("Las blancas pierden sus derechos de enroque")
+    @DisplayName("White loses its castling rights")
     void shouldLoseWhiteRights() {
         assertThat(castled.state().castlingRights())
                 .containsExactlyInAnyOrder(CastlingRight.BLACK_KING_SIDE, CastlingRight.BLACK_QUEEN_SIDE);
