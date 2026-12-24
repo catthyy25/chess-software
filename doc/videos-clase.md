@@ -50,7 +50,7 @@ NGINX es la única entrada y reparte las peticiones entre las réplicas. Consul 
 
 **Decisión:** aquí se usa NGINX, pero no Consul. En vez de preguntar a Consul, NGINX lleva escrita la dirección de cada servicio.
 
-La configuración de la kata, adaptada a los cuatro servicios. Es una propuesta: el reparto de rutas está probado con servicios de prueba, pero falta probarla en Docker con los servicios reales.
+La configuración de la kata, adaptada a los cuatro servicios. La que se usa de verdad es `frontend/nginx.conf`: de momento solo tiene `/games`, probado en Docker con game-service, y en `location /` entrega la página en vez de un 404. Este ejemplo sirve para añadir las demás rutas.
 
 ```nginx
 upstream game {
@@ -100,7 +100,7 @@ server {
 
 **Para añadir una réplica:** otra línea `server` en su `upstream`. Es lo que haría Consul automáticamente; sin él, se escribe a mano.
 
-Antes de aplicarlo aquí:
+A tener en cuenta:
 
 - NGINX usa el puerto 8000. El 8080 de la kata ya lo usa game-service, y el 8091, Adminer.
 - `host.docker.internal` vale mientras los servicios se arranquen desde IntelliJ. Cuando cada uno tenga su contenedor, se cambia por el nombre del contenedor en Docker Compose.

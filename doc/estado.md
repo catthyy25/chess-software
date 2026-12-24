@@ -1,6 +1,6 @@
 # Estado del proyecto
 
-Revisado el 24 de diciembre de 2026 sobre el commit `2eaf723`.
+Revisado el 24 de diciembre de 2026 sobre el commit `97bbe0d`.
 
 ## Resumen
 
@@ -55,10 +55,12 @@ Los 107 tests pasan.
 
 - Página con el tablero, en `http://localhost:8000`. Mueven los dos colores desde el mismo ordenador, eligiendo la casilla de origen y luego la de destino.
 - Enseña el turno, el jaque, los movimientos rechazados, el final de la partida y la lista de movimientos (`e2e4`).
+- El título (`ChessGame`) y los colores, en tonos violeta, los eligió catthyy25.
 - Al coronar, una ventana pregunta la pieza. Si se cierra sin elegir, el peón no se mueve.
 - Las reglas siguen solo en Java. La página solo sabe cuándo preguntar: si un peón va a la fila 1 u 8.
 - La partida sigue al recargar, porque su id queda en la dirección.
-- Está probada a mano en el navegador; no tiene tests automáticos.
+- NGINX solo reparte `/games`; las rutas de los demás servicios no están conectadas a la página.
+- Está probada a mano en el navegador: las piezas se mueven y capturan, y sale la ventana de coronación. No tiene tests automáticos.
 
 ## Decisiones tomadas
 
@@ -100,4 +102,4 @@ Los 107 tests pasan.
 | 24 dic | register-service deja de devolver el hash de la contraseña y tiene sus primeros 11 tests |
 | 24 dic | No se pueden registrar dos usuarios con el mismo email |
 | 24 dic | Login con `POST /login` en login-service, con el usuario o el email |
-| 24 dic | Página del tablero en `frontend`, servida por NGINX en el puerto 8000 |
+| 24 dic | Página del tablero en `frontend`, servida por NGINX en el puerto 8000, con lista de movimientos y ventana para coronar |

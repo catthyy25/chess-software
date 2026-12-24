@@ -47,7 +47,7 @@ Si un peón rival avanza dos casillas y queda al lado del tuyo, puedes capturarl
 
 ### Coronación
 
-Un peón que llega a la última fila se convierte en dama, torre, alfil o caballo. Se elige con una letra al final: `e7e8n`. Sin letra, dama. Está en `Position` y `Piece.promoted`. **Hecho.**
+Un peón que llega a la última fila se convierte en dama, torre, alfil o caballo. Se elige con una letra al final: `e7e8n`. Sin letra, dama. En la página, una ventana pregunta la pieza. Está en `Position` y `Piece.promoted`. **Hecho.**
 
 ## Estado y final de la partida
 
