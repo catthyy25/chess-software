@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Chess</title>
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="/style.css">
+    <script type="module" src="/js/main.js"></script>
+</head>
+<body>
+<main>
+    <div id="board"></div>
+    <section>
+        <h1>ChessGame</h1>
+        <p id="status" aria-live="polite">Create a game to start</p>
+        <p id="error" role="alert"></p>
+        <button id="new-game">New game</button>
+        <h2>Moves</h2>
+        <ol id="moves" tabindex="0" aria-label="Moves"></ol>
+    </section>
+</main>
+<dialog id="promotion" aria-labelledby="promotion-title">
+    <form method="dialog">
+        <h2 id="promotion-title">Promote pawn to</h2>
+        <button value="q">♛&#xFE0E; Queen</button>
+        <button value="r">♜&#xFE0E; Rook</button>
+        <button value="b">♝&#xFE0E; Bishop</button>
+        <button value="n">♞&#xFE0E; Knight</button>
+    </form>
+</dialog>
+</body>
+</html>

@@ -20,3 +20,12 @@ services:
       - "8091:8080"
     depends_on:
       - mysql-db
+
+  nginx:
+    image: nginx:stable
+    container_name: chess-nginx
+    ports:
+      - "127.0.0.1:8000:80"
+    volumes:
+      - ./frontend/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./frontend/public:/usr/share/nginx/html:ro

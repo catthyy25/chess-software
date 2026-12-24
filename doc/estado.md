@@ -11,7 +11,8 @@ Revisado el 24 de diciembre de 2026 sobre el commit `2eaf723`.
 | register-service | 8082 | En curso: registro hecho | MySQL | 14 |
 | login-service | 8083 | Login hecho | MySQL, la misma base de datos que register-service | 8 |
 | match-service | sin asignar | Solo tiene el `pom.xml` | | 0 |
-| backend y frontend | sin asignar | Solo tienen el `pom.xml` | | 0 |
+| frontend | 8000, con NGINX | En curso: página del tablero hecha | | 0 |
+| backend | sin asignar | Solo tiene el `pom.xml` | | 0 |
 
 Los 107 tests pasan.
 
@@ -50,6 +51,15 @@ Los 107 tests pasan.
 - `Sha256PasswordHasher` está repetido en register-service. Si se cambia el hash en uno, hay que cambiarlo en el otro o nadie podrá entrar.
 - `LdapSessionHandler` es del profesor y no se usa: nunca encuentra al usuario.
 
+### frontend
+
+- Página con el tablero, en `http://localhost:8000`. Mueven los dos colores desde el mismo ordenador, eligiendo la casilla de origen y luego la de destino.
+- Enseña el turno, el jaque, los movimientos rechazados, el final de la partida y la lista de movimientos (`e2e4`).
+- Al coronar, una ventana pregunta la pieza. Si se cierra sin elegir, el peón no se mueve.
+- Las reglas siguen solo en Java. La página solo sabe cuándo preguntar: si un peón va a la fila 1 u 8.
+- La partida sigue al recargar, porque su id queda en la dirección.
+- Está probada a mano en el navegador; no tiene tests automáticos.
+
 ## Decisiones tomadas
 
 | Decisión | Motivo |
@@ -64,6 +74,7 @@ Los 107 tests pasan.
 | La tabla de usuarios se define solo en `MySqlDialect` | Para no tenerla escrita en dos sitios |
 | Adminer se abre en el puerto 8091 | El 8080 es de game-service, y el 8090 lo ocupa otro programa en el ordenador de desarrollo |
 | NGINX será la única entrada de las peticiones HTTP, sin Consul | NGINX reparte cada ruta a su servicio. Con pocos servicios y puertos fijos, basta con escribir sus direcciones en la configuración |
+| NGINX también sirve la página, en el puerto 8000 | El navegador habla con un solo origen, así que no hay que configurar CORS en cada servicio |
 | Un commit por cada cosa terminada y probada | Se puede volver atrás si algo se rompe |
 
 ## Historial
@@ -89,3 +100,4 @@ Los 107 tests pasan.
 | 24 dic | register-service deja de devolver el hash de la contraseña y tiene sus primeros 11 tests |
 | 24 dic | No se pueden registrar dos usuarios con el mismo email |
 | 24 dic | Login con `POST /login` en login-service, con el usuario o el email |
+| 24 dic | Página del tablero en `frontend`, servida por NGINX en el puerto 8000 |

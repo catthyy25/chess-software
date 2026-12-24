@@ -30,12 +30,12 @@ Se hace como en la [kata 6](videos-clase.md#kata-6-bases-de-datos).
 ## 4. backend y frontend
 
 - [ ] backend: unir los servicios por HTTP, con `HttpClient` como en la [kata 3](videos-clase.md#kata-3-http-json-y-dto).
-- [ ] frontend con HTML, CSS y JavaScript: tablero, registro, login e invitado.
+- [ ] frontend: pantallas de registro, login e invitado. El tablero ya está.
 - [ ] El espectador solo puede ver partidas, sin botones para crear ni jugar.
 
 ## 5. Entrega
 
-- [ ] NGINX delante de los servicios, sin Consul, como en la [kata 5](videos-clase.md#kata-5-nginx-consul-y-docker). Hay que elegirle un puerto libre.
+- [ ] Añadir a `frontend/nginx.conf` las rutas de los demás servicios, como en la [kata 5](videos-clase.md#kata-5-nginx-consul-y-docker). Ahora solo reparte `/games`.
 - [ ] Un contenedor de Docker por servicio.
 - [ ] Diagrama de clases UML en PDF, enlazado desde el README del proyecto, que tampoco existe todavía.
 

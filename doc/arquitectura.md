@@ -24,6 +24,26 @@ La regla importante: `infrastructure` depende de `architecture`, nunca al revés
 
 Una excepción que queda por quitar: `Game` importa `@NotNull` de JetBrains, que es una librería externa.
 
+## frontend
+
+NGINX es la entrada: entrega la página y pasa `/games` a game-service.
+
+```
+frontend/
+  nginx.conf         reparto de las peticiones
+  public/            lo que ve el navegador
+    index.html       estructura de la página
+    style.css        colores y tamaños
+    js/
+      main.js        une las piezas
+      api.js         llama a game-service
+      fen.js         convierte la partida en posiciones
+      board.js       dibuja el tablero y avisa de los clics
+      moves.js       escribe la lista de movimientos
+      promotion.js   pregunta la pieza al coronar
+      status.js      texto del turno o del final
+```
+
 ## Camino de una petición
 
 `PUT /games/{id}/e2e4` en game-service:
@@ -99,7 +119,8 @@ rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq e3 0 1
 
 1. Abrir Docker Desktop y, en la raíz del proyecto, ejecutar `docker compose up -d`.
 2. Esperar unos 30 segundos a que MySQL arranque. Adminer se abre en `http://localhost:8091`.
-3. Arrancar el `Main` de cada servicio en IntelliJ.
+3. Arrancar el `Main` de cada servicio en IntelliJ. Para jugar basta con el de game-service.
+4. Abrir la página en `http://localhost:8000`. El 8080 es solo el servicio, sin página.
 
 El proyecto compila con Java 27. register-service y login-service necesitan las variables de entorno `MYSQL_USER` y `MYSQL_PASSWORD` en su configuración de ejecución. La primera vez hay que arrancar antes register-service, que es quien crea la tabla `users`. El `.env` lo lee Docker, no Java.
 
@@ -116,6 +137,7 @@ curl.exe localhost:8080/games/TU_ID/status
 | Síntoma | Causa y solución |
 |---|---|
 | El puerto 8080 está ocupado | Puede quedar un contenedor de Adminer con la configuración antigua. Ejecutar `docker compose up -d` para que pase al 8091 |
+| La página dice `The game service is not available` | game-service está parado. Arrancar su `Main` |
 | `Communications link failure` | MySQL no está encendido. Primero Docker, después el servicio |
 | `Server Error` tras reiniciar Docker | register-service y login-service abren una sola conexión al arrancar. Reiniciarlos también |
 | `docker compose down -v` no vacía la base de datos | Los datos están en la carpeta `db/mysql` del proyecto. Hay que borrar las filas en Adminer, o esa carpeta con Docker parado |

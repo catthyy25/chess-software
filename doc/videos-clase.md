@@ -40,12 +40,12 @@ NGINX es la única entrada y reparte las peticiones entre las réplicas. Consul 
 
 | Idea | Minuto | En el ajedrez |
 |---|---|---|
-| NGINX reparte las peticiones por turnos | [0:13](https://www.youtube.com/watch?v=uTXxrna7Lgk&t=13s) | Falta |
+| NGINX reparte las peticiones por turnos | [0:13](https://www.youtube.com/watch?v=uTXxrna7Lgk&t=13s) | NGINX ya se usa, con una sola copia de game-service |
 | Cada servicio se registra en Consul al arrancar | [0:29](https://www.youtube.com/watch?v=uTXxrna7Lgk&t=29s) | No se usa |
 | Consul pregunta cada cierto tiempo si el servicio sigue vivo | [0:36](https://www.youtube.com/watch?v=uTXxrna7Lgk&t=36s) | No se usa |
-| Un `upstream` por servicio y un `location` por ruta; lo demás, 404 | [1:14](https://www.youtube.com/watch?v=uTXxrna7Lgk&t=74s) | Falta |
+| Un `upstream` por servicio y un `location` por ruta; lo demás, 404 | [1:14](https://www.youtube.com/watch?v=uTXxrna7Lgk&t=74s) | Hecho para `/games` en `frontend/nginx.conf`. Lo demás es la página |
 | La cabecera `X-Node` dice qué réplica ha contestado | [2:03](https://www.youtube.com/watch?v=uTXxrna7Lgk&t=123s) | Solo hace falta si hay réplicas |
-| Desde Docker, tu ordenador es `host.docker.internal` y no `localhost` | [2:12](https://www.youtube.com/watch?v=uTXxrna7Lgk&t=132s) | A tener en cuenta |
+| Desde Docker, tu ordenador es `host.docker.internal` y no `localhost` | [2:12](https://www.youtube.com/watch?v=uTXxrna7Lgk&t=132s) | Se usa en `frontend/nginx.conf` |
 | `CompletableFuture` hace peticiones sin bloquear el programa | [3:31](https://www.youtube.com/watch?v=uTXxrna7Lgk&t=211s) | Opcional en backend |
 
 **Decisión:** aquí se usa NGINX, pero no Consul. En vez de preguntar a Consul, NGINX lleva escrita la dirección de cada servicio.
@@ -102,7 +102,7 @@ server {
 
 Antes de aplicarlo aquí:
 
-- NGINX necesita un puerto libre en tu ordenador. El 8080 de la kata ya lo usa game-service, y el 8091, Adminer.
+- NGINX usa el puerto 8000. El 8080 de la kata ya lo usa game-service, y el 8091, Adminer.
 - `host.docker.internal` vale mientras los servicios se arranquen desde IntelliJ. Cuando cada uno tenga su contenedor, se cambia por el nombre del contenedor en Docker Compose.
 - Para tener dos réplicas hay que poder cambiar el puerto, que está fijo en cada `Main`. Además, conviene pasar antes a MySQL: con los datos en ficheros, dos réplicas en contenedores distintos no verían las mismas partidas.
 
