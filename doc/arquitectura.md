@@ -18,6 +18,8 @@ infrastructure/
 Main                 une las piezas y define las rutas
 ```
 
+En login-service la carpeta se llama `application` y no `architecture`, porque parte del código que hizo el profesor en clase.
+
 La regla importante: `infrastructure` depende de `architecture`, nunca al revés.
 
 Una excepción que queda por quitar: `Game` importa `@NotNull` de JetBrains, que es una librería externa.
@@ -61,17 +63,23 @@ Una excepción que queda por quitar: `Game` importa `@NotNull` de JetBrains, que
 | `POST /users` | Registra (`name`, `age`, `email`, `username`, `password`, `type`, `playerId`) | 201, 400, 409 |
 | `GET /users/{id}` | Devuelve el usuario, sin la contraseña | 200, 404 |
 
+### login-service, puerto 8083
+
+| Método y ruta | Qué hace | Respuestas |
+|---|---|---|
+| `POST /login` | Comprueba `login` (usuario o email) y `password`, y devuelve el usuario | 200, 400, 401 |
+
 En player-service los datos van en la URL: `?name=Ana&avatar=cat.png`.
 
-En register-service van en el cuerpo de la petición, en JSON:
+En register-service y login-service van en el cuerpo de la petición, en JSON. Por ejemplo, para registrarse:
 
 ```json
 {"name": "Ana", "age": 20, "email": "ana@mail.com", "username": "ana_1", "password": "...", "type": "Player"}
 ```
 
 - Si el JSON está mal escrito, responde 400 `Invalid JSON`.
-- Los campos a `null` y los que llevan otro objeto dentro cuentan como si no estuvieran.
-- Ninguna de las dos rutas devuelve la contraseña ni su hash.
+- Los campos a `null` cuentan como si no estuvieran. En register-service, también los que llevan otro objeto dentro; en login-service, eso es `Invalid JSON`.
+- Ninguna de las tres rutas devuelve la contraseña ni su hash.
 
 ## Formato FEN
 
@@ -93,7 +101,7 @@ rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq e3 0 1
 2. Esperar unos 30 segundos a que MySQL arranque. Adminer se abre en `http://localhost:8091`.
 3. Arrancar el `Main` de cada servicio en IntelliJ.
 
-El proyecto compila con Java 27. register-service necesita las variables de entorno `MYSQL_USER` y `MYSQL_PASSWORD` en su configuración de ejecución. El `.env` lo lee Docker, no Java.
+El proyecto compila con Java 27. register-service y login-service necesitan las variables de entorno `MYSQL_USER` y `MYSQL_PASSWORD` en su configuración de ejecución. La primera vez hay que arrancar antes register-service, que es quien crea la tabla `users`. El `.env` lo lee Docker, no Java.
 
 Prueba rápida en PowerShell:
 
@@ -109,5 +117,5 @@ curl.exe localhost:8080/games/TU_ID/status
 |---|---|
 | El puerto 8080 está ocupado | Puede quedar un contenedor de Adminer con la configuración antigua. Ejecutar `docker compose up -d` para que pase al 8091 |
 | `Communications link failure` | MySQL no está encendido. Primero Docker, después el servicio |
-| `Server Error` tras reiniciar Docker | register-service abre una sola conexión al arrancar. Reiniciarlo también |
+| `Server Error` tras reiniciar Docker | register-service y login-service abren una sola conexión al arrancar. Reiniciarlos también |
 | `docker compose down -v` no vacía la base de datos | Los datos están en la carpeta `db/mysql` del proyecto. Hay que borrar las filas en Adminer, o esa carpeta con Docker parado |

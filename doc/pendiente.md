@@ -5,14 +5,12 @@ En orden recomendado. Al terminar algo, se marca y se pasa a [estado.md](estado.
 ## 1. Terminar register-service
 
 - [ ] Acortar `SqlUserStore` juntando los `try/catch` repetidos.
-- [ ] Login con `POST /login`. El enunciado pide entrar con el usuario **o el correo**, más la contraseña.
 - [ ] Asociar un jugador a quien se registre como `Player`. Ahora `playerId` es opcional y no se comprueba.
 - [ ] Darse de baja. El enunciado pide borrar el usuario pero conservar su jugador, para el histórico.
-- [ ] Tests de `UserValidator` y del login. Los del registro ya están.
+- [ ] Tests de `UserValidator`. Los del registro ya están.
 - [ ] Quitar `sqlite-jdbc` del `pom.xml`, que no se usa.
-- [ ] Borrar login-service, si se confirma que el login va aquí.
 
-Mejora opcional: SHA-256 sin sal es débil para contraseñas. Lo habitual es BCrypt, y solo habría que cambiar el adaptador de `PasswordHasher`.
+Mejora opcional: SHA-256 sin sal es débil para contraseñas. Lo habitual es BCrypt, y habría que cambiar el hash a la vez en register-service y en login-service. Con BCrypt, además, login-service tendría que comprobar la contraseña en Java y no en la consulta SQL.
 
 ## 2. MySQL en los demás servicios
 
@@ -40,10 +38,6 @@ Se hace como en la [kata 6](videos-clase.md#kata-6-bases-de-datos).
 - [ ] NGINX delante de los servicios, sin Consul, como en la [kata 5](videos-clase.md#kata-5-nginx-consul-y-docker). Hay que elegirle un puerto libre.
 - [ ] Un contenedor de Docker por servicio.
 - [ ] Diagrama de clases UML en PDF, enlazado desde el README del proyecto, que tampoco existe todavía.
-
-## Preguntas para el profesor
-
-- Su esquema incluía auth-service. ¿Vale que el login esté dentro de register-service?
 
 ## Ideas si sobra tiempo
 

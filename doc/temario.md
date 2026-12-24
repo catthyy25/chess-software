@@ -8,10 +8,10 @@ Lo que se explica en los vídeos de las katas (MySQL, NGINX, Consul, Javalin, DT
 
 | Concepto | En pocas palabras | En el proyecto |
 |---|---|---|
-| Responsabilidad única (SRP) | Una clase, una sola razón para cambiar | `UserValidator` valida y `RegisterUserOperation` registra |
+| Responsabilidad única (SRP) | Una clase, una sola razón para cambiar | `UserValidator` valida y `RegisterUserOperation` registra. Entre servicios, register-service crea las cuentas y login-service comprueba quién entra |
 | Abierto/cerrado (OCP) | Ampliar sin modificar lo que ya funciona | Una operación nueva es una clase nueva y una línea en `Main` |
 | Sustitución de Liskov (LSP) | Cualquier subtipo vale donde se espera el tipo | `CreateGameOperation` funciona con cualquier `GameStore`; `RegisterUserOperation` usa dos `UserSerializer` distintos, uno para guardar y otro para responder |
-| Segregación de interfaces (ISP) | Interfaces pequeñas | `BoardSerializer` y `BoardDeserializer` van por separado |
+| Segregación de interfaces (ISP) | Interfaces pequeñas | `BoardSerializer` y `BoardDeserializer` van por separado; en login-service, `UserDialog` enseña el usuario y `ErrorDialog` los errores |
 | Inversión de dependencias (DIP) | Depender de interfaces, no de detalles | Las operaciones reciben `GameStore`, no `FileGameStore` |
 | Composición sobre herencia | Tener un objeto en vez de heredar | `QueenRule` contiene una regla de torre y otra de alfil |
 | Ley de Demeter | "No aceptes caramelos de extraños" | A vigilar en cadenas como `position.state().castlingRights()` |
@@ -28,7 +28,7 @@ Lo que se explica en los vídeos de las katas (MySQL, NGINX, Consul, Javalin, DT
 | Iterator | Recorrer sin enseñar cómo se guarda | `Game implements Iterable<Position>` |
 | Command | Cada acción es un objeto | Cada operación implementa `UseCase` y se lanza con `execute` |
 | Observer | Avisar de un cambio sin conocer a quién | `Game.Observer` y `GameSaver` |
-| Adapter | Aislar una librería detrás de una interfaz propia | `JavalinContextInput`, `JsonUserSerializer`, `SqlUserStore` |
+| Adapter | Aislar una librería detrás de una interfaz propia | `JavalinContextInput`, `JsonUserSerializer`, `SqlUserStore`, `WebLoginDialog` |
 | Singleton | Una única instancia de una clase | No se usa |
 | Decorator | Añadir comportamiento envolviendo un objeto | No se usa |
 

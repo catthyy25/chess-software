@@ -8,12 +8,12 @@ Revisado el 24 de diciembre de 2026 sobre el commit `2eaf723`.
 |---|---|---|---|---|
 | game-service | 8080 | Se puede jugar una partida | Ficheros (`games/`) | 74 |
 | player-service | 8081 | Hecho | Ficheros (`players/`) | 11 |
-| register-service | 8082 | En curso: registro hecho, falta el login | MySQL | 14 |
+| register-service | 8082 | En curso: registro hecho | MySQL | 14 |
+| login-service | 8083 | Login hecho | MySQL, la misma base de datos que register-service | 8 |
 | match-service | sin asignar | Solo tiene el `pom.xml` | | 0 |
 | backend y frontend | sin asignar | Solo tienen el `pom.xml` | | 0 |
-| login-service | sin asignar | Esqueleto antiguo que no se usa | | 0 |
 
-Los 99 tests pasan.
+Los 107 tests pasan.
 
 ## Qué hay hecho
 
@@ -40,11 +40,22 @@ Los 99 tests pasan.
 - Las respuestas no incluyen el hash: `JsonUserResponseSerializer` convierte el `User` en un `UserResponse`, que no tiene ese campo.
 - La tabla `users` de MySQL la crea `SqlUserStore` al arrancar.
 
+### login-service
+
+- Parte del código que hizo el profesor en clase. Conserva sus carpetas (`application` en vez de `architecture`) y sus nombres: `LoginUseCase`, `LoginDialog`, `SessionHandler` y `ErrorDialog`.
+- Se entra con el usuario o el email, sin distinguir mayúsculas, más la contraseña. Lo comprueba `MySqlSessionHandler`, que solo lee la tabla `users`.
+- Si falla el usuario o la contraseña, responde el mismo 401, para no revelar qué cuentas existen.
+- No mantiene la sesión iniciada: devuelve los datos del usuario, sin token ni cookie.
+- Su `User` no tiene contraseña, así que no se puede devolver por error.
+- `Sha256PasswordHasher` está repetido en register-service. Si se cambia el hash en uno, hay que cambiarlo en el otro o nadie podrá entrar.
+- `LdapSessionHandler` es del profesor y no se usa: nunca encuentra al usuario.
+
 ## Decisiones tomadas
 
 | Decisión | Motivo |
 |---|---|
-| Se elimina auth-service y el login irá en register-service | Los dos usarían el mismo usuario y la misma base de datos |
+| El login va en login-service, y no hay auth-service | Un servicio crea las cuentas y otro comprueba quién entra. auth-service sería lo mismo con otro nombre |
+| login-service y register-service comparten la base de datos | Los dos usan los mismos usuarios. Solo register-service crea la tabla y escribe en ella |
 | La carpeta de casos de uso se llama `operations` | Es el nombre que usa el profesor |
 | `MoveException` es un `RuntimeException` | Se lanza al validar y se captura en `UpdateGameOperation`, que responde 400 |
 | `Board`, `Position`, `State` y `Move` no cambian: cada movimiento crea objetos nuevos | Se puede probar un movimiento sin estropear la partida |
@@ -77,3 +88,4 @@ Los 99 tests pasan.
 | 24 dic | El registro recibe los datos en el cuerpo de la petición, no en la URL |
 | 24 dic | register-service deja de devolver el hash de la contraseña y tiene sus primeros 11 tests |
 | 24 dic | No se pueden registrar dos usuarios con el mismo email |
+| 24 dic | Login con `POST /login` en login-service, con el usuario o el email |

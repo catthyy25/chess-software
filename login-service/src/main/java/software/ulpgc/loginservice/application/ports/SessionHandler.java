@@ -1,5 +1,9 @@
 package software.ulpgc.loginservice.application.ports;
 
+import software.ulpgc.loginservice.application.domain.model.User;
+
+import java.util.Optional;
+
 public interface SessionHandler {
-    boolean checkUser(String username, String password);
+    Optional<User> checkUser(String username, String password);
 }

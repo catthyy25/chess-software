@@ -20,7 +20,7 @@ Si la documentación y el código no coinciden, manda el código: avísame de la
 
 ## Arquitectura hexagonal
 
-- `architecture` contiene el modelo, las reglas, las operaciones y los puertos. No usa librerías externas.
+- `architecture` (`application` en login-service, que sigue el código del profe) contiene el modelo, las reglas, las operaciones y los puertos. No usa librerías externas.
 - `infrastructure` contiene los adaptadores (Javalin, Gson, ficheros, MySQL).
 - `infrastructure` depende de `architecture`, nunca al revés.
 - Las operaciones reciben interfaces por el constructor, no implementaciones concretas.
@@ -59,8 +59,8 @@ Arrancar game-service (8080) y player-service (8081), cada uno en su terminal. S
 & $mvn -pl player-service compile org.codehaus.mojo:exec-maven-plugin:3.8.0:java "-Dexec.mainClass=software.ulpgc.playerservice.Main"
 ```
 
-register-service (8082) necesita MySQL y las variables `MYSQL_USER` y `MYSQL_PASSWORD`, que pongo yo.
-Con Docker Desktop abierto, `docker compose up -d` enciende MySQL y Adminer. Después se arranca su `Main` desde IntelliJ.
+register-service (8082) y login-service (8083) necesitan MySQL y las variables `MYSQL_USER` y `MYSQL_PASSWORD`, que pongo yo.
+Con Docker Desktop abierto, `docker compose up -d` enciende MySQL y Adminer. Después se arrancan sus `Main` desde IntelliJ, primero el de register-service, que crea la tabla.
 Adminer se abre en `http://localhost:8091` y puede estar encendido a la vez que game-service.
 
 ## Forma de trabajar
