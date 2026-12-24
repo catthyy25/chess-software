@@ -1,6 +1,6 @@
 # Estado del proyecto
 
-Revisado el 24 de diciembre de 2026 sobre el commit `f99844c`.
+Revisado el 24 de diciembre de 2026 sobre el commit `2eaf723`.
 
 ## Resumen
 
@@ -8,12 +8,12 @@ Revisado el 24 de diciembre de 2026 sobre el commit `f99844c`.
 |---|---|---|---|---|
 | game-service | 8080 | Se puede jugar una partida | Ficheros (`games/`) | 74 |
 | player-service | 8081 | Hecho | Ficheros (`players/`) | 11 |
-| register-service | 8082 | En curso: registro hecho, falta el login | MySQL | 0 |
+| register-service | 8082 | En curso: registro hecho, falta el login | MySQL | 11 |
 | match-service | sin asignar | Solo tiene el `pom.xml` | | 0 |
 | backend y frontend | sin asignar | Solo tienen el `pom.xml` | | 0 |
 | login-service | sin asignar | Esqueleto antiguo que no se usa | | 0 |
 
-Los 85 tests pasan.
+Los 96 tests pasan.
 
 ## Qué hay hecho
 
@@ -35,7 +35,9 @@ Los 85 tests pasan.
 
 - Registro con nombre, edad, email, usuario, contraseña y tipo (`Player` o `Spectator`).
 - Validaciones en `UserValidator`. Si el nombre de usuario ya existe, responde 409.
+- Los datos llegan en el cuerpo de la petición, en JSON. Los lee `JsonBodyReader`.
 - La contraseña se guarda con hash SHA-256.
+- Las respuestas no incluyen el hash: `JsonUserResponseSerializer` convierte el `User` en un `UserResponse`, que no tiene ese campo.
 - La tabla `users` de MySQL la crea `SqlUserStore` al arrancar.
 
 ## Decisiones tomadas
@@ -72,3 +74,5 @@ Los 85 tests pasan.
 | 24 dic | Los mensajes de error y las descripciones de los tests pasan a inglés |
 | 24 dic | Adminer pasa al puerto 8091 para no chocar con game-service |
 | 24 dic | Se añade `EnPassantTest`, con 4 tests de la captura al paso |
+| 24 dic | El registro recibe los datos en el cuerpo de la petición, no en la URL |
+| 24 dic | register-service deja de devolver el hash de la contraseña y tiene sus primeros 11 tests |

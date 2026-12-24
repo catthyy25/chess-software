@@ -59,9 +59,19 @@ Una excepción que queda por quitar: `Game` importa `@NotNull` de JetBrains, que
 | Método y ruta | Qué hace | Respuestas |
 |---|---|---|
 | `POST /users` | Registra (`name`, `age`, `email`, `username`, `password`, `type`, `playerId`) | 201, 400, 409 |
-| `GET /users/{id}` | Devuelve el usuario | 200, 404 |
+| `GET /users/{id}` | Devuelve el usuario, sin la contraseña | 200, 404 |
 
-En player-service y register-service los datos van en la URL: `?name=Ana&age=20`.
+En player-service los datos van en la URL: `?name=Ana&avatar=cat.png`.
+
+En register-service van en el cuerpo de la petición, en JSON:
+
+```json
+{"name": "Ana", "age": 20, "email": "ana@mail.com", "username": "ana_1", "password": "...", "type": "Player"}
+```
+
+- Si el JSON está mal escrito, responde 400 `Invalid JSON`.
+- Los campos a `null` y los que llevan otro objeto dentro cuentan como si no estuvieran.
+- Ninguna de las dos rutas devuelve la contraseña ni su hash.
 
 ## Formato FEN
 

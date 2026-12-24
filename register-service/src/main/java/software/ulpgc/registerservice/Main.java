@@ -1,5 +1,6 @@
 package software.ulpgc.registerservice;
 
+import com.google.gson.JsonParseException;
 import io.javalin.Javalin;
 import io.javalin.config.JavalinConfig;
 import io.javalin.http.Context;
@@ -9,11 +10,14 @@ import software.ulpgc.registerservice.architecture.operations.RegisterUserOperat
 import software.ulpgc.registerservice.architecture.operations.RetrieveUserOperation;
 import software.ulpgc.registerservice.architecture.ports.PasswordHasher;
 import software.ulpgc.registerservice.architecture.ports.UserStore;
+import software.ulpgc.registerservice.architecture.ports.deserialization.UserDeserializer;
 import software.ulpgc.registerservice.architecture.ports.serialization.UserSerializer;
 import software.ulpgc.registerservice.infrastructure.adapters.JavalinContextInput;
+import software.ulpgc.registerservice.infrastructure.adapters.deserialization.JsonUserDeserializer;
 import software.ulpgc.registerservice.infrastructure.adapters.persistence.SqlUserStore;
 import software.ulpgc.registerservice.infrastructure.adapters.persistence.dialects.MySqlDialect;
 import software.ulpgc.registerservice.infrastructure.adapters.security.Sha256PasswordHasher;
+import software.ulpgc.registerservice.infrastructure.adapters.serialization.JsonUserResponseSerializer;
 import software.ulpgc.registerservice.infrastructure.adapters.serialization.JsonUserSerializer;
 
 import java.sql.Connection;
@@ -22,7 +26,9 @@ import java.sql.SQLException;
 
 public class Main {
     private static final UserStore store = createStore();
-    private static final UserSerializer serializer = new JsonUserSerializer();
+    private static final UserSerializer storeSerializer = new JsonUserSerializer();
+    private static final UserSerializer responseSerializer = new JsonUserResponseSerializer();
+    private static final UserDeserializer deserializer = new JsonUserDeserializer();
     private static final PasswordHasher hasher = new Sha256PasswordHasher();
     private static final UserValidator validator = new UserValidator();
 
@@ -41,8 +47,10 @@ public class Main {
     }
 
     private static void init(JavalinConfig config) {
-        config.routes.post("/users", c -> execute(c, new RegisterUserOperation(store, serializer, hasher, validator)));
-        config.routes.get("/users/{id}", c -> execute(c, new RetrieveUserOperation(store)));
+        config.routes.post("/users", c -> execute(c,
+                new RegisterUserOperation(store, storeSerializer, responseSerializer, hasher, validator)));
+        config.routes.get("/users/{id}", c -> execute(c, new RetrieveUserOperation(store, deserializer, responseSerializer)));
+        config.routes.exception(JsonParseException.class, (e, c) -> c.status(400).result("Invalid JSON"));
     }
 
     private static void execute(Context context, UseCase usecase) {

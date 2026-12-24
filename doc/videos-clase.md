@@ -106,7 +106,7 @@ Antes de aplicarlo aquí:
 |---|---|---|
 | A una librería la llamas tú; un framework te llama a ti | [0:12](https://www.youtube.com/watch?v=HaR-HHDu0BY&t=12s) | Gson es librería y Javalin es framework |
 | NGINX está en la red pública y los servicios en una red privada | [0:36](https://www.youtube.com/watch?v=HaR-HHDu0BY&t=36s) | Falta; va con la kata 5 |
-| Parámetros en la ruta (`/hola/{name}`) y en la consulta (`?n=10`) | [1:58](https://www.youtube.com/watch?v=HaR-HHDu0BY&t=118s) | `JavalinContextInput` lee los dos |
+| Parámetros en la ruta (`/hola/{name}`) y en la consulta (`?n=10`) | [1:58](https://www.youtube.com/watch?v=HaR-HHDu0BY&t=118s) | `JavalinContextInput` lee los dos en player-service. En register-service lee la ruta y el cuerpo |
 | Lo que depende de algo externo es "sucio" y va en `infrastructure` | [3:37](https://www.youtube.com/watch?v=HaR-HHDu0BY&t=217s) | Se cumple, salvo `@NotNull` en `Game` |
 | Un caso de uso recibe un `Input` y devuelve un `Output` | [4:02](https://www.youtube.com/watch?v=HaR-HHDu0BY&t=242s) | `UseCase`, `JavalinContextInput` y `Response` |
 | El caso de uso recibe el serializador por el constructor y no conoce Gson | [5:40](https://www.youtube.com/watch?v=HaR-HHDu0BY&t=340s) | `CreatePlayerOperation` recibe `PlayerSerializer` |
@@ -119,13 +119,13 @@ Antes de aplicarlo aquí:
 
 | Idea | Minuto | En el ajedrez |
 |---|---|---|
-| Los datos pequeños van en la cabecera y los grandes en el cuerpo | [0:35](https://www.youtube.com/watch?v=lgV18mw8RtE&t=35s) | Mejorable: el registro manda la contraseña en la URL |
+| Los datos pequeños van en la cabecera y los grandes en el cuerpo | [0:35](https://www.youtube.com/watch?v=lgV18mw8RtE&t=35s) | Hecho en register-service: el registro va en el cuerpo |
 | Los códigos 4xx son errores del cliente y los 5xx del servidor | [0:44](https://www.youtube.com/watch?v=lgV18mw8RtE&t=44s) | Se usan 400, 404 y 409 |
 | `HttpClient`, del propio Java, hace peticiones a otro servicio | [1:37](https://www.youtube.com/watch?v=lgV18mw8RtE&t=97s) | Falta: lo necesitarán backend y match-service |
-| Un DTO copia el formato del JSON y se queda en `adapters` | [3:20](https://www.youtube.com/watch?v=lgV18mw8RtE&t=200s) | Falta |
+| Un DTO copia el formato del JSON y se queda en `adapters` | [3:20](https://www.youtube.com/watch?v=lgV18mw8RtE&t=200s) | Hecho: `UserResponse` en register-service |
 | El modelo propio solo tiene lo que la aplicación necesita | [4:18](https://www.youtube.com/watch?v=lgV18mw8RtE&t=258s) | `Player` y `User` |
 
-**Dónde ayuda el DTO:** ahora `User` se convierte entero a JSON y por eso la respuesta incluye el hash de la contraseña. Un DTO de respuesta sin ese campo lo arregla.
+**Dónde ayuda el DTO:** `User` tiene el hash de la contraseña y se guarda entero. Para responder se convierte antes en `UserResponse`, que no tiene ese campo.
 
 ## Kata 2: ficheros y codificación
 

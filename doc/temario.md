@@ -10,7 +10,7 @@ Lo que se explica en los vídeos de las katas (MySQL, NGINX, Consul, Javalin, DT
 |---|---|---|
 | Responsabilidad única (SRP) | Una clase, una sola razón para cambiar | `UserValidator` valida y `RegisterUserOperation` registra |
 | Abierto/cerrado (OCP) | Ampliar sin modificar lo que ya funciona | Una operación nueva es una clase nueva y una línea en `Main` |
-| Sustitución de Liskov (LSP) | Cualquier subtipo vale donde se espera el tipo | `CreateGameOperation` funciona con cualquier `GameStore` |
+| Sustitución de Liskov (LSP) | Cualquier subtipo vale donde se espera el tipo | `CreateGameOperation` funciona con cualquier `GameStore`; `RegisterUserOperation` usa dos `UserSerializer` distintos, uno para guardar y otro para responder |
 | Segregación de interfaces (ISP) | Interfaces pequeñas | `BoardSerializer` y `BoardDeserializer` van por separado |
 | Inversión de dependencias (DIP) | Depender de interfaces, no de detalles | Las operaciones reciben `GameStore`, no `FileGameStore` |
 | Composición sobre herencia | Tener un objeto en vez de heredar | `QueenRule` contiene una regla de torre y otra de alfil |

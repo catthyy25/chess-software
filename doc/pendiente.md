@@ -7,11 +7,9 @@ En orden recomendado. Al terminar algo, se marca y se pasa a [estado.md](estado.
 - [ ] Acortar `SqlUserStore` juntando los `try/catch` repetidos.
 - [ ] Login con `POST /login`. El enunciado pide entrar con el usuario **o el correo**, más la contraseña.
 - [ ] Impedir que se repita el email. Ahora solo se comprueba el nombre de usuario, y hace falta para entrar con el correo.
-- [ ] No devolver la contraseña. `GET /users/{id}` y `POST /users` incluyen el hash en el JSON. Se arregla con un DTO de respuesta, como en la [kata 3](videos-clase.md#kata-3-http-json-y-dto).
-- [ ] Recibir los datos del registro en el cuerpo de la petición. Ahora la contraseña va en la URL.
 - [ ] Asociar un jugador a quien se registre como `Player`. Ahora `playerId` es opcional y no se comprueba.
 - [ ] Darse de baja. El enunciado pide borrar el usuario pero conservar su jugador, para el histórico.
-- [ ] Tests de `UserValidator`, del registro y del login.
+- [ ] Tests de `UserValidator` y del login. Los del registro ya están.
 - [ ] Quitar `sqlite-jdbc` del `pom.xml`, que no se usa.
 - [ ] Borrar login-service, si se confirma que el login va aquí.
 

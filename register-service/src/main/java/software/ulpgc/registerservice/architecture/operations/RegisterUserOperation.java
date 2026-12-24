@@ -14,13 +14,16 @@ import java.util.UUID;
 
 public class RegisterUserOperation implements UseCase {
     private final UserStore store;
-    private final UserSerializer serializer;
+    private final UserSerializer storeSerializer;
+    private final UserSerializer responseSerializer;
     private final PasswordHasher hasher;
     private final UserValidator validator;
 
-    public RegisterUserOperation(UserStore store, UserSerializer serializer, PasswordHasher hasher, UserValidator validator) {
+    public RegisterUserOperation(UserStore store, UserSerializer storeSerializer, UserSerializer responseSerializer,
+                                 PasswordHasher hasher, UserValidator validator) {
         this.store = store;
-        this.serializer = serializer;
+        this.storeSerializer = storeSerializer;
+        this.responseSerializer = responseSerializer;
         this.hasher = hasher;
         this.validator = validator;
     }
@@ -32,8 +35,8 @@ public class RegisterUserOperation implements UseCase {
         if (store.existsUsername(input.get("username")))
             return new Response(409, "Username already exists".getBytes());
         User user = userFrom(input);
-        store.save(user.id(), serializer.serialize(user));
-        return new Response(201, serializer.serialize(user).getBytes());
+        store.save(user.id(), storeSerializer.serialize(user));
+        return new Response(201, responseSerializer.serialize(user).getBytes());
     }
 
     private User userFrom(Input input) {
