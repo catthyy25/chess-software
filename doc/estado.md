@@ -1,6 +1,6 @@
 # Estado del proyecto
 
-Revisado el 24 de diciembre de 2026 sobre el commit `97bbe0d`.
+Revisado el 25 de diciembre de 2026.
 
 ## Resumen
 
@@ -11,7 +11,7 @@ Revisado el 24 de diciembre de 2026 sobre el commit `97bbe0d`.
 | register-service | 8082 | En curso: registro hecho | MySQL | 14 |
 | login-service | 8083 | Login hecho | MySQL, la misma base de datos que register-service | 8 |
 | match-service | sin asignar | Solo tiene el `pom.xml` | | 0 |
-| frontend | 8000, con NGINX | En curso: página del tablero hecha | | 0 |
+| frontend | 8000, con NGINX | En curso: portada, registro, login, invitado y tablero | | 0 |
 | backend | sin asignar | Solo tiene el `pom.xml` | | 0 |
 
 Los 107 tests pasan.
@@ -53,14 +53,22 @@ Los 107 tests pasan.
 
 ### frontend
 
-- Página con el tablero, en `http://localhost:8000`. Mueven los dos colores desde el mismo ordenador, eligiendo la casilla de origen y luego la de destino.
+- Al abrir `http://localhost:8000` sale la portada, con tres opciones: registrarse, entrar o jugar como invitado.
+- `register.html` y `login.html` piden los datos y enseñan el error del servicio. Si todo va bien, se entra directamente al juego, también después de registrarse.
+- Los formularios llevan `method="post"`: si falla el JavaScript, la contraseña no acaba en la dirección de la página.
+- NGINX envía `Cache-Control: no-cache` con la página, para que el navegador pregunte siempre si hay una versión nueva.
+- El invitado no escribe nada: player-service le crea el nombre.
+- El nombre de quien entra se guarda en el navegador (`sessionStorage`), solo en esa pestaña. Sirve para enseñarlo, no como sesión segura: los servicios no comprueban quién mueve.
+- Sin haber entrado, `game.html` devuelve a la portada. `Leave` borra el nombre y también vuelve a ella.
+- Quien se registra como espectador todavía puede mover.
+- El tablero está en `game.html`. Mueven los dos colores desde el mismo ordenador, eligiendo la casilla de origen y luego la de destino.
 - Enseña el turno, el jaque, los movimientos rechazados, el final de la partida y la lista de movimientos (`e2e4`).
 - El título (`ChessGame`) y los colores, en tonos violeta, los eligió catthyy25.
 - Al coronar, una ventana pregunta la pieza. Si se cierra sin elegir, el peón no se mueve.
 - Las reglas siguen solo en Java. La página solo sabe cuándo preguntar: si un peón va a la fila 1 u 8.
 - La partida sigue al recargar, porque su id queda en la dirección.
-- NGINX solo reparte `/games`; las rutas de los demás servicios no están conectadas a la página.
-- Está probada a mano en el navegador: las piezas se mueven y capturan, y sale la ventana de coronación. No tiene tests automáticos.
+- NGINX reparte `/games`, `/players/guest`, `/users` y `/login`. Las demás rutas, como `GET /users/{id}`, no se pueden usar desde la página.
+- Está probada a mano en el navegador: las piezas se mueven y capturan, y sale la ventana de coronación. Las páginas de entrada se han probado en el navegador con los usuarios en memoria; falta probarlas con MySQL. No tiene tests automáticos.
 
 ## Decisiones tomadas
 
@@ -77,6 +85,8 @@ Los 107 tests pasan.
 | Adminer se abre en el puerto 8091 | El 8080 es de game-service, y el 8090 lo ocupa otro programa en el ordenador de desarrollo |
 | NGINX será la única entrada de las peticiones HTTP, sin Consul | NGINX reparte cada ruta a su servicio. Con pocos servicios y puertos fijos, basta con escribir sus direcciones en la configuración |
 | NGINX también sirve la página, en el puerto 8000 | El navegador habla con un solo origen, así que no hay que configurar CORS en cada servicio |
+| Registrarse entra directamente al juego | Acaba de escribir sus datos, y pedirle el login sería repetirlos |
+| La portada, el registro, el login y el juego son páginas separadas | Lo pidió catthyy25, en vez de ventanas sobre el tablero |
 | Un commit por cada cosa terminada y probada | Se puede volver atrás si algo se rompe |
 
 ## Historial
@@ -103,3 +113,4 @@ Los 107 tests pasan.
 | 24 dic | No se pueden registrar dos usuarios con el mismo email |
 | 24 dic | Login con `POST /login` en login-service, con el usuario o el email |
 | 24 dic | Página del tablero en `frontend`, servida por NGINX en el puerto 8000, con lista de movimientos y ventana para coronar |
+| 25 dic | Portada, páginas de registro y login, y entrada como invitado |

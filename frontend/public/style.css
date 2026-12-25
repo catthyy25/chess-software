@@ -93,3 +93,7 @@ h2 { margin: 0; font-size: 20px; }
 #promotion button { display: block; margin: 12px 0 0; background: #ddcdf2; cursor: pointer; }
 
 #new-game { background: #e5b93c; color: #222; font-weight: 600; cursor: pointer; }
+
+#player { display: flex; justify-content: space-between; gap: 12px; margin: 8px 0 0; }
+#player-name { min-width: 0; overflow-wrap: anywhere; }
+#leave { padding: 0; border: 0; background: none; color: inherit; font: inherit; text-decoration: underline; cursor: pointer; }

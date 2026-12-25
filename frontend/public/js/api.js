@@ -1,14 +1,21 @@
-const request = async (method, path) => {
-    const response = await fetch(path, {method});
+const requestTo = service => async (method, path, body) => {
+    const response = await fetch(path, {method, body: body && JSON.stringify(body)});
     const text = await response.text();
-    if (response.status >= 500) throw new Error("The game service is not available");
+    if (response.status >= 500) throw new Error(`The ${service} service is not available`);
     if (!response.ok) throw new Error(text);
     return text;
 };
 
+const requestGame = requestTo("game");
+const requestPlayer = requestTo("player");
+const requestRegister = requestTo("register");
+const requestLogin = requestTo("login");
 const pathOf = id => `/games/${encodeURIComponent(id)}`;
 
-export const createGame = () => request("POST", "/games");
-export const retrieveGame = id => request("GET", pathOf(id));
-export const retrieveStatus = id => request("GET", `${pathOf(id)}/status`);
-export const sendMove = (id, move) => request("PUT", `${pathOf(id)}/${move}`);
+export const createGame = () => requestGame("POST", "/games");
+export const retrieveGame = id => requestGame("GET", pathOf(id));
+export const retrieveStatus = id => requestGame("GET", `${pathOf(id)}/status`);
+export const sendMove = (id, move) => requestGame("PUT", `${pathOf(id)}/${move}`);
+export const createGuest = async () => JSON.parse(await requestPlayer("POST", "/players/guest"));
+export const registerUser = async user => JSON.parse(await requestRegister("POST", "/users", user));
+export const loginUser = async credentials => JSON.parse(await requestLogin("POST", "/login", credentials));

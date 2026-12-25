@@ -1,0 +1,88 @@
+.button {
+    display: grid;
+    place-items: center;
+    min-height: 46px;
+    padding: 0 24px;
+    border: 0;
+    border-radius: 6px;
+    background: #ddcdf2;
+    color: #2e1750;
+    font: inherit;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.primary { background: #e5b93c; color: #222; font-weight: 600; }
+.button:disabled { opacity: 0.6; cursor: default; }
+a:focus-visible, .button:focus-visible { outline: 3px solid #1d5fd1; outline-offset: 2px; }
+
+.cover {
+    width: 100%;
+    min-height: 100vh;
+    flex-flow: column;
+    justify-content: flex-start;
+    align-items: center;
+    gap: 0;
+    padding: 7vh 16px 0;
+    overflow: hidden;
+    text-align: center;
+}
+
+.cover h1 { font-size: clamp(52px, 11vw, 112px); line-height: 1.1; }
+.phrase { margin: 8px 0 28px; font-size: clamp(20px, 3vw, 28px); }
+.cover nav { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+.cover #error { min-height: 27px; margin: 10px 0; }
+.scene { position: relative; flex: 1; width: 100%; min-height: 280px; }
+
+.floor {
+    position: absolute;
+    bottom: -40px;
+    left: 50%;
+    width: 4000px;
+    height: 800px;
+    background: conic-gradient(#56465c 25%, #dadada 0 50%, #56465c 0 75%, #dadada 0) 0 0 / 400px 400px;
+    transform: translateX(-50%) perspective(900px) rotateX(68deg);
+    transform-origin: bottom;
+}
+
+.pieces {
+    position: absolute;
+    inset: auto 0 24px;
+    display: flex;
+    justify-content: center;
+    align-items: baseline;
+    font: clamp(64px, 15vw, 170px)/1 "Segoe UI Symbol", sans-serif;
+    filter: drop-shadow(0 10px 8px #0006);
+}
+
+.king { font-size: 1.4em; }
+
+.card {
+    width: min(92vw, 380px);
+    margin: 16px 0;
+    padding: 28px;
+    border-radius: 10px;
+    background: #dadada;
+    color: #2e1750;
+    box-shadow: 0 12px 32px #0006;
+}
+
+.card h1 { font-size: 32px; }
+.card label { display: block; margin-top: 10px; font-size: 16px; }
+.card small { display: block; font-size: 14px; }
+.card p { margin: 10px 0 0; }
+.card a { color: inherit; }
+.card .button { width: 100%; margin-top: 10px; }
+.card .form-error { min-height: 27px; color: #9c1c1c; }
+
+input, select {
+    display: block;
+    width: 100%;
+    min-height: 38px;
+    padding: 0 10px;
+    border: 1px solid #694d7e;
+    border-radius: 6px;
+    background: #fff;
+    color: #2e1750;
+    font: inherit;
+}

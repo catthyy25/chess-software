@@ -3,31 +3,32 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Chess</title>
+    <title>ChessGame</title>
     <link rel="icon" href="data:,">
     <link rel="stylesheet" href="/style.css">
-    <script type="module" src="/js/main.js"></script>
+    <link rel="stylesheet" href="/pages.css">
+    <script type="module" src="/js/home.js"></script>
 </head>
 <body>
-<main>
-    <div id="board"></div>
-    <section>
-        <h1>ChessGame</h1>
-        <p id="status" aria-live="polite">Create a game to start</p>
-        <p id="error" role="alert"></p>
-        <button id="new-game">New game</button>
-        <h2>Moves</h2>
-        <ol id="moves" tabindex="0" aria-label="Moves"></ol>
-    </section>
+<main class="cover">
+    <h1>ChessGame</h1>
+    <p class="phrase">Sixteen pieces, one king, your move.</p>
+    <nav>
+        <a class="button primary" href="/register.html">Register</a>
+        <a class="button" href="/login.html">Log in</a>
+        <button class="button" id="guest">Play as guest</button>
+    </nav>
+    <p id="error" role="alert"></p>
+    <div class="scene" aria-hidden="true">
+        <div class="floor"></div>
+        <div class="pieces">
+            <span class="black">♜&#xFE0E;</span>
+            <span class="white">♞&#xFE0E;</span>
+            <span class="white king">♚&#xFE0E;</span>
+            <span class="black">♛&#xFE0E;</span>
+            <span class="white">♟&#xFE0E;</span>
+        </div>
+    </div>
 </main>
-<dialog id="promotion" aria-labelledby="promotion-title">
-    <form method="dialog">
-        <h2 id="promotion-title">Promote pawn to</h2>
-        <button value="q">♛&#xFE0E; Queen</button>
-        <button value="r">♜&#xFE0E; Rook</button>
-        <button value="b">♝&#xFE0E; Bishop</button>
-        <button value="n">♞&#xFE0E; Knight</button>
-    </form>
-</dialog>
 </body>
 </html>

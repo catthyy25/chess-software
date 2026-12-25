@@ -43,14 +43,14 @@ NGINX es la única entrada y reparte las peticiones entre las réplicas. Consul 
 | NGINX reparte las peticiones por turnos | [0:13](https://www.youtube.com/watch?v=uTXxrna7Lgk&t=13s) | NGINX ya se usa, con una sola copia de game-service |
 | Cada servicio se registra en Consul al arrancar | [0:29](https://www.youtube.com/watch?v=uTXxrna7Lgk&t=29s) | No se usa |
 | Consul pregunta cada cierto tiempo si el servicio sigue vivo | [0:36](https://www.youtube.com/watch?v=uTXxrna7Lgk&t=36s) | No se usa |
-| Un `upstream` por servicio y un `location` por ruta; lo demás, 404 | [1:14](https://www.youtube.com/watch?v=uTXxrna7Lgk&t=74s) | Hecho para `/games` en `frontend/nginx.conf`. Lo demás es la página |
+| Un `upstream` por servicio y un `location` por ruta; lo demás, 404 | [1:14](https://www.youtube.com/watch?v=uTXxrna7Lgk&t=74s) | Hecho para `/games`, `/players/guest`, `/users` y `/login` en `frontend/nginx.conf`. Lo demás es la página |
 | La cabecera `X-Node` dice qué réplica ha contestado | [2:03](https://www.youtube.com/watch?v=uTXxrna7Lgk&t=123s) | Solo hace falta si hay réplicas |
 | Desde Docker, tu ordenador es `host.docker.internal` y no `localhost` | [2:12](https://www.youtube.com/watch?v=uTXxrna7Lgk&t=132s) | Se usa en `frontend/nginx.conf` |
 | `CompletableFuture` hace peticiones sin bloquear el programa | [3:31](https://www.youtube.com/watch?v=uTXxrna7Lgk&t=211s) | Opcional en backend |
 
 **Decisión:** aquí se usa NGINX, pero no Consul. En vez de preguntar a Consul, NGINX lleva escrita la dirección de cada servicio.
 
-La configuración de la kata, adaptada a los cuatro servicios. La que se usa de verdad es `frontend/nginx.conf`: de momento solo tiene `/games`, probado en Docker con game-service, y en `location /` entrega la página en vez de un 404. Este ejemplo sirve para añadir las demás rutas.
+La configuración de la kata, adaptada a los cuatro servicios. La que se usa de verdad es `frontend/nginx.conf`: en `location /` entrega la página en vez de un 404, y usa `location =` para dejar pasar solo `/players/guest`, `/users` y `/login` exactos.
 
 ```nginx
 upstream game {
