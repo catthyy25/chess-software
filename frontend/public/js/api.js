@@ -15,6 +15,7 @@ const pathOf = id => `/games/${encodeURIComponent(id)}`;
 export const createGame = () => requestGame("POST", "/games");
 export const retrieveGame = id => requestGame("GET", pathOf(id));
 export const retrieveStatus = id => requestGame("GET", `${pathOf(id)}/status`);
+export const retrieveMoves = async id => (await requestGame("GET", `${pathOf(id)}/moves`)).split("\n");
 export const sendMove = (id, move) => requestGame("PUT", `${pathOf(id)}/${move}`);
 export const createGuest = async () => JSON.parse(await requestPlayer("POST", "/players/guest"));
 export const registerUser = async user => JSON.parse(await requestRegister("POST", "/users", user));

@@ -48,9 +48,10 @@ frontend/
       main.js        une las piezas del tablero
       api.js         llama a los servicios
       fen.js         convierte la partida en posiciones
-      board.js       dibuja el tablero y avisa de los clics
+      board.js       dibuja el tablero y el foco, y avisa de los clics
       moves.js       escribe la lista de movimientos
       promotion.js   pregunta la pieza al coronar
+      result.js      ventana con el ganador
       status.js      texto del turno o del final
 ```
 
@@ -76,6 +77,7 @@ frontend/
 | `GET /games/{id}` | Devuelve la partida en FEN | 200, 404 |
 | `PUT /games/{id}/{move}` | Hace un movimiento (`e2e4`, `e7e8n`) | 200, 400, 404 |
 | `GET /games/{id}/status` | Dice cómo va la partida | 200, 404 |
+| `GET /games/{id}/moves` | Devuelve los movimientos legales del turno, uno por línea (`e2e4`) | 200, 404 |
 
 ### player-service, puerto 8081
 

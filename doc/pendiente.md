@@ -4,9 +4,9 @@ En orden recomendado. Al terminar algo, se marca y se pasa a [estado.md](estado.
 
 ## Por dónde seguir mañana
 
-**Siguiente tarea: probar el registro y el login con MySQL.** Las páginas están hechas, pero solo se han probado con usuarios en memoria.
+**Siguiente tarea: terminar de probar la entrada.** El registro y el login con usuario ya están probados con MySQL.
 
-- [ ] Registrarse, salir y volver a entrar con el usuario y con el email.
+- [ ] Entrar con el email y como invitado en `http://localhost:8000`.
 - [ ] Después, una sesión de verdad. Ahora la página solo recuerda el nombre, y los servicios no comprueban quién mueve.
 
 **Para encenderlo todo:**
@@ -60,7 +60,6 @@ Se hace como en la [kata 6](videos-clase.md#kata-6-bases-de-datos).
 
 ## Ideas si sobra tiempo
 
-- Marcar en el tablero los movimientos posibles de una pieza. Haría falta una ruta nueva en game-service, como `GET /games/{id}/valid-squares?from=e2`.
 - Que cada usuario elija los colores del tablero.
 - Chat o emojis entre jugadores.
 - Jugar contra la máquina.

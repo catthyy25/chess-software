@@ -7,4 +7,5 @@ const positionOf = line => {
     return {symbols: symbolsIn(board), side: side === "w" ? "White" : "Black"};
 };
 
+export const kingOf = (symbols, side) => symbols.indexOf(side === "White" ? "K" : "k");
 export const positionsOf = game => game.trim().split("\n").map(positionOf);

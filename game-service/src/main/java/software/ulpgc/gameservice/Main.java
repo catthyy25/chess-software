@@ -15,6 +15,7 @@ import software.ulpgc.gameservice.architecture.ports.deserialization.GameDeseria
 import software.ulpgc.gameservice.architecture.ports.serialization.GameSerializer;
 import software.ulpgc.gameservice.architecture.operations.CreateGameOperation;
 import software.ulpgc.gameservice.architecture.operations.RetrieveGameOperation;
+import software.ulpgc.gameservice.architecture.operations.RetrieveMovesOperation;
 import software.ulpgc.gameservice.architecture.operations.RetrieveStatusOperation;
 import software.ulpgc.gameservice.architecture.operations.UpdateGameOperation;
 import software.ulpgc.gameservice.infrastructure.adapters.JavalinContextInput;
@@ -42,6 +43,7 @@ public class Main {
         config.routes.get("/games/{id}", c -> execute(c, new RetrieveGameOperation(store)));
         config.routes.put("/games/{id}/{move}", c -> execute(c, new UpdateGameOperation(
                 store, deserializer, serializer, new CoordinateMoveDeserializer(), new MoveValidator())));
+        config.routes.get("/games/{id}/moves", c -> execute(c, new RetrieveMovesOperation(store, deserializer, legalMoves)));
         config.routes.get("/games/{id}/status", c -> execute(c, new RetrieveStatusOperation(store, deserializer, check,
                 new CheckmateDetector(check, legalMoves), new StalemateDetector(check, legalMoves))));
     }

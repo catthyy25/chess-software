@@ -23,12 +23,26 @@ const drawPiece = (square, symbol) => {
     square.ariaLabel = `${square.dataset.label} ${symbol}`.trim();
 };
 
+const mark = (square, name, targets) => {
+    square.classList.toggle("selected", square.dataset.label === name);
+    square.classList.toggle("target", targets.includes(square.dataset.label));
+};
+
+const light = (container, index) => {
+    container.style.setProperty("--column", index % 8);
+    container.style.setProperty("--row", Math.floor(index / 8));
+};
+
 export const createBoard = (container, onClick) => {
     const squares = SQUARES.map((name, index) => squareOf(name, index, onClick));
     container.append(...squares);
     return {
         draw: symbols => squares.forEach((square, index) => drawPiece(square, symbols[index])),
-        select: name => squares.forEach(square => square.classList.toggle("selected", square.dataset.label === name)),
-        enable: enabled => squares.forEach(square => square.disabled = !enabled)
+        select: (name, targets) => squares.forEach(square => mark(square, name, targets)),
+        enable: enabled => squares.forEach(square => square.disabled = !enabled),
+        spotlight: (visible, index) => {
+            container.classList.toggle("spotlight", visible);
+            if (visible) light(container, index);
+        }
     };
 };

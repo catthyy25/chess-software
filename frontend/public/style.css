@@ -19,12 +19,26 @@ main {
 }
 
 #board {
+    position: relative;
     width: min(86vw, 640px);
     aspect-ratio: 1;
     display: grid;
     grid-template: repeat(8, 1fr) / repeat(8, 1fr);
     box-shadow: 0 12px 32px #0006;
 }
+
+#board::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(100% 100% at calc((var(--column) + 0.5) * 12.5%) calc((var(--row) + 0.5) * 12.5%), #0000 8%, #12061f8c 13%);
+    opacity: 0;
+    transition: opacity 0.4s;
+    pointer-events: none;
+}
+
+#board.spotlight::after { opacity: 1; }
+.spotlight .selected, .spotlight .target { z-index: 1; }
 
 .square {
     position: relative;
@@ -38,6 +52,8 @@ main {
 
 .square.dark { background: #56465c; }
 .square.selected { background: #715d7a; }
+.square.target { box-shadow: inset 0 0 0 99px #e5b93c99; }
+.square.target:not(:empty) { box-shadow: inset 0 0 0 99px #d9483b99; }
 .square:disabled { cursor: default; }
 .square:focus-visible { outline: 3px solid #1d5fd1; outline-offset: -3px; }
 .white { color: #fff; -webkit-text-stroke: 3px #222; paint-order: stroke fill; }
@@ -59,7 +75,7 @@ h2 { margin: 0; font-size: 20px; }
 #status { font-size: 24px; }
 #error { min-height: 54px; color: #ffc2b0; }
 
-#new-game, #promotion button {
+#new-game, dialog button {
     width: 100%;
     min-height: 46px;
     margin-bottom: 20px;
@@ -80,7 +96,7 @@ h2 { margin: 0; font-size: 20px; }
     white-space: pre;
 }
 
-#promotion {
+dialog {
     width: 300px;
     padding: 24px;
     border: 0;
@@ -89,11 +105,18 @@ h2 { margin: 0; font-size: 20px; }
     color: #2e1750;
 }
 
-#promotion::backdrop { background: #1a0b30b3; }
-#promotion button { display: block; margin: 12px 0 0; background: #ddcdf2; cursor: pointer; }
+dialog::backdrop { background: #1a0b30b3; }
+dialog button { display: block; margin: 12px 0 0; background: #ddcdf2; cursor: pointer; }
 
 #new-game { background: #e5b93c; color: #222; font-weight: 600; cursor: pointer; }
 
 #player { display: flex; justify-content: space-between; gap: 12px; margin: 8px 0 0; }
 #player-name { min-width: 0; overflow-wrap: anywhere; }
 #leave { padding: 0; border: 0; background: none; color: inherit; font: inherit; text-decoration: underline; cursor: pointer; }
+
+#result { text-align: center; }
+#result h2 { font-size: 40px; }
+#result p { margin: 0; }
+#result #play-again { background: #e5b93c; color: #222; font-weight: 600; }
+#result, #result::backdrop { animation: appear 0.4s 1.2s both; }
+@keyframes appear { from { opacity: 0; } }

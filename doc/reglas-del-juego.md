@@ -60,6 +60,8 @@ Un peón que llega a la última fila se convierte en dama, torre, alfil o caball
 | `checkmate` | Está en jaque y no tiene movimientos legales: pierde | `CheckmateDetector` |
 | `stalemate` | No está en jaque y no tiene movimientos legales: tablas | `StalemateDetector` |
 
+`GET /games/{id}/moves` devuelve los movimientos legales, y está vacío en jaque mate y en ahogado. En jaque solo salen los que salvan al rey: moverlo, tapar o comer la pieza que ataca. Los casos están en `LegalMovesTest`.
+
 ## Reglas que no están
 
 Son reglas oficiales que el enunciado no pide. Son opcionales.

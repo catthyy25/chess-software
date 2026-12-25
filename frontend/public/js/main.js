@@ -1,18 +1,22 @@
-import {createGame, retrieveGame, retrieveStatus, sendMove} from "./api.js";
+import {createGame, retrieveGame, retrieveMoves, retrieveStatus, sendMove} from "./api.js";
 import {createBoard} from "./board.js";
-import {positionsOf} from "./fen.js";
+import {kingOf, positionsOf} from "./fen.js";
 import {drawMoves} from "./moves.js";
 import {askPromotion, isPromotion} from "./promotion.js";
-import {isFinished, messageOf} from "./status.js";
+import {showResult} from "./result.js";
+import {isFinished, isInCheck, messageOf} from "./status.js";
 
 const element = id => document.getElementById(id);
 const gameId = () => location.hash.slice(1);
 let origin = null;
 let symbols = [];
+let moves = [];
+
+const targetsOf = name => moves.filter(move => move.startsWith(name)).map(move => move.slice(2));
 
 const select = name => {
     origin = name;
-    board.select(name);
+    board.select(name, targetsOf(name));
 };
 
 const show = async game => {
@@ -22,8 +26,11 @@ const show = async game => {
     board.draw(symbols);
     drawMoves(element("moves"), positions);
     const status = await retrieveStatus(gameId());
+    moves = await retrieveMoves(gameId());
     element("status").textContent = messageOf(status, side);
     board.enable(!isFinished(status));
+    board.spotlight(isInCheck(status), kingOf(symbols, side));
+    if (isFinished(status)) showResult(element("result"), status, side);
 };
 
 const attempt = async action => {
@@ -54,4 +61,5 @@ const start = async () => {
 
 const board = createBoard(element("board"), click);
 element("new-game").addEventListener("click", () => attempt(start));
+element("play-again").addEventListener("click", () => attempt(start));
 if (gameId()) attempt(async () => show(await retrieveGame(gameId())));

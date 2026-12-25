@@ -15,7 +15,7 @@ Lo que se explica en los vídeos de las katas (MySQL, NGINX, Consul, Javalin, DT
 | Inversión de dependencias (DIP) | Depender de interfaces, no de detalles | Las operaciones reciben `GameStore`, no `FileGameStore` |
 | Composición sobre herencia | Tener un objeto en vez de heredar | `QueenRule` contiene una regla de torre y otra de alfil |
 | Ley de Demeter | "No aceptes caramelos de extraños" | A vigilar en cadenas como `position.state().castlingRights()` |
-| DRY | No repetir código | `LegalMoveDetector` lo comparten el mate y el ahogado. En la página, `entrance.js` lo comparten registro, login e invitado |
+| DRY | No repetir código | `LegalMoveDetector` lo comparten el mate, el ahogado y los movimientos posibles. En la página, `entrance.js` lo comparten registro, login e invitado |
 | YAGNI | No añadir lo que aún no hace falta | Por eso las reglas opcionales no están |
 
 **Inyección e inversión no son lo mismo.** Inyección es recibir el objeto por el constructor en vez de crearlo dentro. Inversión es que lo que recibes sea una interfaz. `UpdateGameOperation` hace las dos cosas con `GameStore`; con `MoveValidator` solo la primera, porque es una clase concreta.
@@ -43,7 +43,7 @@ En los apuntes, Factory Method lleva el constructor privado. `Square`, `Board` y
 | Diseño por contrato | Los `ports` dicen qué se hace y los `adapters` cómo |
 | Definición de clases (`static`) | `Square.of` es de la clase; `square.name()` es de cada objeto |
 | Clases internas | `Game.Observer`, `UseCase.Input`, `SqlUserStore.SqlDialect` y `UserValidator.Rule` |
-| Streams | `LegalMoveDetector` usa `filter`, `flatMap` y `noneMatch`; `FenGameSerializer` usa `map` y `collect` |
+| Streams | `LegalMoveDetector` usa `filter`, `flatMap` y `findAny`; `FenGameSerializer` usa `map` y `collect` |
 | Memoria | Los valores de un `enum` se crean una sola vez, al cargar la clase. Por eso `Color` se compara con `==` |
 
 ## Normas de código
