@@ -2,6 +2,7 @@ package software.ulpgc.gameservice.architecture.operations;
 
 import software.ulpgc.gameservice.architecture.UseCase;
 import software.ulpgc.gameservice.architecture.domain.MoveValidator;
+import software.ulpgc.gameservice.architecture.domain.StatusDetector;
 import software.ulpgc.gameservice.architecture.exceptions.MoveException;
 import software.ulpgc.gameservice.architecture.model.Game;
 import software.ulpgc.gameservice.architecture.model.Move;
@@ -17,13 +18,15 @@ public class UpdateGameOperation implements UseCase {
     private final GameSerializer gameSerializer;
     private final MoveDeserializer moveDeserializer;
     private final MoveValidator validator;
+    private final StatusDetector status;
 
-    public UpdateGameOperation(GameStore store, GameDeserializer gameDeserializer, GameSerializer gameSerializer, MoveDeserializer moveDeserializer, MoveValidator validator) {
+    public UpdateGameOperation(GameStore store, GameDeserializer gameDeserializer, GameSerializer gameSerializer, MoveDeserializer moveDeserializer, MoveValidator validator, StatusDetector status) {
         this.store = store;
         this.gameDeserializer = gameDeserializer;
         this.gameSerializer = gameSerializer;
         this.moveDeserializer = moveDeserializer;
         this.validator = validator;
+        this.status = status;
     }
 
     @Override
@@ -39,6 +42,7 @@ public class UpdateGameOperation implements UseCase {
     private String update(Input input) throws MoveException {
         String id = input.get("id");
         Game game = gameDeserializer.deserialize(store.load(id)).add(new GameSaver(id, store, gameSerializer));
+        if (status.isFinished(game)) throw new MoveException("Game is over");
         Move move = moveDeserializer.deserialize(input.get("move"));
         validator.validate(game.last(), move);
         return gameSerializer.serialize(game.with(game.last().apply(move)));

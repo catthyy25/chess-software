@@ -18,6 +18,7 @@
         <p id="status" aria-live="polite">Create a game to start</p>
         <p id="error" role="alert"></p>
         <button id="new-game">New game</button>
+        <button id="resign" hidden>Resign</button>
         <h2>Moves</h2>
         <ol id="moves" tabindex="0" aria-label="Moves"></ol>
     </section>
@@ -29,6 +30,14 @@
         <button value="r">♜&#xFE0E; Rook</button>
         <button value="b">♝&#xFE0E; Bishop</button>
         <button value="n">♞&#xFE0E; Knight</button>
+    </form>
+</dialog>
+<dialog id="resign-dialog" aria-labelledby="resign-title">
+    <form method="dialog">
+        <h2 id="resign-title">Resign this game?</h2>
+        <p></p>
+        <button>Keep playing</button>
+        <button value="resign">Resign</button>
     </form>
 </dialog>
 <dialog id="result" aria-labelledby="result-title">

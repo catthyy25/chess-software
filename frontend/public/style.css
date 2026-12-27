@@ -75,7 +75,7 @@ h2 { margin: 0; font-size: 20px; }
 #status { font-size: 24px; }
 #error { min-height: 54px; color: #ffc2b0; }
 
-#new-game, dialog button {
+#new-game, #resign, dialog button {
     width: 100%;
     min-height: 46px;
     margin-bottom: 20px;
@@ -109,6 +109,11 @@ dialog::backdrop { background: #1a0b30b3; }
 dialog button { display: block; margin: 12px 0 0; background: #ddcdf2; cursor: pointer; }
 
 #new-game { background: #e5b93c; color: #222; font-weight: 600; cursor: pointer; }
+
+#resign { margin-top: -8px; border: 2px solid #f7f3e8; background: none; color: inherit; cursor: pointer; }
+#resign[hidden] { display: none; }
+#resign-dialog p { margin: 0; }
+#resign-dialog [value="resign"] { background: #b3362a; color: #fff; }
 
 #player { display: flex; justify-content: space-between; gap: 12px; margin: 8px 0 0; }
 #player-name { min-width: 0; overflow-wrap: anywhere; }

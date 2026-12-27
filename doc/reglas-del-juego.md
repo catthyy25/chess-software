@@ -51,7 +51,7 @@ Un peón que llega a la última fila se convierte en dama, torre, alfil o caball
 
 ## Estado y final de la partida
 
-`GET /games/{id}/status` responde una de estas palabras:
+`GET /games/{id}/status` responde uno de estos textos:
 
 | Respuesta | Significado | Clase |
 |---|---|---|
@@ -59,6 +59,10 @@ Un peón que llega a la última fila se convierte en dama, torre, alfil o caball
 | `check` | El rey del turno está atacado | `CheckDetector` |
 | `checkmate` | Está en jaque y no tiene movimientos legales: pierde | `CheckmateDetector` |
 | `stalemate` | No está en jaque y no tiene movimientos legales: tablas | `StalemateDetector` |
+| `insufficient material` | Solo quedan los reyes, o los reyes y un alfil o un caballo: tablas | `InsufficientMaterialDetector` |
+| `resignation` | El color que tiene el turno se ha rendido: pierde | `ResignGameOperation` |
+
+El estado lo elige `StatusDetector`. Con la partida terminada, mover responde 400 y rendirse 409, los dos con `Game is over`. Los casos están en `ResignationTest`.
 
 `GET /games/{id}/moves` devuelve los movimientos legales, y está vacío en jaque mate y en ahogado. En jaque solo salen los que salvan al rey: moverlo, tapar o comer la pieza que ataca. Los casos están en `LegalMovesTest`.
 
@@ -68,8 +72,8 @@ Son reglas oficiales que el enunciado no pide. Son opcionales.
 
 | Regla | Qué haría falta |
 |---|---|
-| Material insuficiente (por ejemplo, rey contra rey) | Mirar qué piezas quedan |
+| Rey y alfil contra rey y alfil, con los dos alfiles en casillas del mismo color | Mirar el color de la casilla de cada alfil en `InsufficientMaterialDetector` |
 | Tablas por triple repetición | Comparar las posiciones que ya guarda `Game` |
 | Tablas por 50 movimientos | Contar los movimientos sin captura ni peón. Ahora el FEN escribe siempre `0 1` |
-| Tablas de mutuo acuerdo y abandono | Rutas nuevas, seguramente en match-service |
+| Tablas de mutuo acuerdo | Una ruta nueva, seguramente en match-service |
 | Tiempo por jugador | Iría en match-service |

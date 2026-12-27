@@ -43,7 +43,7 @@ Se hace como en la [kata 6](videos-clase.md#kata-6-bases-de-datos).
 ## 3. match-service
 
 - [ ] Decidir qué guarda: jugadores, resultado, duración y movimientos.
-- [ ] Crear una partida entre dos jugadores y asignar colores.
+- [ ] Crear una partida entre dos jugadores y asignar colores. Entonces cada uno se rendirá con su color, no con el del turno.
 - [ ] Histórico de partidas de un jugador.
 - [ ] Avisar del final de la partida.
 
@@ -63,4 +63,4 @@ Se hace como en la [kata 6](videos-clase.md#kata-6-bases-de-datos).
 - Que cada usuario elija los colores del tablero.
 - Chat o emojis entre jugadores.
 - Jugar contra la máquina.
-- Tablas por repetición, por 50 movimientos o por material insuficiente.
+- Tablas por repetición o por 50 movimientos.

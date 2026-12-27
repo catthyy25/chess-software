@@ -1,12 +1,12 @@
 # Estado del proyecto
 
-Revisado el 25 de diciembre de 2026.
+Revisado el 27 de diciembre de 2026.
 
 ## Resumen
 
 | Servicio | Puerto | Estado | Guarda en | Tests |
 |---|---|---|---|---|
-| game-service | 8080 | Se puede jugar una partida | Ficheros (`games/`) | 78 |
+| game-service | 8080 | Se puede jugar una partida | Ficheros (`games/`) | 88 |
 | player-service | 8081 | Hecho | Ficheros (`players/`) | 11 |
 | register-service | 8082 | En curso: registro hecho | MySQL | 14 |
 | login-service | 8083 | Login hecho | MySQL, la misma base de datos que register-service | 8 |
@@ -14,7 +14,7 @@ Revisado el 25 de diciembre de 2026.
 | frontend | 8000, con NGINX | En curso: portada, registro, login, invitado y tablero | | 0 |
 | backend | sin asignar | Solo tiene el `pom.xml` | | 0 |
 
-Los 111 tests pasan.
+Los 121 tests pasan.
 
 ## Qué hay hecho
 
@@ -22,10 +22,10 @@ Los 111 tests pasan.
 
 - **Modelo:** `Board`, `Square`, `File`, `Rank`, `Piece`, `Color`, `Move`, `Position`, `State`, `CastlingRight` y `Game`.
 - **Reglas:** una clase por pieza, más enroque, captura al paso y coronación eligiendo pieza. El detalle está en [reglas-del-juego.md](reglas-del-juego.md).
-- **Final de partida:** jaque, jaque mate y ahogado.
+- **Final de partida:** jaque, jaque mate, ahogado, tablas por falta de piezas y rendición. Lo decide `StatusDetector`, y una partida terminada no admite más movimientos.
 - **Movimientos posibles:** `GET /games/{id}/moves` devuelve todos los movimientos legales de quien tiene el turno. Los busca `LegalMoveDetector`, que también usan el mate y el ahogado.
 - **Guardado automático:** `Game` avisa a sus observadores en cada movimiento y `GameSaver` guarda la partida.
-- **Formato:** las partidas se guardan en FEN, una línea por posición.
+- **Formato:** las partidas se guardan en FEN, una línea por posición. Si alguien se rinde, se añade una última línea: `0-1` si ganan negras o `1-0` si ganan blancas.
 
 ### player-service
 
@@ -67,7 +67,8 @@ Los 111 tests pasan.
 - El título (`ChessGame`) y los colores, en tonos violeta, los eligió catthyy25.
 - Con jaque o mate, el tablero se oscurece y un foco ilumina al rey atacado. La casilla elegida también se ilumina. La página no calcula el jaque: se lo dice game-service.
 - Al elegir una pieza, las casillas a las que puede ir se ven en dorado, y en rojo si come. En la captura al paso sale dorada, porque la casilla está vacía.
-- Al terminar la partida, una ventana dice qué color gana, o `Draw` si es ahogado, y deja jugar otra vez o ver el tablero.
+- Al terminar la partida, una ventana dice qué color gana, o `Draw` si son tablas, y deja jugar otra vez o ver el tablero.
+- El botón `Resign` sale mientras la partida está en juego. Pregunta antes de rendirse, y pierde el color que tiene el turno.
 - Al coronar, una ventana pregunta la pieza. Si se cierra sin elegir, el peón no se mueve.
 - Las reglas siguen solo en Java. La página solo sabe cuándo preguntar: si un peón va a la fila 1 u 8.
 - La partida sigue al recargar, porque su id queda en la dirección.
@@ -120,3 +121,5 @@ Los 111 tests pasan.
 | 25 dic | Portada, páginas de registro y login, y entrada como invitado |
 | 25 dic | Foco sobre el rey en jaque y en jaque mate |
 | 25 dic | Movimientos posibles marcados en el tablero, con `GET /games/{id}/moves`, y ventana con el ganador |
+| 27 dic | Tablas por falta de piezas, con `InsufficientMaterialDetector` |
+| 27 dic | Botón para rendirse, con `ResignGameOperation` y `StatusDetector` |

@@ -51,6 +51,7 @@ frontend/
       board.js       dibuja el tablero y el foco, y avisa de los clics
       moves.js       escribe la lista de movimientos
       promotion.js   pregunta la pieza al coronar
+      resign.js      pregunta antes de rendirse
       result.js      ventana con el ganador
       status.js      texto del turno o del final
 ```
@@ -61,7 +62,7 @@ frontend/
 
 1. `Main` recibe la petición y crea `UpdateGameOperation`.
 2. `JavalinContextInput` convierte el `Context` de Javalin en un `Input` propio.
-3. La operación carga la partida y le añade el observador `GameSaver`.
+3. La operación carga la partida y le añade el observador `GameSaver`. Si `StatusDetector` dice que ya ha terminado, responde 400.
 4. `CoordinateMoveDeserializer` convierte `e2e4` en un `Move`.
 5. `MoveValidator` comprueba que sea legal.
 6. `Game.with(...)` crea la partida con la nueva posición y avisa a `GameSaver`, que la guarda.
@@ -77,6 +78,7 @@ frontend/
 | `GET /games/{id}` | Devuelve la partida en FEN | 200, 404 |
 | `PUT /games/{id}/{move}` | Hace un movimiento (`e2e4`, `e7e8n`) | 200, 400, 404 |
 | `GET /games/{id}/status` | Dice cómo va la partida | 200, 404 |
+| `POST /games/{id}/resignation` | Se rinde el color que tiene el turno | 200, 404, 409 |
 | `GET /games/{id}/moves` | Devuelve los movimientos legales del turno, uno por línea (`e2e4`) | 200, 404 |
 
 ### player-service, puerto 8081
@@ -126,6 +128,7 @@ rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq e3 0 1
 - `KQkq`: enroques que quedan.
 - `e3`: casilla de captura al paso, o `-`.
 - `0 1`: contadores de movimientos. Aquí son fijos.
+- Si alguien se rinde, la partida acaba con una línea más: `0-1` (ganan negras) o `1-0` (ganan blancas).
 
 ## Cómo arrancar
 

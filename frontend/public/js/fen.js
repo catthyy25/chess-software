@@ -8,4 +8,4 @@ const positionOf = line => {
 };
 
 export const kingOf = (symbols, side) => symbols.indexOf(side === "White" ? "K" : "k");
-export const positionsOf = game => game.trim().split("\n").map(positionOf);
+export const positionsOf = game => game.split("\n").filter(line => line.includes("/")).map(positionOf);
