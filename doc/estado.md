@@ -8,13 +8,13 @@ Revisado el 27 de diciembre de 2026.
 |---|---|---|---|---|
 | game-service | 8080 | Se puede jugar una partida | Ficheros (`games/`) | 88 |
 | player-service | 8081 | Hecho | Ficheros (`players/`) | 11 |
-| register-service | 8082 | En curso: registro hecho | MySQL | 14 |
+| register-service | 8082 | En curso: registro y perfil hechos | MySQL | 27 |
 | login-service | 8083 | Login hecho | MySQL, la misma base de datos que register-service | 8 |
 | match-service | sin asignar | Solo tiene el `pom.xml` | | 0 |
-| frontend | 8000, con NGINX | En curso: portada, registro, login, invitado y tablero | | 0 |
+| frontend | 8000, con NGINX | En curso: portada, registro, login, perfil, invitado y tablero | | 0 |
 | backend | sin asignar | Solo tiene el `pom.xml` | | 0 |
 
-Los 121 tests pasan.
+Los 134 tests pasan.
 
 ## Qué hay hecho
 
@@ -36,6 +36,9 @@ Los 121 tests pasan.
 ### register-service
 
 - Registro con nombre, edad, email, usuario, contraseña y tipo (`Player` o `Spectator`).
+- Al registrarse se crea también su jugador en player-service, tanto para `Player` como para `Spectator`. Lo pide `HttpPlayerGateway`, y si player-service está apagado responde 503 y no guarda nada.
+- `PUT /users/{id}` cambia el nombre, el usuario, el email y el avatar. Pide la contraseña, porque todavía no hay sesión segura.
+- Las cuentas anteriores a los perfiles reciben su jugador la primera vez que guardan el perfil.
 - Validaciones en `UserValidator`. Si el nombre de usuario o el email ya existen, responde 409. El email se compara sin distinguir mayúsculas.
 - Los datos llegan en el cuerpo de la petición, en JSON. Los lee `JsonBodyReader`.
 - La contraseña se guarda con hash SHA-256.
@@ -59,8 +62,10 @@ Los 121 tests pasan.
 - Los formularios llevan `method="post"`: si falla el JavaScript, la contraseña no acaba en la dirección de la página.
 - NGINX envía `Cache-Control: no-cache` con la página, para que el navegador pregunte siempre si hay una versión nueva.
 - El invitado no escribe nada: player-service le crea el nombre.
-- El nombre de quien entra se guarda en el navegador (`sessionStorage`), solo en esa pestaña. Sirve para enseñarlo, no como sesión segura: los servicios no comprueban quién mueve.
-- Sin haber entrado, `game.html` devuelve a la portada. `Leave` borra el nombre y también vuelve a ella.
+- Arriba a la derecha salen el avatar y el usuario. Al pulsarlos se abre `profile.html`, donde se cambian los datos. El invitado no tiene perfil.
+- El avatar es una de las seis piezas. En player-service se guarda su nombre (`queen`), y cualquier otro valor, como `default.png`, se ve como un peón.
+- Los datos de quien entra se guardan en el navegador (`sessionStorage`), solo en esa pestaña y sin la contraseña. Sirven para enseñarlos, no como sesión segura: los servicios no comprueban quién mueve.
+- Sin haber entrado, `game.html` devuelve a la portada. `Leave` borra esos datos y también vuelve a ella.
 - Quien se registra como espectador todavía puede mover.
 - El tablero está en `game.html`. Mueven los dos colores desde el mismo ordenador, eligiendo la casilla de origen y luego la de destino.
 - Enseña el turno, el jaque, los movimientos rechazados, el final de la partida y la lista de movimientos (`e2e4`).
@@ -72,8 +77,8 @@ Los 121 tests pasan.
 - Al coronar, una ventana pregunta la pieza. Si se cierra sin elegir, el peón no se mueve.
 - Las reglas siguen solo en Java. La página solo sabe cuándo preguntar: si un peón va a la fila 1 u 8.
 - La partida sigue al recargar, porque su id queda en la dirección.
-- NGINX reparte `/games`, `/players/guest`, `/users` y `/login`. Las demás rutas, como `GET /users/{id}`, no se pueden usar desde la página.
-- Está probada a mano en el navegador: las piezas se mueven y capturan, y sale la ventana de coronación. El registro y el login con usuario están probados con MySQL; el login con email y la entrada como invitado, solo en una copia. No tiene tests automáticos.
+- NGINX reparte `/games`, `/players`, `/users` y `/login`. De `/players/{id}` solo deja leer y de `/users/{id}` solo modificar; lo demás responde 403.
+- Está probada a mano en el navegador: las piezas se mueven y capturan, y sale la ventana de coronación. El registro y el login con usuario están probados con MySQL; el login con email y la entrada como invitado, solo en una copia. El perfil está probado con los usuarios en memoria, no con MySQL. No tiene tests automáticos.
 
 ## Decisiones tomadas
 
@@ -85,7 +90,9 @@ Los 121 tests pasan.
 | `MoveException` es un `RuntimeException` | Se lanza al validar y se captura en `UpdateGameOperation`, que responde 400 |
 | `Board`, `Position`, `State` y `Move` no cambian: cada movimiento crea objetos nuevos | Se puede probar un movimiento sin estropear la partida |
 | Las reglas de cada pieza van separadas de las especiales | El enroque y la captura al paso necesitan la `Position` entera; las demás, solo el `Board` |
-| Usuario y jugador son cosas distintas | Un invitado es jugador sin usuario, y un espectador es usuario sin jugador |
+| Usuario y jugador son cosas distintas | Un invitado es jugador sin usuario. Quien se registra tiene los dos, también como espectador: lo pidió catthyy25, para que ambos tengan perfil |
+| El perfil se guarda en una sola petición a register-service, que avisa a player-service | La página no tiene que coordinar dos servicios, y la contraseña se comprueba en un solo sitio |
+| Para guardar el perfil hay que escribir la contraseña | Sin sesión segura, bastaría con saber el id de una cuenta para cambiarla |
 | La tabla de usuarios se define solo en `MySqlDialect` | Para no tenerla escrita en dos sitios |
 | Adminer se abre en el puerto 8091 | El 8080 es de game-service, y el 8090 lo ocupa otro programa en el ordenador de desarrollo |
 | NGINX será la única entrada de las peticiones HTTP, sin Consul | NGINX reparte cada ruta a su servicio. Con pocos servicios y puertos fijos, basta con escribir sus direcciones en la configuración |
@@ -123,3 +130,4 @@ Los 121 tests pasan.
 | 25 dic | Movimientos posibles marcados en el tablero, con `GET /games/{id}/moves`, y ventana con el ganador |
 | 27 dic | Tablas por falta de piezas, con `InsufficientMaterialDetector` |
 | 27 dic | Botón para rendirse, con `ResignGameOperation` y `StatusDetector` |
+| 27 dic | Jugador al registrarse y página de perfil, con `UpdateUserOperation` y `PlayerGateway` |

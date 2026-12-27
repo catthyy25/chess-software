@@ -10,11 +10,14 @@
     <script type="module" src="/js/player.js"></script>
 </head>
 <body>
+<header>
+    <a id="profile"><span class="avatar" aria-hidden="true"></span><span id="player-name"></span></a>
+    <button id="leave">Leave</button>
+</header>
 <main>
     <div id="board"></div>
     <section>
         <h1>ChessGame</h1>
-        <p id="player"><span id="player-name"></span> <button id="leave">Leave</button></p>
         <p id="status" aria-live="polite">Create a game to start</p>
         <p id="error" role="alert"></p>
         <button id="new-game">New game</button>

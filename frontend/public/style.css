@@ -115,8 +115,40 @@ dialog button { display: block; margin: 12px 0 0; background: #ddcdf2; cursor: p
 #resign-dialog p { margin: 0; }
 #resign-dialog [value="resign"] { background: #b3362a; color: #fff; }
 
-#player { display: flex; justify-content: space-between; gap: 12px; margin: 8px 0 0; }
+body:has(header) { grid-template-rows: auto 1fr; }
+
+header {
+    justify-self: stretch;
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 24px;
+    padding: 8px 24px;
+    background: #694d7e;
+}
+
+#profile { display: flex; align-items: center; gap: 10px; min-width: 0; color: inherit; font-weight: 600; text-decoration: none; }
+#profile[href]:hover { text-decoration: underline; }
 #player-name { min-width: 0; overflow-wrap: anywhere; }
+
+.avatar {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: #e5b93c;
+    color: #2e1750;
+    font: 28px/1 "Segoe UI Symbol", sans-serif;
+}
+
+.avatar[data-avatar="knight"] { background: #9fd3c7; }
+.avatar[data-avatar="bishop"] { background: #a9c8f0; }
+.avatar[data-avatar="rook"] { background: #f2b3a0; }
+.avatar[data-avatar="queen"] { background: #f0b6d8; }
+.avatar[data-avatar="king"] { background: #f7f3e8; }
+
 #leave { padding: 0; border: 0; background: none; color: inherit; font: inherit; text-decoration: underline; cursor: pointer; }
 
 #result { text-align: center; }

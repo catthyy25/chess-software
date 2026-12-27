@@ -12,10 +12,10 @@ Lo que se explica en los vídeos de las katas (MySQL, NGINX, Consul, Javalin, DT
 | Abierto/cerrado (OCP) | Ampliar sin modificar lo que ya funciona | Una operación nueva es una clase nueva y una línea en `Main` |
 | Sustitución de Liskov (LSP) | Cualquier subtipo vale donde se espera el tipo | `CreateGameOperation` funciona con cualquier `GameStore`; `RegisterUserOperation` usa dos `UserSerializer` distintos, uno para guardar y otro para responder |
 | Segregación de interfaces (ISP) | Interfaces pequeñas | `BoardSerializer` y `BoardDeserializer` van por separado; en login-service, `UserDialog` enseña el usuario y `ErrorDialog` los errores |
-| Inversión de dependencias (DIP) | Depender de interfaces, no de detalles | Las operaciones reciben `GameStore`, no `FileGameStore` |
+| Inversión de dependencias (DIP) | Depender de interfaces, no de detalles | Las operaciones reciben `GameStore`, no `FileGameStore`. En register-service, `UserFactory` y `ProfileEditor` reciben `PlayerGateway`, no `HttpPlayerGateway`, y por eso sus tests no necesitan encender player-service |
 | Composición sobre herencia | Tener un objeto en vez de heredar | `QueenRule` contiene una regla de torre y otra de alfil |
 | Ley de Demeter | "No aceptes caramelos de extraños" | A vigilar en cadenas como `position.state().castlingRights()` |
-| DRY | No repetir código | `LegalMoveDetector` lo comparten el mate, el ahogado y los movimientos posibles, y `StatusDetector` lo comparten el estado, mover y rendirse. En la página, `entrance.js` lo comparten registro, login e invitado |
+| DRY | No repetir código | `LegalMoveDetector` lo comparten el mate, el ahogado y los movimientos posibles, y `StatusDetector` lo comparten el estado, mover y rendirse. En la página, `entrance.js` lo comparten registro, login, invitado y perfil |
 | YAGNI | No añadir lo que aún no hace falta | Por eso las reglas opcionales no están |
 
 **Inyección e inversión no son lo mismo.** Inyección es recibir el objeto por el constructor en vez de crearlo dentro. Inversión es que lo que recibes sea una interfaz. `UpdateGameOperation` hace las dos cosas con `GameStore`; con `MoveValidator` solo la primera, porque es una clase concreta.
@@ -28,7 +28,7 @@ Lo que se explica en los vídeos de las katas (MySQL, NGINX, Consul, Javalin, DT
 | Iterator | Recorrer sin enseñar cómo se guarda | `Game implements Iterable<Position>` |
 | Command | Cada acción es un objeto | Cada operación implementa `UseCase` y se lanza con `execute` |
 | Observer | Avisar de un cambio sin conocer a quién | `Game.Observer` y `GameSaver` |
-| Adapter | Aislar una librería detrás de una interfaz propia | `JavalinContextInput`, `JsonUserSerializer`, `SqlUserStore`, `WebLoginDialog` |
+| Adapter | Aislar una librería detrás de una interfaz propia | `JavalinContextInput`, `JsonUserSerializer`, `SqlUserStore`, `WebLoginDialog`, `HttpPlayerGateway` |
 | Singleton | Una única instancia de una clase | No se usa |
 | Decorator | Añadir comportamiento envolviendo un objeto | No se usa |
 
@@ -61,5 +61,6 @@ Clases por encima de 40 líneas, sin `import` ni líneas en blanco:
 | Clase | Líneas | Comentario |
 |---|---|---|
 | `Board` | 74 | 32 son la colocación inicial de las piezas |
+| `Game` | 45 | Guarda las posiciones, los observadores y la rendición |
 | `SqlUserStore` | 52 | Repite el `try/catch`; está en [pendiente.md](pendiente.md) |
 | `Piece` | 41 | En el límite |

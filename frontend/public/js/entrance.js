@@ -1,17 +1,17 @@
 import {enter} from "./session.js";
 
-export const enterWith = async (send, button, error) => {
+export const enterWith = async (send, button, error, done = enter) => {
     error.textContent = "";
     button.disabled = true;
-    await send().then(enter).catch(({message}) => error.textContent = message);
+    await send().then(done).catch(({message}) => error.textContent = message);
     button.disabled = false;
 };
 
-export const connectForm = send => {
+export const connectForm = (send, done) => {
     const form = document.querySelector("form");
     form.addEventListener("submit", event => {
         event.preventDefault();
         const fields = Object.fromEntries(new FormData(form));
-        enterWith(() => send(fields), form.querySelector("button"), form.querySelector("[role=alert]"));
+        enterWith(() => send(fields), form.querySelector("button"), form.querySelector("[role=alert]"), done);
     });
 };

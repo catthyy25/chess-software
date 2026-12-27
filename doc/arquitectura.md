@@ -26,7 +26,7 @@ Una excepción que queda por quitar: `Game` importa `@NotNull` de JetBrains, que
 
 ## frontend
 
-NGINX es la entrada: entrega la página y pasa cada petición a su servicio: `/games`, `/players/guest`, `/users` y `/login`.
+NGINX es la entrada: entrega la página y pasa cada petición a su servicio: `/games`, `/players`, `/users` y `/login`.
 
 ```
 frontend/
@@ -36,15 +36,18 @@ frontend/
     register.html    formulario de registro
     login.html       formulario de login
     game.html        tablero
+    profile.html     datos de la cuenta y avatar
     style.css        colores y tablero
     pages.css        portada y formularios
     js/
       home.js        entrar como invitado
       register.js    conecta el formulario de registro
       login.js       conecta el formulario de login
-      entrance.js    envía los datos y entra al juego, o enseña el error
-      session.js     recuerda el nombre de quien entra
-      player.js      enseña el nombre y permite salir
+      entrance.js    envía un formulario y sigue, o enseña el error
+      session.js     recuerda los datos de quien entra
+      player.js      enseña el avatar y el nombre, y permite salir
+      profile.js     rellena y guarda el perfil
+      avatar.js      dibuja los avatares
       main.js        une las piezas del tablero
       api.js         llama a los servicios
       fen.js         convierte la partida en posiciones
@@ -94,7 +97,8 @@ frontend/
 
 | Método y ruta | Qué hace | Respuestas |
 |---|---|---|
-| `POST /users` | Registra (`name`, `age`, `email`, `username`, `password`, `type`, `playerId`) | 201, 400, 409 |
+| `POST /users` | Registra (`name`, `age`, `email`, `username`, `password`, `type`) y crea su jugador | 201, 400, 409, 503 |
+| `PUT /users/{id}` | Cambia `name`, `username`, `email` y `avatar`. Necesita `password` | 200, 400, 403, 404, 409, 503 |
 | `GET /users/{id}` | Devuelve el usuario, sin la contraseña | 200, 404 |
 
 ### login-service, puerto 8083
@@ -113,7 +117,7 @@ En register-service y login-service van en el cuerpo de la petición, en JSON. P
 
 - Si el JSON está mal escrito, responde 400 `Invalid JSON`.
 - Los campos a `null` cuentan como si no estuvieran. En register-service, también los que llevan otro objeto dentro; en login-service, eso es `Invalid JSON`.
-- Ninguna de las tres rutas devuelve la contraseña ni su hash.
+- Ninguna de estas rutas devuelve la contraseña ni su hash.
 
 ## Formato FEN
 
@@ -134,7 +138,7 @@ rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq e3 0 1
 
 1. Abrir Docker Desktop y, en la raíz del proyecto, ejecutar `docker compose up -d`.
 2. Esperar unos 30 segundos a que MySQL arranque. Adminer se abre en `http://localhost:8091`.
-3. Arrancar el `Main` de cada servicio en IntelliJ. Para jugar como invitado bastan los de game-service y player-service.
+3. Arrancar el `Main` de cada servicio en IntelliJ. Para jugar como invitado bastan los de game-service y player-service. Para registrarse o cambiar el perfil también hace falta player-service.
 4. Abrir la página en `http://localhost:8000`. El 8080 es solo el servicio, sin página.
 
 El proyecto compila con Java 27. register-service y login-service necesitan las variables de entorno `MYSQL_USER` y `MYSQL_PASSWORD` en su configuración de ejecución. La primera vez hay que arrancar antes register-service, que es quien crea la tabla `users`. El `.env` lo lee Docker, no Java.
@@ -155,6 +159,7 @@ curl.exe localhost:8080/games/TU_ID/status
 | La página dice `The game service is not available`, o lo mismo con `player`, `register` o `login` | Ese servicio está parado. Arrancar su `Main` |
 | La página dice `404 Not Found` o `405 Not Allowed` al entrar | NGINX sigue con la configuración antigua. Ejecutar `docker compose restart nginx` |
 | Al registrarse o entrar, la página se recarga o sale `405 Not Allowed`, y no llega al tablero | El navegador guarda un JavaScript antiguo. Pulsar `F12`, clic derecho en recargar y elegir vaciar caché y volver a cargar |
+| La página dice `The player service is not available` al registrarse o guardar el perfil | Falta arrancar player-service. No se ha guardado nada |
 | `Communications link failure` | MySQL no está encendido. Primero Docker, después el servicio |
 | `Server Error` tras reiniciar Docker | register-service y login-service abren una sola conexión al arrancar. Reiniciarlos también |
 | `docker compose down -v` no vacía la base de datos | Los datos están en la carpeta `db/mysql` del proyecto. Hay que borrar las filas en Adminer, o esa carpeta con Docker parado |

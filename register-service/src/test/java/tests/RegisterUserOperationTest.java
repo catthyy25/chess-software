@@ -3,6 +3,7 @@ package tests;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import software.ulpgc.registerservice.architecture.UseCase;
+import software.ulpgc.registerservice.architecture.domain.UserFactory;
 import software.ulpgc.registerservice.architecture.domain.UserValidator;
 import software.ulpgc.registerservice.architecture.model.User;
 import software.ulpgc.registerservice.architecture.operations.RegisterUserOperation;
@@ -19,8 +20,9 @@ import static org.assertj.core.api.Assertions.assertThat;
 public class RegisterUserOperationTest {
     private static final UseCase.Input VALID_USER = inputWith("ana_1", "ana@mail.com");
     private final UserStore store = new InMemoryUserStore();
+    private final InMemoryPlayerGateway players = new InMemoryPlayerGateway();
     private final UseCase operation = new RegisterUserOperation(store, new JsonUserSerializer(),
-            new JsonUserResponseSerializer(), new Sha256PasswordHasher(), new UserValidator());
+            new JsonUserResponseSerializer(), new UserFactory(new Sha256PasswordHasher(), players), new UserValidator());
 
     @Test
     @DisplayName("Registering returns 201 and the user without the password")
@@ -72,9 +74,29 @@ public class RegisterUserOperationTest {
         assertThat(operation.execute(inputWith("ana_2", "other@mail.com")).status()).isEqualTo(201);
     }
 
+    @Test
+    @DisplayName("Players and spectators both get a player with their username")
+    void shouldCreatePlayerForEveryType() {
+        operation.execute(VALID_USER);
+        operation.execute(inputWith("leo_1", "leo@mail.com", "Spectator"));
+        assertThat(players.players()).containsValues("ana_1", "leo_1");
+    }
+
+    @Test
+    @DisplayName("A rejected registration does not create a player")
+    void shouldNotCreatePlayerWhenRejected() {
+        operation.execute(VALID_USER);
+        operation.execute(VALID_USER);
+        assertThat(players.players()).hasSize(1);
+    }
+
     private static UseCase.Input inputWith(String username, String email) {
+        return inputWith(username, email, "Player");
+    }
+
+    private static UseCase.Input inputWith(String username, String email, String type) {
         return Map.of("name", "Ana", "age", "20", "email", email, "username", username,
-                "password", "test-password", "type", "Player")::get;
+                "password", "test-password", "type", type)::get;
     }
 
     private void assertRejected(UseCase.Output output, String message) {

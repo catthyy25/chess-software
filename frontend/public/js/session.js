@@ -1,9 +1,11 @@
-const KEY = "player";
+const KEY = "user";
 
-export const currentPlayer = () => sessionStorage.getItem(KEY);
+export const currentUser = () => JSON.parse(sessionStorage.getItem(KEY));
 
-export const enter = ({username, name}) => {
-    sessionStorage.setItem(KEY, username ?? name);
+export const remember = user => sessionStorage.setItem(KEY, JSON.stringify(user));
+
+export const enter = user => {
+    remember(user);
     location.assign("/game.html");
 };
 

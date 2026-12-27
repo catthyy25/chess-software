@@ -129,7 +129,7 @@ A tener en cuenta:
 |---|---|---|
 | Los datos pequeños van en la cabecera y los grandes en el cuerpo | [0:35](https://www.youtube.com/watch?v=lgV18mw8RtE&t=35s) | Hecho en register-service: el registro va en el cuerpo |
 | Los códigos 4xx son errores del cliente y los 5xx del servidor | [0:44](https://www.youtube.com/watch?v=lgV18mw8RtE&t=44s) | Se usan 400, 401, 404 y 409 |
-| `HttpClient`, del propio Java, hace peticiones a otro servicio | [1:37](https://www.youtube.com/watch?v=lgV18mw8RtE&t=97s) | Falta: lo necesitarán backend y match-service |
+| `HttpClient`, del propio Java, hace peticiones a otro servicio | [1:37](https://www.youtube.com/watch?v=lgV18mw8RtE&t=97s) | Hecho: `HttpPlayerGateway` en register-service. También lo necesitarán backend y match-service |
 | Un DTO copia el formato del JSON y se queda en `adapters` | [3:20](https://www.youtube.com/watch?v=lgV18mw8RtE&t=200s) | Hecho: `UserResponse` en register-service |
 | El modelo propio solo tiene lo que la aplicación necesita | [4:18](https://www.youtube.com/watch?v=lgV18mw8RtE&t=258s) | `Player` y `User` |
 
