@@ -109,16 +109,24 @@ frontend/
 |---|---|---|
 | `POST /login` | Comprueba `login` (usuario o email) y `password`, y devuelve el usuario | 200, 400, 401 |
 
+### match-service, puerto 8084
+
+| Método y ruta | Qué hace | Respuestas |
+|---|---|---|
+| `POST /matches` | Crea la sala (`playerId` y `color`: `White`, `Black` o `Random`) y devuelve su código | 201, 400 |
+| `POST /matches/{code}/players` | Une a la segunda persona (`playerId`) y crea la partida | 200, 400, 404, 409, 503 |
+| `GET /matches/{code}` | Devuelve la sala. Mientras falta alguien, no tiene su color ni `gameId` | 200, 404 |
+
 En player-service los datos van en la URL: `?name=Ana&avatar=cat.png`.
 
-En register-service y login-service van en el cuerpo de la petición, en JSON. Por ejemplo, para registrarse:
+En register-service, login-service y match-service van en el cuerpo de la petición, en JSON. Por ejemplo, para registrarse:
 
 ```json
 {"name": "Ana", "age": 20, "email": "ana@mail.com", "username": "ana_1", "password": "...", "type": "Player"}
 ```
 
 - Si el JSON está mal escrito, responde 400 `Invalid JSON`.
-- Los campos a `null` cuentan como si no estuvieran. En register-service, también los que llevan otro objeto dentro; en login-service, eso es `Invalid JSON`.
+- Los campos a `null` cuentan como si no estuvieran. En register-service y match-service, también los que llevan otro objeto dentro; en login-service, eso es `Invalid JSON`.
 - Ninguna de estas rutas devuelve la contraseña ni su hash.
 
 ## Formato FEN
@@ -143,7 +151,7 @@ rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq e3 0 1
 3. Arrancar el `Main` de cada servicio en IntelliJ. Para jugar como invitado bastan los de game-service y player-service. Para registrarse o cambiar el perfil también hace falta player-service.
 4. Abrir la página en `http://localhost:8000`. El 8080 es solo el servicio, sin página.
 
-El proyecto compila con Java 27. register-service y login-service necesitan las variables de entorno `MYSQL_USER` y `MYSQL_PASSWORD` en su configuración de ejecución. La primera vez hay que arrancar antes register-service, que es quien crea la tabla `users`. El `.env` lo lee Docker, no Java.
+El proyecto compila con Java 27. register-service, login-service y match-service necesitan las variables de entorno `MYSQL_USER` y `MYSQL_PASSWORD` en su configuración de ejecución. La primera vez hay que arrancar antes register-service, que es quien crea la tabla `users`. El `.env` lo lee Docker, no Java.
 
 Prueba rápida en PowerShell:
 
@@ -163,5 +171,5 @@ curl.exe localhost:8080/games/TU_ID/status
 | Al registrarse o entrar, la página se recarga o sale `405 Not Allowed`, y no llega al tablero | El navegador guarda un JavaScript antiguo. Pulsar `F12`, clic derecho en recargar y elegir vaciar caché y volver a cargar |
 | La página dice `The player service is not available` al registrarse o guardar el perfil | Falta arrancar player-service. No se ha guardado nada |
 | `Communications link failure` | MySQL no está encendido. Primero Docker, después el servicio |
-| `Server Error` tras reiniciar Docker | register-service y login-service abren una sola conexión al arrancar. Reiniciarlos también |
+| `Server Error` tras reiniciar Docker | register-service, login-service y match-service abren una sola conexión al arrancar. Reiniciarlos también |
 | `docker compose down -v` no vacía la base de datos | Los datos están en la carpeta `db/mysql` del proyecto. Hay que borrar las filas en Adminer, o esa carpeta con Docker parado |

@@ -4,7 +4,7 @@ En orden recomendado. Al terminar algo, se marca y se pasa a [estado.md](estado.
 
 ## Por dónde seguir mañana
 
-**Siguiente tarea: match-service**, con una sala y un enlace para jugar con un amigo. Antes de programar, hacer un plan corto.
+**Siguiente tarea: parte 2 de match-service**, que cada persona mueva solo sus piezas y en su turno.
 
 - [ ] Más adelante, una sesión de verdad. Ahora la página solo recuerda los datos, y los servicios no comprueban quién mueve.
 
@@ -37,11 +37,12 @@ Se hace como en la [kata 6](videos-clase.md#kata-6-bases-de-datos).
 
 ## 3. match-service
 
-- [ ] Decidir qué guarda: jugadores, resultado, duración y movimientos.
-- [ ] Sala con enlace para jugar con un amigo, que puede entrar como invitado. Idea propuesta, sin decidir.
-- [ ] Crear una partida entre dos jugadores y asignar colores. Entonces cada uno se rendirá con su color, no con el del turno.
-- [ ] Histórico de partidas de un jugador.
-- [ ] Avisar del final de la partida.
+Se hace en cuatro partes, con un commit cada una:
+
+- [x] Parte 1: crear la sala y unirse con un código, con los colores asignados.
+- [ ] Parte 2: mover cada persona con su color y en su turno, y rendirse con su color, no con el del turno.
+- [ ] Parte 3: páginas. Pantalla `Play` después de entrar, configuración de la sala, código, espera (también cancelar la sala) y tablero girado para las negras. La página pregunta cada segundo si hay algo nuevo. Cada persona elige los colores de su tablero: violeta, verde o madera. Hace falta la ruta `/matches` en NGINX.
+- [ ] Parte 4: guardar el resultado y enseñar el historial de un jugador. Falta decidir si se guardan también la duración y los movimientos.
 
 ## 4. backend y frontend
 
@@ -56,7 +57,6 @@ Se hace como en la [kata 6](videos-clase.md#kata-6-bases-de-datos).
 
 ## Ideas si sobra tiempo
 
-- Que cada usuario elija los colores del tablero.
 - Chat o emojis entre jugadores.
 - Jugar contra la máquina.
 - Recuperar la contraseña olvidada. Necesita enviar correos y enlaces que caduquen.

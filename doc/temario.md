@@ -12,7 +12,7 @@ Lo que se explica en los vídeos de las katas (MySQL, NGINX, Consul, Javalin, DT
 | Abierto/cerrado (OCP) | Ampliar sin modificar lo que ya funciona | Una operación nueva es una clase nueva y una línea en `Main` |
 | Sustitución de Liskov (LSP) | Cualquier subtipo vale donde se espera el tipo | `CreateGameOperation` funciona con cualquier `GameStore`; `RegisterUserOperation` usa dos `UserSerializer` distintos, uno para guardar y otro para responder |
 | Segregación de interfaces (ISP) | Interfaces pequeñas | `BoardSerializer` y `BoardDeserializer` van por separado; en login-service, `UserDialog` enseña el usuario y `ErrorDialog` los errores |
-| Inversión de dependencias (DIP) | Depender de interfaces, no de detalles | Las operaciones reciben `GameStore`, no `FileGameStore`. En register-service, `UserFactory` y `ProfileEditor` reciben `PlayerGateway`, no `HttpPlayerGateway`, y por eso sus tests no necesitan encender player-service |
+| Inversión de dependencias (DIP) | Depender de interfaces, no de detalles | Las operaciones reciben `GameStore`, no `FileGameStore`. En register-service, `UserFactory` y `ProfileEditor` reciben `PlayerGateway`, no `HttpPlayerGateway`, y por eso sus tests no necesitan encender player-service. Lo mismo hace `JoinMatchOperation` con `GameGateway` |
 | Composición sobre herencia | Tener un objeto en vez de heredar | `QueenRule` contiene una regla de torre y otra de alfil |
 | Ley de Demeter | "No aceptes caramelos de extraños" | A vigilar en cadenas como `position.state().castlingRights()` |
 | DRY | No repetir código | `LegalMoveDetector` lo comparten el mate, el ahogado y los movimientos posibles, y `StatusDetector` lo comparten el estado, mover y rendirse. En la página, `entrance.js` lo comparten registro, login, invitado y perfil |
@@ -24,15 +24,15 @@ Lo que se explica en los vídeos de las katas (MySQL, NGINX, Consul, Javalin, DT
 
 | Patrón | Qué resuelve | En el proyecto |
 |---|---|---|
-| Factory Method | Crear objetos con un método estático | `Square.of("e4")`, `Board.initial()`, `Position.initial()` |
+| Factory Method | Crear objetos con un método estático | `Square.of("e4")`, `Board.initial()`, `Position.initial()`, `Match.createdBy(...)` |
 | Iterator | Recorrer sin enseñar cómo se guarda | `Game implements Iterable<Position>` |
 | Command | Cada acción es un objeto | Cada operación implementa `UseCase` y se lanza con `execute` |
 | Observer | Avisar de un cambio sin conocer a quién | `Game.Observer` y `GameSaver` |
-| Adapter | Aislar una librería detrás de una interfaz propia | `JavalinContextInput`, `JsonUserSerializer`, `SqlUserStore`, `WebLoginDialog`, `HttpPlayerGateway` |
+| Adapter | Aislar una librería detrás de una interfaz propia | `JavalinContextInput`, `JsonUserSerializer`, `SqlUserStore`, `WebLoginDialog`, `HttpPlayerGateway`, `HttpGameGateway` |
 | Singleton | Una única instancia de una clase | No se usa |
 | Decorator | Añadir comportamiento envolviendo un objeto | No se usa |
 
-En los apuntes, Factory Method lleva el constructor privado. `Square`, `Board` y `Position` son `record`, y un `record` público no puede tener el constructor canónico privado, así que también se pueden crear con `new`.
+En los apuntes, Factory Method lleva el constructor privado. `Square`, `Board`, `Position` y `Match` son `record`, y un `record` público no puede tener el constructor canónico privado, así que también se pueden crear con `new`.
 
 ## Otros temas
 

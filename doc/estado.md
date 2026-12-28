@@ -1,6 +1,6 @@
 # Estado del proyecto
 
-Revisado el 27 de diciembre de 2026.
+Revisado el 28 de diciembre de 2026.
 
 ## Resumen
 
@@ -10,11 +10,11 @@ Revisado el 27 de diciembre de 2026.
 | player-service | 8081 | Hecho | Ficheros (`players/`) | 11 |
 | register-service | 8082 | Hecho: registro, perfil y baja | MySQL | 39 |
 | login-service | 8083 | Login hecho | MySQL, la misma base de datos que register-service | 8 |
-| match-service | sin asignar | Solo tiene el `pom.xml` | | 0 |
+| match-service | 8084 | En curso: crear la sala y unirse con el código | MySQL, la misma base de datos que register-service | 23 |
 | frontend | 8000, con NGINX | En curso: portada, registro, login, perfil, invitado y tablero | | 0 |
 | backend | sin asignar | Solo tiene el `pom.xml` | | 0 |
 
-Los 146 tests pasan.
+Los 169 tests pasan.
 
 ## Qué hay hecho
 
@@ -56,6 +56,18 @@ Los 146 tests pasan.
 - `Sha256PasswordHasher` está repetido en register-service. Si se cambia el hash en uno, hay que cambiarlo en el otro o nadie podrá entrar.
 - `LdapSessionHandler` es del profesor y no se usa: nunca encuentra al usuario.
 
+### match-service
+
+- `POST /matches` crea una sala y devuelve un código de 6 cifras. Quien la crea elige `White`, `Black` o `Random`.
+- `CodeGenerator` sortea el código y no repite ninguno que ya se haya usado. `ColorChooser` comprueba el color o lo sortea.
+- `POST /matches/{code}/players` une a la segunda persona, que recibe el otro color. Entonces `HttpGameGateway` pide la partida a game-service y la sala guarda su id.
+- Solo caben dos personas, y nadie puede unirse a su propia sala: responde 409.
+- Si game-service está apagado responde 503, y la sala sigue abierta.
+- La tabla `matches` la crea `SqlMatchStore` al arrancar.
+- Si dos personas se unen en el mismo instante, podría quedarse la última. Está sin resolver.
+- No comprueba que el jugador exista en player-service.
+- Todavía no se usa desde la página ni tiene ruta en NGINX. Las rutas están probadas con un MySQL de prueba y game-service encendido.
+
 ### frontend
 
 - Al abrir `http://localhost:8000` sale la portada, con tres opciones: registrarse, entrar o jugar como invitado.
@@ -92,6 +104,10 @@ Los 146 tests pasan.
 | `MoveException` es un `RuntimeException` | Se lanza al validar y se captura en `UpdateGameOperation`, que responde 400 |
 | `Board`, `Position`, `State` y `Move` no cambian: cada movimiento crea objetos nuevos | Se puede probar un movimiento sin estropear la partida |
 | Las reglas de cada pieza van separadas de las especiales | El enroque y la captura al paso necesitan la `Position` entera; las demás, solo el `Board` |
+| A la sala se entra con un código de 6 cifras, no con un enlace | Se puede decir en voz alta y no depende de la dirección de la página. Lo pidió catthyy25 |
+| Quien crea la sala elige color, y la otra persona recibe el que queda | Si eligieran las dos, podrían pedir el mismo |
+| game-service no sabe quién juega | Solo conoce las reglas. Quién juega y con qué color lo sabe match-service |
+| match-service usa la misma base de datos, con su propia tabla | Es la que ya está creada en Docker. Solo match-service lee y escribe en `matches` |
 | Usuario y jugador son cosas distintas | Un invitado es jugador sin usuario. Quien se registra tiene los dos, también como espectador: lo pidió catthyy25, para que ambos tengan perfil |
 | El perfil se guarda en una sola petición a register-service, que avisa a player-service | La página no tiene que coordinar dos servicios, y la contraseña se comprueba en un solo sitio |
 | Al darse de baja, el jugador pasa a llamarse `Deleted player` | El enunciado pide conservarlo para el historial. Sin su nombre se protege su privacidad, y no se confunde con quien use después ese usuario |
@@ -135,3 +151,4 @@ Los 146 tests pasan.
 | 27 dic | Botón para rendirse, con `ResignGameOperation` y `StatusDetector` |
 | 27 dic | Jugador al registrarse y página de perfil, con `UpdateUserOperation` y `PlayerGateway` |
 | 27 dic | Darse de baja con `DeleteUserOperation`, tests de `UserValidator` y `SqlRunner`. Se quita `sqlite-jdbc` |
+| 28 dic | match-service: crear la sala y unirse con un código, con `CreateMatchOperation` y `JoinMatchOperation` |
