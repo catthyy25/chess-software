@@ -5,10 +5,12 @@ const SYMBOLS = new Map([["pawn", "♟"], ["knight", "♞"], ["bishop", "♝"], 
 
 export const AVATARS = [...SYMBOLS.keys()];
 
-export const avatarOf = async ({playerId}) => {
-    const player = playerId ? await retrievePlayer(playerId).catch(() => null) : null;
-    return AVATARS.includes(player?.avatar) ? player.avatar : DEFAULT;
+export const playerWith = async id => {
+    const player = id ? await retrievePlayer(id).catch(() => null) : null;
+    return {name: player?.name ?? "Player", avatar: AVATARS.includes(player?.avatar) ? player.avatar : DEFAULT};
 };
+
+export const avatarOf = async ({playerId}) => (await playerWith(playerId)).avatar;
 
 export const drawAvatar = (element, avatar) => {
     element.dataset.avatar = avatar;

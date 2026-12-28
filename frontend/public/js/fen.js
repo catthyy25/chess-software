@@ -7,5 +7,8 @@ const positionOf = line => {
     return {symbols: symbolsIn(board), side: side === "w" ? "White" : "Black"};
 };
 
+const LOSERS = {"1-0": "Black", "0-1": "White"};
+
 export const kingOf = (symbols, side) => symbols.indexOf(side === "White" ? "K" : "k");
 export const positionsOf = game => game.split("\n").filter(line => line.includes("/")).map(positionOf);
+export const loserOf = game => LOSERS[game.split("\n").at(-1)] ?? positionsOf(game).at(-1).side;

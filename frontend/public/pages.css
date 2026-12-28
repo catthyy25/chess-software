@@ -101,3 +101,23 @@ legend { padding: 0; font-size: 16px; }
 #close-dialog p { margin: 8px 0; }
 #close-dialog .form-error { min-height: 27px; color: #9c1c1c; }
 #close-dialog .danger { background: #b3362a; color: #fff; }
+
+.card { display: block; }
+.wide { width: min(92vw, 440px); }
+.choices { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 6px; }
+.choices label { margin: 0; text-align: center; cursor: pointer; }
+.choices input { position: absolute; width: 1px; min-height: 0; opacity: 0; }
+.choice { display: grid; place-items: center; gap: 4px; padding: 12px 4px; border: 3px solid #0000; border-radius: 10px; background: #ece8f2; }
+.choices :checked + .choice { border-color: #2e1750; background: #fff; }
+.choices :focus-visible + .choice { outline: 3px solid #1d5fd1; outline-offset: 2px; }
+.figure { font: 44px/1 "Segoe UI Symbol", sans-serif; }
+.sample { width: 64px; aspect-ratio: 1; border-radius: 4px; background: conic-gradient(var(--dark) 25%, var(--light) 0 50%, var(--dark) 0 75%, var(--light) 0) 0 0 / 32px 32px; }
+.sample.violet { --light: #dadada; --dark: #56465c; }
+.sample.green { --light: #eeeed2; --dark: #769656; }
+.sample.wood { --light: #f0d9b5; --dark: #b58863; }
+.waiting { text-align: center; }
+.code { margin: 14px 0; padding: 16px 0; border-radius: 10px; background: #fff; font: 700 clamp(36px, 11vw, 52px)/1.1 Consolas, monospace; letter-spacing: 4px; }
+.code-input { min-height: 70px; font: 700 40px/1 Consolas, monospace; letter-spacing: 6px; text-align: center; }
+#rival { display: flex; align-items: center; gap: 12px; margin: 12px 0; padding: 12px; border-radius: 10px; background: #ece8f2; overflow-wrap: anywhere; }
+#rival[hidden] { display: none; }
+#rival p { margin: 0; }

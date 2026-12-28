@@ -29,4 +29,9 @@ public class MySqlDialect implements SqlMatchStore.SqlDialect {
     public String save() {
         return SAVE_MATCH;
     }
+
+    @Override
+    public String delete() {
+        return "DELETE FROM matches WHERE code = ?";
+    }
 }

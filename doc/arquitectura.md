@@ -26,7 +26,7 @@ Una excepción que queda por quitar: `Game` importa `@NotNull` de JetBrains, que
 
 ## frontend
 
-NGINX es la entrada: entrega la página y pasa cada petición a su servicio: `/games`, `/players`, `/users` y `/login`.
+NGINX es la entrada: entrega la página y pasa cada petición a su servicio: `/games`, `/players`, `/users`, `/login` y `/matches`.
 
 ```
 frontend/
@@ -35,6 +35,10 @@ frontend/
     index.html       portada
     register.html    formulario de registro
     login.html       formulario de login
+    play.html        elegir cómo jugar
+    room.html        configurar una sala
+    waiting.html     código de la sala y espera
+    join.html        unirse con un código
     game.html        tablero
     profile.html     datos de la cuenta y avatar
     style.css        colores y tablero
@@ -49,7 +53,13 @@ frontend/
       profile.js     rellena y guarda el perfil
       close-account.js  pregunta y borra la cuenta
       avatar.js      dibuja los avatares
+      room.js        crea la sala
+      waiting.js     espera a la segunda persona
+      join.js        busca la sala y se une
+      theme.js       recuerda los colores del tablero
       main.js        une las piezas del tablero
+      tables.js      los dos modos de jugar
+      seats.js       quién juega y de quién es el turno
       api.js         llama a los servicios
       fen.js         convierte la partida en posiciones
       board.js       dibuja el tablero y el foco, y avisa de los clics
@@ -115,6 +125,7 @@ frontend/
 |---|---|---|
 | `POST /matches` | Crea la sala (`playerId` y `color`: `White`, `Black` o `Random`) y devuelve su código | 201, 400 |
 | `POST /matches/{code}/players` | Une a la segunda persona (`playerId`) y crea la partida | 200, 400, 404, 409, 503 |
+| `DELETE /matches/{code}` | Cancela la sala de `playerId` si aún espera | 204, 403, 404, 409 |
 | `PUT /matches/{code}/moves/{move}` | Mueve con el color de `playerId` | 200, 400, 403, 404, 409, 503 |
 | `POST /matches/{code}/resignation` | Rinde a `playerId` con su color | 200, 403, 404, 409, 503 |
 | `GET /matches/{code}` | Devuelve la sala. Mientras falta alguien, no tiene su color ni `gameId` | 200, 404 |
@@ -150,7 +161,7 @@ rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq e3 0 1
 
 1. Abrir Docker Desktop y, en la raíz del proyecto, ejecutar `docker compose up -d`.
 2. Esperar unos 30 segundos a que MySQL arranque. Adminer se abre en `http://localhost:8091`.
-3. Arrancar el `Main` de cada servicio en IntelliJ. Para jugar como invitado bastan los de game-service y player-service. Para registrarse o cambiar el perfil también hace falta player-service.
+3. Arrancar el `Main` de cada servicio en IntelliJ. Para jugar como invitado en un solo ordenador bastan los de game-service y player-service. Para jugar con un amigo también hace falta match-service. Para registrarse o cambiar el perfil también hace falta player-service.
 4. Abrir la página en `http://localhost:8000`. El 8080 es solo el servicio, sin página.
 
 El proyecto compila con Java 27. register-service, login-service y match-service necesitan las variables de entorno `MYSQL_USER` y `MYSQL_PASSWORD` en su configuración de ejecución. La primera vez hay que arrancar antes register-service, que es quien crea la tabla `users`. El `.env` lo lee Docker, no Java.
@@ -168,7 +179,7 @@ curl.exe localhost:8080/games/TU_ID/status
 | Síntoma | Causa y solución |
 |---|---|
 | El puerto 8080 está ocupado | Puede quedar un contenedor de Adminer con la configuración antigua. Ejecutar `docker compose up -d` para que pase al 8091 |
-| La página dice `The game service is not available`, o lo mismo con `player`, `register` o `login` | Ese servicio está parado. Arrancar su `Main` |
+| La página dice `The game service is not available`, o lo mismo con `player`, `register`, `login` o `match` | Ese servicio está parado. Arrancar su `Main` |
 | La página dice `404 Not Found` o `405 Not Allowed` al entrar | NGINX sigue con la configuración antigua. Ejecutar `docker compose restart nginx` |
 | Al registrarse o entrar, la página se recarga o sale `405 Not Allowed`, y no llega al tablero | El navegador guarda un JavaScript antiguo. Pulsar `F12`, clic derecho en recargar y elegir vaciar caché y volver a cargar |
 | La página dice `The player service is not available` al registrarse o guardar el perfil | Falta arrancar player-service. No se ha guardado nada |

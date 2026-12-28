@@ -35,14 +35,19 @@ const light = (container, index) => {
 
 export const createBoard = (container, onClick) => {
     const squares = SQUARES.map((name, index) => squareOf(name, index, onClick));
+    let flipped = false;
     container.append(...squares);
     return {
+        flip: () => {
+            flipped = true;
+            container.append(...squares.toReversed());
+        },
         draw: symbols => squares.forEach((square, index) => drawPiece(square, symbols[index])),
         select: (name, targets) => squares.forEach(square => mark(square, name, targets)),
         enable: enabled => squares.forEach(square => square.disabled = !enabled),
         spotlight: (visible, index) => {
             container.classList.toggle("spotlight", visible);
-            if (visible) light(container, index);
+            if (visible) light(container, flipped ? 63 - index : index);
         }
     };
 };

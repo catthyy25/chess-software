@@ -10,11 +10,11 @@ Revisado el 28 de diciembre de 2026.
 | player-service | 8081 | Hecho | Ficheros (`players/`) | 11 |
 | register-service | 8082 | Hecho: registro, perfil y baja | MySQL | 39 |
 | login-service | 8083 | Login hecho | MySQL, la misma base de datos que register-service | 8 |
-| match-service | 8084 | En curso: sala con código, mover y rendirse | MySQL, la misma base de datos que register-service | 29 |
-| frontend | 8000, con NGINX | En curso: portada, registro, login, perfil, invitado y tablero | | 0 |
+| match-service | 8084 | En curso: se puede jugar con un amigo. Falta guardar el resultado | MySQL, la misma base de datos que register-service | 33 |
+| frontend | 8000, con NGINX | En curso: portada, registro, login, perfil, invitado, salas y tablero | | 0 |
 | backend | sin asignar | Solo tiene el `pom.xml` | | 0 |
 
-Los 177 tests pasan.
+Los 181 tests pasan.
 
 ## Qué hay hecho
 
@@ -66,36 +66,45 @@ Los 177 tests pasan.
 - Si game-service está apagado responde 503, y la sala sigue abierta.
 - `PlayMatchOperation` comprueba que quien juega está en la sala y que ya han entrado las dos personas. Después ejecuta una `MatchAction`: `MoveAction` o `ResignAction`.
 - match-service le dice a game-service el color de quien mueve, y game-service comprueba el turno y las reglas.
+- `DELETE /matches/{code}` cancela la sala. Solo puede quien la creó, y solo mientras espera.
 - La tabla `matches` la crea `SqlMatchStore` al arrancar.
 - Si dos personas se unen en el mismo instante, podría quedarse la última. Está sin resolver.
 - No comprueba que el jugador exista en player-service.
-- Todavía no se usa desde la página ni tiene ruta en NGINX. Las rutas están probadas con un MySQL de prueba y game-service encendido.
 
 ### frontend
 
 - Al abrir `http://localhost:8000` sale la portada, con tres opciones: registrarse, entrar o jugar como invitado.
-- `register.html` y `login.html` piden los datos y enseñan el error del servicio. Si todo va bien, se entra directamente al juego, también después de registrarse.
+- `register.html` y `login.html` piden los datos y enseñan el error del servicio. Si todo va bien, se entra directamente a `play.html`, también después de registrarse.
 - Los formularios llevan `method="post"`: si falla el JavaScript, la contraseña no acaba en la dirección de la página.
 - NGINX envía `Cache-Control: no-cache` con la página, para que el navegador pregunte siempre si hay una versión nueva.
 - El invitado no escribe nada: player-service le crea el nombre.
+- `play.html` da tres opciones: jugar con un amigo, unirse con un código o jugar en este ordenador. Sale después de entrar, también para el invitado.
+- `room.html` configura la sala: piezas (blancas, negras o al azar) y colores del tablero (violeta, verde o madera).
+- `waiting.html` enseña el código, con botones para copiarlo y para cancelar la sala. Pregunta cada segundo si ha entrado alguien, y entonces abre la partida.
+- `join.html` busca la sala al escribir el código y enseña quién espera y qué color toca.
+- Los colores del tablero son de cada persona: se guardan en su navegador, solo en esa pestaña.
 - Arriba a la derecha salen el avatar y el usuario. Al pulsarlos se abre `profile.html`, donde se cambian los datos. El invitado no tiene perfil.
 - En el perfil, `Delete account` pide la contraseña y avisa de que no se puede deshacer. Después vuelve a la portada.
 - El avatar es una de las seis piezas. En player-service se guarda su nombre (`queen`), y cualquier otro valor, como `default.png`, se ve como un peón.
 - Los datos de quien entra se guardan en el navegador (`sessionStorage`), solo en esa pestaña y sin la contraseña. Sirven para enseñarlos, no como sesión segura: los servicios no comprueban quién mueve.
 - Sin haber entrado, `game.html` devuelve a la portada. `Leave` borra esos datos y también vuelve a ella.
 - Quien se registra como espectador todavía puede mover.
-- El tablero está en `game.html`. Mueven los dos colores desde el mismo ordenador, eligiendo la casilla de origen y luego la de destino.
+- El tablero está en `game.html`, para los dos modos de jugar. Si la dirección acaba en un código de 6 cifras, es una partida con un amigo; si acaba en un id, es de un solo ordenador, donde mueven los dos colores. Se mueve eligiendo la casilla de origen y luego la de destino.
 - Enseña el turno, el jaque, los movimientos rechazados, el final de la partida y la lista de movimientos (`e2e4`).
 - El título (`ChessGame`) y los colores, en tonos violeta, los eligió catthyy25.
 - Con jaque o mate, el tablero se oscurece y un foco ilumina al rey atacado. La casilla elegida también se ilumina. La página no calcula el jaque: se lo dice game-service.
 - Al elegir una pieza, las casillas a las que puede ir se ven en dorado, y en rojo si come. En la captura al paso sale dorada, porque la casilla está vacía.
 - Al terminar la partida, una ventana dice qué color gana, o `Draw` si son tablas, y deja jugar otra vez o ver el tablero.
 - El botón `Resign` sale mientras la partida está en juego. Pregunta antes de rendirse, y pierde el color que tiene el turno.
+- En la partida con un amigo se ve quién juega, un borde dorado marca el turno y solo se pueden mover las piezas propias. Con negras, el tablero sale girado.
+- Los movimientos del rival aparecen sin recargar: la página pregunta cada segundo a game-service hasta que termina la partida.
+- Si una tercera persona abre la dirección de la partida, puede mirarla, pero no mover.
+- `Menu` vuelve a `play.html`.
 - Al coronar, una ventana pregunta la pieza. Si se cierra sin elegir, el peón no se mueve.
 - Las reglas siguen solo en Java. La página solo sabe cuándo preguntar: si un peón va a la fila 1 u 8.
 - La partida sigue al recargar, porque su id queda en la dirección.
-- NGINX reparte `/games`, `/players`, `/users` y `/login`. De `/players/{id}` solo deja leer y de `/users/{id}` solo modificar y borrar; lo demás responde 403.
-- Está probada a mano en el navegador: las piezas se mueven y capturan, y sale la ventana de coronación. El registro y el login con usuario están probados con MySQL. El perfil, la baja y el login con email están probados con un MySQL de prueba. No tiene tests automáticos.
+- NGINX reparte `/games`, `/players`, `/users`, `/login` y `/matches`. De `/players/{id}` solo deja leer y de `/users/{id}` solo modificar y borrar; lo demás responde 403.
+- Está probada a mano en el navegador: las piezas se mueven y capturan, y sale la ventana de coronación. El registro y el login con usuario están probados con MySQL. El perfil, la baja y el login con email están probados con un MySQL de prueba. También las salas, con dos personas a la vez: jaque mate, rendirse, recargar, cancelar y un código que no existe. No tiene tests automáticos.
 
 ## Decisiones tomadas
 
@@ -119,6 +128,7 @@ Los 177 tests pasan.
 | Adminer se abre en el puerto 8091 | El 8080 es de game-service, y el 8090 lo ocupa otro programa en el ordenador de desarrollo |
 | NGINX será la única entrada de las peticiones HTTP, sin Consul | NGINX reparte cada ruta a su servicio. Con pocos servicios y puertos fijos, basta con escribir sus direcciones en la configuración |
 | NGINX también sirve la página, en el puerto 8000 | El navegador habla con un solo origen, así que no hay que configurar CORS en cada servicio |
+| La página pregunta cada segundo si hay algo nuevo, sin WebSockets | Es lo más sencillo, y en ajedrez un segundo de espera no se nota |
 | Registrarse entra directamente al juego | Acaba de escribir sus datos, y pedirle el login sería repetirlos |
 | La portada, el registro, el login y el juego son páginas separadas | Lo pidió catthyy25, en vez de ventanas sobre el tablero |
 | Un commit por cada cosa terminada y probada | Se puede volver atrás si algo se rompe |
@@ -156,3 +166,4 @@ Los 177 tests pasan.
 | 27 dic | Darse de baja con `DeleteUserOperation`, tests de `UserValidator` y `SqlRunner`. Se quita `sqlite-jdbc` |
 | 28 dic | match-service: crear la sala y unirse con un código, con `CreateMatchOperation` y `JoinMatchOperation` |
 | 28 dic | match-service: mover y rendirse cada persona con su color, con `PlayMatchOperation` y `MatchAction` |
+| 28 dic | Páginas para jugar con un amigo: `play.html`, `room.html`, `waiting.html` y `join.html`. Cancelar la sala con `CancelMatchOperation` |

@@ -19,6 +19,11 @@ public class InMemoryMatchStore implements MatchStore {
     }
 
     @Override
+    public void delete(String code) {
+        matches.remove(code);
+    }
+
+    @Override
     public boolean exists(String code) {
         return matches.containsKey(code);
     }

@@ -28,7 +28,7 @@ const showSaved = user => {
 
 const show = async user => {
     ["name", "username", "email"].forEach(field => form.elements[field].value = user[field]);
-    document.getElementById("back").href = `/game.html${location.hash}`;
+    if (location.hash) document.getElementById("back").href = `/game.html${location.hash}`;
     document.getElementById("avatars").append(...AVATARS.map(optionOf));
     form.elements.avatar.value = await avatarOf(user);
     connectForm(save, showSaved);

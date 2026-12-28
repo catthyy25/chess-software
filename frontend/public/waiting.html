@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Your room - ChessGame</title>
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="/style.css">
+    <link rel="stylesheet" href="/pages.css">
+    <script type="module" src="/js/waiting.js"></script>
+    <script type="module" src="/js/player.js"></script>
+</head>
+<body>
+<header>
+    <a id="profile"><span class="avatar" aria-hidden="true"></span><span id="player-name"></span></a>
+    <button id="leave">Leave</button>
+</header>
+<main class="card wide waiting">
+    <h1>Your room is ready</h1>
+    <p>Give this code to your friend</p>
+    <p class="code" id="code"></p>
+    <button class="button" id="copy">Copy code</button>
+    <p role="status">Waiting for your friend…</p>
+    <p>You play with <b id="color"></b></p>
+    <p class="form-error" id="error" role="alert"></p>
+    <button class="button" id="cancel">Cancel room</button>
+</main>
+</body>
+</html>

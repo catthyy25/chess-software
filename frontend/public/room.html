@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>New room - ChessGame</title>
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="/style.css">
+    <link rel="stylesheet" href="/pages.css">
+    <script type="module" src="/js/room.js"></script>
+    <script type="module" src="/js/player.js"></script>
+</head>
+<body>
+<header>
+    <a id="profile"><span class="avatar" aria-hidden="true"></span><span id="player-name"></span></a>
+    <button id="leave">Leave</button>
+</header>
+<form class="card wide" method="post">
+    <h1>New room</h1>
+    <p>Choose how you want to play.</p>
+    <fieldset>
+        <legend>Your pieces</legend>
+        <div class="choices">
+            <label><input type="radio" name="color" value="White" checked><span class="choice"><span class="figure white">♚&#xFE0E;</span>White</span></label>
+            <label><input type="radio" name="color" value="Random"><span class="choice"><span class="figure">?</span>Random</span></label>
+            <label><input type="radio" name="color" value="Black"><span class="choice"><span class="figure black">♚&#xFE0E;</span>Black</span></label>
+        </div>
+    </fieldset>
+    <fieldset>
+        <legend>Your board</legend>
+        <div class="choices">
+            <label><input type="radio" name="theme" value="violet" checked><span class="choice"><span class="sample violet"></span>Violet</span></label>
+            <label><input type="radio" name="theme" value="green"><span class="choice"><span class="sample green"></span>Green</span></label>
+            <label><input type="radio" name="theme" value="wood"><span class="choice"><span class="sample wood"></span>Wood</span></label>
+        </div>
+    </fieldset>
+    <p class="form-error" role="alert"></p>
+    <button class="button primary">Create room</button>
+    <p><a href="/play.html">Back</a></p>
+</form>
+</body>
+</html>

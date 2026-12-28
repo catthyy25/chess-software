@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Join a game - ChessGame</title>
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="/style.css">
+    <link rel="stylesheet" href="/pages.css">
+    <script type="module" src="/js/join.js"></script>
+    <script type="module" src="/js/player.js"></script>
+</head>
+<body>
+<header>
+    <a id="profile"><span class="avatar" aria-hidden="true"></span><span id="player-name"></span></a>
+    <button id="leave">Leave</button>
+</header>
+<form class="card wide" method="post">
+    <h1>Join a game</h1>
+    <label>Write the code your friend gave you
+        <input class="code-input" name="code" inputmode="numeric" autocomplete="off" maxlength="7" placeholder="000 000" required></label>
+    <div id="rival" hidden>
+        <span class="avatar" aria-hidden="true"></span>
+        <p><b id="rival-name"></b> is waiting for you<br>You play with <b id="color"></b></p>
+    </div>
+    <fieldset>
+        <legend>Your board</legend>
+        <div class="choices">
+            <label><input type="radio" name="theme" value="violet" checked><span class="choice"><span class="sample violet"></span>Violet</span></label>
+            <label><input type="radio" name="theme" value="green"><span class="choice"><span class="sample green"></span>Green</span></label>
+            <label><input type="radio" name="theme" value="wood"><span class="choice"><span class="sample wood"></span>Wood</span></label>
+        </div>
+    </fieldset>
+    <p class="form-error" role="alert"></p>
+    <button class="button primary">Join and play</button>
+    <p><a href="/play.html">Back</a></p>
+</form>
+</body>
+</html>

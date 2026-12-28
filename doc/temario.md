@@ -39,7 +39,7 @@ En los apuntes, Factory Method lleva el constructor privado. `Square`, `Board`, 
 | Tema | En el proyecto |
 |---|---|
 | Fundamentos de la OO | `Rule` es la abstracción "regla de movimiento"; cada pieza la concreta |
-| Polimorfismo | `PieceRule` devuelve una `Rule` y quien la usa no sabe de qué pieza es. `PlayMatchOperation` ejecuta una `MatchAction` sin saber si es mover o rendirse |
+| Polimorfismo | `PieceRule` devuelve una `Rule` y quien la usa no sabe de qué pieza es. `PlayMatchOperation` ejecuta una `MatchAction` sin saber si es mover o rendirse. En la página, `main.js` usa una mesa de `tables.js` sin saber si es de un solo ordenador o de dos personas |
 | Diseño por contrato | Los `ports` dicen qué se hace y los `adapters` cómo |
 | Definición de clases (`static`) | `Square.of` es de la clase; `square.name()` es de cada objeto |
 | Clases internas | `Game.Observer`, `UseCase.Input`, `SqlUserStore.SqlDialect` y `UserValidator.Rule` |

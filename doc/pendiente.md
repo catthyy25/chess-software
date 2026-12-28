@@ -4,7 +4,7 @@ En orden recomendado. Al terminar algo, se marca y se pasa a [estado.md](estado.
 
 ## Por dónde seguir mañana
 
-**Siguiente tarea: parte 3 de match-service**, las páginas para jugar con un amigo.
+**Siguiente tarea: parte 4 de match-service**, guardar el resultado y enseñar el historial.
 
 **Para encenderlo todo:**
 
@@ -12,7 +12,8 @@ En orden recomendado. Al terminar algo, se marca y se pasa a [estado.md](estado.
 2. En IntelliJ, arrancar el `Main` de game-service. Es el que mueve las piezas.
 3. Arrancar el `Main` de player-service. Hace falta para el invitado, el registro y el perfil.
 4. Para registro y login, arrancar el `Main` de register-service y luego el de login-service. Los dos necesitan `MYSQL_USER` y `MYSQL_PASSWORD` en su configuración de ejecución.
-5. Abrir `http://localhost:8000`. Si la página sale antigua, pulsar `F12`, hacer clic derecho en recargar y elegir vaciar caché y volver a cargar.
+5. Para jugar con un amigo, arrancar el `Main` de match-service. También necesita `MYSQL_USER` y `MYSQL_PASSWORD`.
+6. Abrir `http://localhost:8000`. Si la página sale antigua, pulsar `F12`, hacer clic derecho en recargar y elegir vaciar caché y volver a cargar.
 
 **Preguntas para el profesor:**
 
@@ -39,7 +40,7 @@ Se hace en cuatro partes, con un commit cada una:
 
 - [x] Parte 1: crear la sala y unirse con un código, con los colores asignados.
 - [x] Parte 2: mover cada persona con su color y en su turno, y rendirse con su color, no con el del turno.
-- [ ] Parte 3: páginas. Pantalla `Play` después de entrar, configuración de la sala, código, espera (también cancelar la sala) y tablero girado para las negras. La página pregunta cada segundo si hay algo nuevo. Cada persona elige los colores de su tablero: violeta, verde o madera. Hace falta la ruta `/matches` en NGINX.
+- [x] Parte 3: páginas. Pantalla `Play` después de entrar, configuración de la sala, código, espera (también cancelar la sala) y tablero girado para las negras. La página pregunta cada segundo si hay algo nuevo. Cada persona elige los colores de su tablero: violeta, verde o madera. Hace falta la ruta `/matches` en NGINX.
 - [ ] Parte 4: guardar el resultado y enseñar el historial de un jugador. Falta decidir si se guardan también la duración y los movimientos.
 
 ## 4. backend y frontend
@@ -49,6 +50,7 @@ Se hace en cuatro partes, con un commit cada una:
 
 ## 5. Entrega
 
+- [ ] Jugar desde dos ordenadores. Ahora NGINX solo acepta el propio ordenador, y el botón de copiar el código necesita `localhost` o HTTPS.
 - [ ] Añadir a `frontend/nginx.conf` las rutas que falten.
 - [ ] Un contenedor de Docker por servicio.
 - [ ] Diagrama de clases UML en PDF, enlazado desde el README del proyecto, que tampoco existe todavía.

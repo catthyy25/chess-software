@@ -23,6 +23,11 @@ public class SqlMatchStore implements MatchStore {
     }
 
     @Override
+    public void delete(String code) {
+        runner.run(dialect.delete(), code);
+    }
+
+    @Override
     public boolean exists(String code) {
         return runner.run(dialect.load(), code).isPresent();
     }
@@ -31,5 +36,6 @@ public class SqlMatchStore implements MatchStore {
         String createMatchTable();
         String load();
         String save();
+        String delete();
     }
 }

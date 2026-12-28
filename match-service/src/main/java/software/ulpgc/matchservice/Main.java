@@ -8,6 +8,7 @@ import software.ulpgc.matchservice.architecture.UseCase;
 import software.ulpgc.matchservice.architecture.domain.CodeGenerator;
 import software.ulpgc.matchservice.architecture.domain.ColorChooser;
 import software.ulpgc.matchservice.architecture.exceptions.GameServiceException;
+import software.ulpgc.matchservice.architecture.operations.CancelMatchOperation;
 import software.ulpgc.matchservice.architecture.operations.CreateMatchOperation;
 import software.ulpgc.matchservice.architecture.operations.JoinMatchOperation;
 import software.ulpgc.matchservice.architecture.operations.PlayMatchOperation;
@@ -57,6 +58,7 @@ public class Main {
         config.routes.post("/matches", c -> execute(c, new CreateMatchOperation(
                 store, serializer, new CodeGenerator(store, random), new ColorChooser(random))));
         config.routes.get("/matches/{code}", c -> execute(c, new RetrieveMatchOperation(store)));
+        config.routes.delete("/matches/{code}", c -> execute(c, new CancelMatchOperation(store, deserializer)));
         config.routes.post("/matches/{code}/players", c -> execute(c, new JoinMatchOperation(store, deserializer, serializer, games)));
         config.routes.put("/matches/{code}/moves/{move}", c -> execute(c, new PlayMatchOperation(store, deserializer, new MoveAction(games))));
         config.routes.post("/matches/{code}/resignation", c -> execute(c, new PlayMatchOperation(store, deserializer, new ResignAction(games))));

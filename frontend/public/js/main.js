@@ -1,14 +1,20 @@
-import {createGame, resignGame, retrieveGame, retrieveMoves, retrieveStatus, sendMove} from "./api.js";
+import {createGame, retrieveGame, retrieveMoves, retrieveStatus} from "./api.js";
 import {createBoard} from "./board.js";
-import {kingOf, positionsOf} from "./fen.js";
+import {kingOf, loserOf, positionsOf} from "./fen.js";
 import {drawMoves} from "./moves.js";
 import {askPromotion, isPromotion} from "./promotion.js";
 import {askResign} from "./resign.js";
 import {showResult} from "./result.js";
+import {drawSeats, markTurn} from "./seats.js";
 import {isFinished, isInCheck, messageOf} from "./status.js";
+import {friendTable, isMatchCode, localTable} from "./tables.js";
+import {applyTheme} from "./theme.js";
 
 const element = id => document.getElementById(id);
-const gameId = () => location.hash.slice(1);
+const hash = () => location.hash.slice(1);
+let table = null;
+let shown = "";
+let finished = false;
 let origin = null;
 let symbols = [];
 let side = "White";
@@ -21,18 +27,31 @@ const select = name => {
     board.select(name, targetsOf(name));
 };
 
+const showEnd = (status, loser) => {
+    element("status").textContent = messageOf(status, loser);
+    showResult(element("result"), status, loser);
+};
+
 const show = async game => {
+    shown = game;
     const positions = positionsOf(game);
     ({symbols, side} = positions.at(-1));
+    select(null);
     board.draw(symbols);
     drawMoves(element("moves"), positions);
-    const status = await retrieveStatus(gameId());
-    moves = await retrieveMoves(gameId());
-    element("status").textContent = messageOf(status, side);
-    board.enable(!isFinished(status));
-    element("resign").hidden = isFinished(status);
+    const status = await retrieveStatus(table.id);
+    moves = await retrieveMoves(table.id);
+    finished = isFinished(status);
+    board.enable(!finished && table.canMove(side));
     board.spotlight(isInCheck(status), kingOf(symbols, side));
-    if (isFinished(status)) showResult(element("result"), status, side);
+    markTurn(element("seats"), finished ? null : side);
+    element("resign").hidden = finished || !table.canResign;
+    if (finished) showEnd(status, loserOf(game));
+    else element("status").textContent = table.turnText(status, side);
+};
+
+const update = async game => {
+    if (game.length > shown.length) await show(game);
 };
 
 const attempt = async action => {
@@ -45,7 +64,7 @@ const move = async target => {
     select(null);
     const promotion = isPromotion(symbols, from, target) ? await askPromotion(element("promotion")) : "";
     if (promotion === null) return;
-    await show(await sendMove(gameId(), from + target + promotion));
+    await update(await table.move(from + target + promotion));
 };
 
 const click = name => {
@@ -55,20 +74,42 @@ const click = name => {
 };
 
 const resign = async () => {
-    if (!await askResign(element("resign-dialog"), side)) return;
-    select(null);
-    await show(await resignGame(gameId()));
+    if (!await askResign(element("resign-dialog"), table.loserIfResigns(side))) return;
+    await update(await table.resign());
+};
+
+const open = async next => {
+    table = next;
+    shown = "";
+    await update(await retrieveGame(table.id));
 };
 
 const start = async () => {
+    if (table?.match) return location.assign("/play.html");
     const id = await createGame();
     history.replaceState(null, "", `#${id}`);
-    select(null);
-    await show(await retrieveGame(id));
+    await open(localTable(id));
+};
+
+const follow = async () => {
+    await retrieveGame(table.id).then(update).catch(() => {});
+    if (!finished) setTimeout(follow, 1000);
+};
+
+const openMatch = async code => {
+    const next = await friendTable(code);
+    if (!next.id) return location.replace(`/waiting.html#${code}`);
+    element("new-game").hidden = true;
+    if (next.color === "Black") board.flip();
+    await drawSeats(element("seats"), next.match, next.color);
+    await open(next);
+    await follow();
 };
 
 const board = createBoard(element("board"), click);
+applyTheme(element("board"));
 element("new-game").addEventListener("click", () => attempt(start));
 element("resign").addEventListener("click", () => attempt(resign));
 element("play-again").addEventListener("click", () => attempt(start));
-if (gameId()) attempt(async () => show(await retrieveGame(gameId())));
+if (isMatchCode(hash())) attempt(() => openMatch(hash()));
+else if (hash()) attempt(() => open(localTable(hash())));
