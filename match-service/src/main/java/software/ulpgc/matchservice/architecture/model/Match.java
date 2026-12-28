@@ -21,4 +21,8 @@ public record Match(String code, String white, String black, String gameId) {
     public boolean has(String player) {
         return player.equals(white) || player.equals(black);
     }
+
+    public Color colorOf(String player) {
+        return player.equals(white) ? Color.White : Color.Black;
+    }
 }

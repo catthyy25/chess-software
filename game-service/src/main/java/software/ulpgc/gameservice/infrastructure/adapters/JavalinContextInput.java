@@ -12,7 +12,7 @@ public class JavalinContextInput implements UseCase.Input {
 
     @Override
     public String get(String key) {
-        return context.pathParam(key);
+        return context.pathParamMap().containsKey(key) ? context.pathParam(key) : context.queryParam(key);
     }
 
 }

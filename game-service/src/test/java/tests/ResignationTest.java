@@ -57,6 +57,22 @@ public class ResignationTest {
     }
 
     @Test
+    @DisplayName("A player can resign during the turn of the other")
+    void shouldResignWithGivenColor() {
+        resign.execute(Map.of("id", "game", "color", "Black")::get);
+        assertThat(store.load("game")).isEqualTo(WHITE_TO_MOVE + "\n1-0");
+    }
+
+    @Test
+    @DisplayName("Only the color that has the turn can move")
+    void shouldRejectMoveOutOfTurn() {
+        UseCase.Output black = moveWith(Map.of("id", "game", "move", "e2e4", "color", "Black"));
+        assertThat(black.status()).isEqualTo(400);
+        assertThat(new String(black.result())).isEqualTo("It is not your turn");
+        assertThat(moveWith(Map.of("id", "game", "move", "e2e4", "color", "White")).status()).isEqualTo(200);
+    }
+
+    @Test
     @DisplayName("The status of a resigned game is resignation")
     void shouldReportResignation() {
         resign.execute(inputWith("game"));
@@ -68,8 +84,7 @@ public class ResignationTest {
     @DisplayName("Nobody can move after a resignation")
     void shouldRejectMoveAfterResignation() {
         resign.execute(inputWith("game"));
-        UseCase.Output output = new UpdateGameOperation(store, deserializer, serializer,
-                new CoordinateMoveDeserializer(), new MoveValidator(), status).execute(inputWith("game"));
+        UseCase.Output output = moveWith(Map.of("id", "game", "move", "e2e4"));
         assertThat(output.status()).isEqualTo(400);
         assertThat(new String(output.result())).isEqualTo("Game is over");
     }
@@ -86,6 +101,11 @@ public class ResignationTest {
     @DisplayName("An unknown game cannot be resigned")
     void shouldRejectUnknownGame() {
         assertThat(resign.execute(inputWith("other")).status()).isEqualTo(404);
+    }
+
+    private UseCase.Output moveWith(Map<String, String> input) {
+        return new UpdateGameOperation(store, deserializer, serializer,
+                new CoordinateMoveDeserializer(), new MoveValidator(), status).execute(input::get);
     }
 
     private static UseCase.Input inputWith(String id) {

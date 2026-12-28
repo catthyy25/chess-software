@@ -80,9 +80,9 @@ frontend/
 |---|---|---|
 | `POST /games` | Crea una partida y devuelve su id | 201 |
 | `GET /games/{id}` | Devuelve la partida en FEN | 200, 404 |
-| `PUT /games/{id}/{move}` | Hace un movimiento (`e2e4`, `e7e8n`) | 200, 400, 404 |
+| `PUT /games/{id}/{move}` | Hace un movimiento (`e2e4`, `e7e8n`). Con `?color=White`, solo si es su turno | 200, 400, 404 |
 | `GET /games/{id}/status` | Dice cómo va la partida | 200, 404 |
-| `POST /games/{id}/resignation` | Se rinde el color que tiene el turno | 200, 404, 409 |
+| `POST /games/{id}/resignation` | Se rinde el color que tiene el turno, o el de `?color=White` | 200, 404, 409 |
 | `GET /games/{id}/moves` | Devuelve los movimientos legales del turno, uno por línea (`e2e4`) | 200, 404 |
 
 ### player-service, puerto 8081
@@ -115,6 +115,8 @@ frontend/
 |---|---|---|
 | `POST /matches` | Crea la sala (`playerId` y `color`: `White`, `Black` o `Random`) y devuelve su código | 201, 400 |
 | `POST /matches/{code}/players` | Une a la segunda persona (`playerId`) y crea la partida | 200, 400, 404, 409, 503 |
+| `PUT /matches/{code}/moves/{move}` | Mueve con el color de `playerId` | 200, 400, 403, 404, 409, 503 |
+| `POST /matches/{code}/resignation` | Rinde a `playerId` con su color | 200, 403, 404, 409, 503 |
 | `GET /matches/{code}` | Devuelve la sala. Mientras falta alguien, no tiene su color ni `gameId` | 200, 404 |
 
 En player-service los datos van en la URL: `?name=Ana&avatar=cat.png`.

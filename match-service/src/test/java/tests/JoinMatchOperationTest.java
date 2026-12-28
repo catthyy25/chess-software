@@ -61,13 +61,18 @@ public class JoinMatchOperationTest {
     @Test
     @DisplayName("The match stays open if the game service is off")
     void shouldKeepMatchOpen() {
-        GameGateway off = () -> { throw new GameServiceException("The game service is not available"); };
+        GameGateway off = new InMemoryGameGateway() {
+            @Override
+            public String create() {
+                throw new GameServiceException("The game service is not available");
+            }
+        };
         assertThatThrownBy(() -> join(off, "111111", "leo")).isInstanceOf(GameServiceException.class);
         assertThat(saved("111111").isFull()).isFalse();
     }
 
     private UseCase.Output join(String code, String player) {
-        return join(() -> "game-1", code, player);
+        return join(new InMemoryGameGateway(), code, player);
     }
 
     private UseCase.Output join(GameGateway games, String code, String player) {

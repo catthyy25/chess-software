@@ -4,9 +4,7 @@ En orden recomendado. Al terminar algo, se marca y se pasa a [estado.md](estado.
 
 ## Por dónde seguir mañana
 
-**Siguiente tarea: parte 2 de match-service**, que cada persona mueva solo sus piezas y en su turno.
-
-- [ ] Más adelante, una sesión de verdad. Ahora la página solo recuerda los datos, y los servicios no comprueban quién mueve.
+**Siguiente tarea: parte 3 de match-service**, las páginas para jugar con un amigo.
 
 **Para encenderlo todo:**
 
@@ -40,7 +38,7 @@ Se hace como en la [kata 6](videos-clase.md#kata-6-bases-de-datos).
 Se hace en cuatro partes, con un commit cada una:
 
 - [x] Parte 1: crear la sala y unirse con un código, con los colores asignados.
-- [ ] Parte 2: mover cada persona con su color y en su turno, y rendirse con su color, no con el del turno.
+- [x] Parte 2: mover cada persona con su color y en su turno, y rendirse con su color, no con el del turno.
 - [ ] Parte 3: páginas. Pantalla `Play` después de entrar, configuración de la sala, código, espera (también cancelar la sala) y tablero girado para las negras. La página pregunta cada segundo si hay algo nuevo. Cada persona elige los colores de su tablero: violeta, verde o madera. Hace falta la ruta `/matches` en NGINX.
 - [ ] Parte 4: guardar el resultado y enseñar el historial de un jugador. Falta decidir si se guardan también la duración y los movimientos.
 
@@ -57,6 +55,7 @@ Se hace en cuatro partes, con un commit cada una:
 
 ## Ideas si sobra tiempo
 
+- Sesión con token. Sin ella, quien sepa programar y tenga el código de una sala podría mover por otra persona. Se decidió no hacerla: el juego funciona igual.
 - Chat o emojis entre jugadores.
 - Jugar contra la máquina.
 - Recuperar la contraseña olvidada. Necesita enviar correos y enlaces que caduquen.

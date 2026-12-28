@@ -51,8 +51,8 @@ public class Game implements Iterable<Position> {
         return notifying(new Game(Stream.concat(positions.stream(), Stream.of(position)).toList()));
     }
 
-    public Game resign() {
-        return notifying(new Game(positions, Optional.of(last().state().side())));
+    public Game resign(Color loser) {
+        return notifying(new Game(positions, Optional.of(loser)));
     }
 
     private Game notifying(Game next) {

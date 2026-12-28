@@ -4,6 +4,8 @@ import io.javalin.Javalin;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import software.ulpgc.matchservice.architecture.exceptions.GameServiceException;
+import software.ulpgc.matchservice.architecture.model.Color;
+import software.ulpgc.matchservice.architecture.operations.Response;
 import software.ulpgc.matchservice.infrastructure.adapters.http.HttpGameGateway;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -29,6 +31,23 @@ public class HttpGameGatewayTest {
         assertThatThrownBy(() -> new HttpGameGateway("http://localhost:1").create())
                 .isInstanceOf(GameServiceException.class)
                 .hasMessage("The game service is not available");
+    }
+
+    @Test
+    @DisplayName("Moving and resigning send the color, and the answer is returned")
+    void shouldSendColor() {
+        Javalin server = Javalin.create(config -> {
+            config.routes.put("/games/g1/{move}", c -> c.status(400).result(c.pathParam("move") + " " + c.queryParam("color")));
+            config.routes.post("/games/g1/resignation", c -> c.result("resign " + c.queryParam("color")));
+        }).start(0);
+        try {
+            HttpGameGateway gateway = new HttpGameGateway("http://localhost:" + server.port());
+            assertThat(gateway.move("g1", "e2e4", Color.White)).usingRecursiveComparison()
+                    .isEqualTo(new Response(400, "e2e4 White".getBytes()));
+            assertThat(new String(gateway.resign("g1", Color.Black).result())).isEqualTo("resign Black");
+        } finally {
+            server.stop();
+        }
     }
 
     private String idWhenAnswering(int status) {

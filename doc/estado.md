@@ -6,15 +6,15 @@ Revisado el 28 de diciembre de 2026.
 
 | Servicio | Puerto | Estado | Guarda en | Tests |
 |---|---|---|---|---|
-| game-service | 8080 | Se puede jugar una partida | Ficheros (`games/`) | 88 |
+| game-service | 8080 | Se puede jugar una partida | Ficheros (`games/`) | 90 |
 | player-service | 8081 | Hecho | Ficheros (`players/`) | 11 |
 | register-service | 8082 | Hecho: registro, perfil y baja | MySQL | 39 |
 | login-service | 8083 | Login hecho | MySQL, la misma base de datos que register-service | 8 |
-| match-service | 8084 | En curso: crear la sala y unirse con el código | MySQL, la misma base de datos que register-service | 23 |
+| match-service | 8084 | En curso: sala con código, mover y rendirse | MySQL, la misma base de datos que register-service | 29 |
 | frontend | 8000, con NGINX | En curso: portada, registro, login, perfil, invitado y tablero | | 0 |
 | backend | sin asignar | Solo tiene el `pom.xml` | | 0 |
 
-Los 169 tests pasan.
+Los 177 tests pasan.
 
 ## Qué hay hecho
 
@@ -24,6 +24,7 @@ Los 169 tests pasan.
 - **Reglas:** una clase por pieza, más enroque, captura al paso y coronación eligiendo pieza. El detalle está en [reglas-del-juego.md](reglas-del-juego.md).
 - **Final de partida:** jaque, jaque mate, ahogado, tablas por falta de piezas y rendición. Lo decide `StatusDetector`, y una partida terminada no admite más movimientos.
 - **Movimientos posibles:** `GET /games/{id}/moves` devuelve todos los movimientos legales de quien tiene el turno. Los busca `LegalMoveDetector`, que también usan el mate y el ahogado.
+- **Color opcional:** mover y rendirse aceptan `?color=White`. Si llega, solo mueve quien tiene el turno, y se rinde ese color. Sin él, se usa el del turno, como en el modo de un solo ordenador.
 - **Guardado automático:** `Game` avisa a sus observadores en cada movimiento y `GameSaver` guarda la partida.
 - **Formato:** las partidas se guardan en FEN, una línea por posición. Si alguien se rinde, se añade una última línea: `0-1` si ganan negras o `1-0` si ganan blancas.
 
@@ -63,6 +64,8 @@ Los 169 tests pasan.
 - `POST /matches/{code}/players` une a la segunda persona, que recibe el otro color. Entonces `HttpGameGateway` pide la partida a game-service y la sala guarda su id.
 - Solo caben dos personas, y nadie puede unirse a su propia sala: responde 409.
 - Si game-service está apagado responde 503, y la sala sigue abierta.
+- `PlayMatchOperation` comprueba que quien juega está en la sala y que ya han entrado las dos personas. Después ejecuta una `MatchAction`: `MoveAction` o `ResignAction`.
+- match-service le dice a game-service el color de quien mueve, y game-service comprueba el turno y las reglas.
 - La tabla `matches` la crea `SqlMatchStore` al arrancar.
 - Si dos personas se unen en el mismo instante, podría quedarse la última. Está sin resolver.
 - No comprueba que el jugador exista en player-service.
@@ -152,3 +155,4 @@ Los 169 tests pasan.
 | 27 dic | Jugador al registrarse y página de perfil, con `UpdateUserOperation` y `PlayerGateway` |
 | 27 dic | Darse de baja con `DeleteUserOperation`, tests de `UserValidator` y `SqlRunner`. Se quita `sqlite-jdbc` |
 | 28 dic | match-service: crear la sala y unirse con un código, con `CreateMatchOperation` y `JoinMatchOperation` |
+| 28 dic | match-service: mover y rendirse cada persona con su color, con `PlayMatchOperation` y `MatchAction` |

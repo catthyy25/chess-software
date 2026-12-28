@@ -10,7 +10,10 @@ import software.ulpgc.matchservice.architecture.domain.ColorChooser;
 import software.ulpgc.matchservice.architecture.exceptions.GameServiceException;
 import software.ulpgc.matchservice.architecture.operations.CreateMatchOperation;
 import software.ulpgc.matchservice.architecture.operations.JoinMatchOperation;
+import software.ulpgc.matchservice.architecture.operations.PlayMatchOperation;
 import software.ulpgc.matchservice.architecture.operations.RetrieveMatchOperation;
+import software.ulpgc.matchservice.architecture.operations.actions.MoveAction;
+import software.ulpgc.matchservice.architecture.operations.actions.ResignAction;
 import software.ulpgc.matchservice.architecture.ports.GameGateway;
 import software.ulpgc.matchservice.architecture.ports.MatchStore;
 import software.ulpgc.matchservice.architecture.ports.deserialization.MatchDeserializer;
@@ -55,6 +58,8 @@ public class Main {
                 store, serializer, new CodeGenerator(store, random), new ColorChooser(random))));
         config.routes.get("/matches/{code}", c -> execute(c, new RetrieveMatchOperation(store)));
         config.routes.post("/matches/{code}/players", c -> execute(c, new JoinMatchOperation(store, deserializer, serializer, games)));
+        config.routes.put("/matches/{code}/moves/{move}", c -> execute(c, new PlayMatchOperation(store, deserializer, new MoveAction(games))));
+        config.routes.post("/matches/{code}/resignation", c -> execute(c, new PlayMatchOperation(store, deserializer, new ResignAction(games))));
         config.routes.exception(JsonParseException.class, (e, c) -> c.status(400).result("Invalid JSON"));
         config.routes.exception(GameServiceException.class, (e, c) -> c.status(503).result(e.getMessage()));
     }
