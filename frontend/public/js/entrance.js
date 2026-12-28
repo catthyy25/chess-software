@@ -7,11 +7,10 @@ export const enterWith = async (send, button, error, done = enter) => {
     button.disabled = false;
 };
 
-export const connectForm = (send, done) => {
-    const form = document.querySelector("form");
+export const connectForm = (send, done, form = document.querySelector("form")) => {
     form.addEventListener("submit", event => {
         event.preventDefault();
         const fields = Object.fromEntries(new FormData(form));
-        enterWith(() => send(fields), form.querySelector("button"), form.querySelector("[role=alert]"), done);
+        enterWith(() => send(fields), form.querySelector("button:not([type=button])"), form.querySelector("[role=alert]"), done);
     });
 };

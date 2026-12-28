@@ -96,3 +96,8 @@ legend { padding: 0; font-size: 16px; }
 #avatars :checked + .avatar { border-color: #2e1750; }
 #avatars :focus-visible + .avatar { outline: 3px solid #1d5fd1; outline-offset: 2px; }
 #saved { min-height: 27px; color: #1d6b34; }
+
+#close-account { margin-top: 18px; padding: 0; border: 0; background: none; color: #9c1c1c; font: inherit; text-decoration: underline; cursor: pointer; }
+#close-dialog p { margin: 8px 0; }
+#close-dialog .form-error { min-height: 27px; color: #9c1c1c; }
+#close-dialog .danger { background: #b3362a; color: #fff; }

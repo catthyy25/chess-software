@@ -23,4 +23,5 @@ export const createGuest = async () => JSON.parse(await requestPlayer("POST", "/
 export const retrievePlayer = async id => JSON.parse(await requestPlayer("GET", `/players/${encodeURIComponent(id)}`));
 export const registerUser = async user => JSON.parse(await requestRegister("POST", "/users", user));
 export const updateUser = async (id, user) => JSON.parse(await requestRegister("PUT", `/users/${encodeURIComponent(id)}`, user));
+export const deleteUser = (id, password) => requestRegister("DELETE", `/users/${encodeURIComponent(id)}`, {password});
 export const loginUser = async credentials => JSON.parse(await requestLogin("POST", "/login", credentials));

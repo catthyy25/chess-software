@@ -20,6 +20,11 @@ public class InMemoryUserStore implements UserStore {
     }
 
     @Override
+    public void delete(String id) {
+        users.remove(id);
+    }
+
+    @Override
     public boolean exists(String id) {
         return users.containsKey(id);
     }

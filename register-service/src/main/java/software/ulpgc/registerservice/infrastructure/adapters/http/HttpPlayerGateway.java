@@ -12,7 +12,6 @@ import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
-import java.util.Optional;
 
 public class HttpPlayerGateway implements PlayerGateway {
     private static final String DEFAULT_AVATAR = "default.png";
@@ -30,7 +29,7 @@ public class HttpPlayerGateway implements PlayerGateway {
 
     @Override
     public void update(String id, String name, String avatar) {
-        send("PUT", "/players/" + encoded(id), name, Optional.ofNullable(avatar).orElse(""));
+        send("PUT", "/players/" + encoded(id), name, avatar == null ? "" : avatar);
     }
 
     private String send(String method, String path, String name, String avatar) {

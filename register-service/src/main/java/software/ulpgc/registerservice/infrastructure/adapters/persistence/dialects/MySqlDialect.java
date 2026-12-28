@@ -32,8 +32,8 @@ public class MySqlDialect implements SqlUserStore.SqlDialect {
     }
 
     @Override
-    public String exists() {
-        return "SELECT 1 FROM users WHERE id = ?";
+    public String delete() {
+        return "DELETE FROM users WHERE id = ?";
     }
 
     @Override

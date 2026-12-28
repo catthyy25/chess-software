@@ -8,6 +8,7 @@
     <link rel="stylesheet" href="/style.css">
     <link rel="stylesheet" href="/pages.css">
     <script type="module" src="/js/profile.js"></script>
+    <script type="module" src="/js/close-account.js"></script>
 </head>
 <body>
 <form class="card" method="post">
@@ -26,6 +27,18 @@
     <button class="button primary">Save changes</button>
     <p id="saved" role="status"></p>
     <p><a id="back" href="/game.html">Back to the game</a></p>
+    <button type="button" id="close-account">Delete account</button>
 </form>
+<dialog id="close-dialog" aria-labelledby="close-title">
+    <form method="post">
+        <h2 id="close-title">Delete your account?</h2>
+        <p>You cannot undo this. Your games are kept under the name "Deleted player".</p>
+        <label>Your password
+            <input name="password" type="password" autocomplete="current-password" required></label>
+        <p class="form-error" role="alert"></p>
+        <button type="button" id="keep-account">Keep my account</button>
+        <button class="danger">Delete account</button>
+    </form>
+</dialog>
 </body>
 </html>

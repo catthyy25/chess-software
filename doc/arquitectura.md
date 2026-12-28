@@ -47,6 +47,7 @@ frontend/
       session.js     recuerda los datos de quien entra
       player.js      enseña el avatar y el nombre, y permite salir
       profile.js     rellena y guarda el perfil
+      close-account.js  pregunta y borra la cuenta
       avatar.js      dibuja los avatares
       main.js        une las piezas del tablero
       api.js         llama a los servicios
@@ -99,6 +100,7 @@ frontend/
 |---|---|---|
 | `POST /users` | Registra (`name`, `age`, `email`, `username`, `password`, `type`) y crea su jugador | 201, 400, 409, 503 |
 | `PUT /users/{id}` | Cambia `name`, `username`, `email` y `avatar`. Necesita `password` | 200, 400, 403, 404, 409, 503 |
+| `DELETE /users/{id}` | Borra la cuenta y conserva su jugador. Necesita `password` | 204, 403, 404, 503 |
 | `GET /users/{id}` | Devuelve el usuario, sin la contraseña | 200, 404 |
 
 ### login-service, puerto 8083

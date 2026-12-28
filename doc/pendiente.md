@@ -4,11 +4,9 @@ En orden recomendado. Al terminar algo, se marca y se pasa a [estado.md](estado.
 
 ## Por dónde seguir mañana
 
-**Siguiente tarea: terminar de probar la entrada.** El registro y el login con usuario ya están probados con MySQL.
+**Siguiente tarea: match-service**, con una sala y un enlace para jugar con un amigo. Antes de programar, hacer un plan corto.
 
-- [ ] Registrarse y cambiar el perfil con MySQL.
-- [ ] Entrar con el email y como invitado en `http://localhost:8000`.
-- [ ] Después, una sesión de verdad. Ahora la página solo recuerda el nombre, y los servicios no comprueban quién mueve.
+- [ ] Más adelante, una sesión de verdad. Ahora la página solo recuerda los datos, y los servicios no comprueban quién mueve.
 
 **Para encenderlo todo:**
 
@@ -23,12 +21,9 @@ En orden recomendado. Al terminar algo, se marca y se pasa a [estado.md](estado.
 - ¿login-service y auth-service son lo mismo? Aquí se ha decidido que sí, y solo existe login-service.
 - ¿Hay que conservar `LdapSessionHandler`? Es suyo y no se usa.
 
-## 1. Terminar register-service
+## 1. register-service
 
-- [ ] Acortar `SqlUserStore` juntando los `try/catch` repetidos.
-- [ ] Darse de baja. El enunciado pide borrar el usuario pero conservar su jugador, para el histórico.
-- [ ] Tests de `UserValidator`. Los del registro ya están.
-- [ ] Quitar `sqlite-jdbc` del `pom.xml`, que no se usa.
+Terminado.
 
 Mejora opcional: SHA-256 sin sal es débil para contraseñas. Lo habitual es BCrypt, y habría que cambiar el hash a la vez en register-service y en login-service. Con BCrypt, además, login-service tendría que comprobar la contraseña en Java y no en la consulta SQL.
 

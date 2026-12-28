@@ -8,13 +8,13 @@ Revisado el 27 de diciembre de 2026.
 |---|---|---|---|---|
 | game-service | 8080 | Se puede jugar una partida | Ficheros (`games/`) | 88 |
 | player-service | 8081 | Hecho | Ficheros (`players/`) | 11 |
-| register-service | 8082 | En curso: registro y perfil hechos | MySQL | 27 |
+| register-service | 8082 | Hecho: registro, perfil y baja | MySQL | 39 |
 | login-service | 8083 | Login hecho | MySQL, la misma base de datos que register-service | 8 |
 | match-service | sin asignar | Solo tiene el `pom.xml` | | 0 |
 | frontend | 8000, con NGINX | En curso: portada, registro, login, perfil, invitado y tablero | | 0 |
 | backend | sin asignar | Solo tiene el `pom.xml` | | 0 |
 
-Los 134 tests pasan.
+Los 146 tests pasan.
 
 ## Qué hay hecho
 
@@ -38,12 +38,13 @@ Los 134 tests pasan.
 - Registro con nombre, edad, email, usuario, contraseña y tipo (`Player` o `Spectator`).
 - Al registrarse se crea también su jugador en player-service, tanto para `Player` como para `Spectator`. Lo pide `HttpPlayerGateway`, y si player-service está apagado responde 503 y no guarda nada.
 - `PUT /users/{id}` cambia el nombre, el usuario, el email y el avatar. Pide la contraseña, porque todavía no hay sesión segura.
+- `DELETE /users/{id}` borra la cuenta, con la contraseña. El jugador se conserva para el historial, con el nombre `Deleted player` y el avatar por defecto. Si player-service está apagado, no se borra nada.
 - Las cuentas anteriores a los perfiles reciben su jugador la primera vez que guardan el perfil.
 - Validaciones en `UserValidator`. Si el nombre de usuario o el email ya existen, responde 409. El email se compara sin distinguir mayúsculas.
 - Los datos llegan en el cuerpo de la petición, en JSON. Los lee `JsonBodyReader`.
 - La contraseña se guarda con hash SHA-256.
 - Las respuestas no incluyen el hash: `JsonUserResponseSerializer` convierte el `User` en un `UserResponse`, que no tiene ese campo.
-- La tabla `users` de MySQL la crea `SqlUserStore` al arrancar.
+- La tabla `users` de MySQL la crea `SqlUserStore` al arrancar. `SqlRunner` ejecuta el SQL y trata sus errores.
 
 ### login-service
 
@@ -63,6 +64,7 @@ Los 134 tests pasan.
 - NGINX envía `Cache-Control: no-cache` con la página, para que el navegador pregunte siempre si hay una versión nueva.
 - El invitado no escribe nada: player-service le crea el nombre.
 - Arriba a la derecha salen el avatar y el usuario. Al pulsarlos se abre `profile.html`, donde se cambian los datos. El invitado no tiene perfil.
+- En el perfil, `Delete account` pide la contraseña y avisa de que no se puede deshacer. Después vuelve a la portada.
 - El avatar es una de las seis piezas. En player-service se guarda su nombre (`queen`), y cualquier otro valor, como `default.png`, se ve como un peón.
 - Los datos de quien entra se guardan en el navegador (`sessionStorage`), solo en esa pestaña y sin la contraseña. Sirven para enseñarlos, no como sesión segura: los servicios no comprueban quién mueve.
 - Sin haber entrado, `game.html` devuelve a la portada. `Leave` borra esos datos y también vuelve a ella.
@@ -77,8 +79,8 @@ Los 134 tests pasan.
 - Al coronar, una ventana pregunta la pieza. Si se cierra sin elegir, el peón no se mueve.
 - Las reglas siguen solo en Java. La página solo sabe cuándo preguntar: si un peón va a la fila 1 u 8.
 - La partida sigue al recargar, porque su id queda en la dirección.
-- NGINX reparte `/games`, `/players`, `/users` y `/login`. De `/players/{id}` solo deja leer y de `/users/{id}` solo modificar; lo demás responde 403.
-- Está probada a mano en el navegador: las piezas se mueven y capturan, y sale la ventana de coronación. El registro y el login con usuario están probados con MySQL; el login con email y la entrada como invitado, solo en una copia. El perfil está probado con los usuarios en memoria, no con MySQL. No tiene tests automáticos.
+- NGINX reparte `/games`, `/players`, `/users` y `/login`. De `/players/{id}` solo deja leer y de `/users/{id}` solo modificar y borrar; lo demás responde 403.
+- Está probada a mano en el navegador: las piezas se mueven y capturan, y sale la ventana de coronación. El registro y el login con usuario están probados con MySQL. El perfil, la baja y el login con email están probados con un MySQL de prueba. No tiene tests automáticos.
 
 ## Decisiones tomadas
 
@@ -92,6 +94,7 @@ Los 134 tests pasan.
 | Las reglas de cada pieza van separadas de las especiales | El enroque y la captura al paso necesitan la `Position` entera; las demás, solo el `Board` |
 | Usuario y jugador son cosas distintas | Un invitado es jugador sin usuario. Quien se registra tiene los dos, también como espectador: lo pidió catthyy25, para que ambos tengan perfil |
 | El perfil se guarda en una sola petición a register-service, que avisa a player-service | La página no tiene que coordinar dos servicios, y la contraseña se comprueba en un solo sitio |
+| Al darse de baja, el jugador pasa a llamarse `Deleted player` | El enunciado pide conservarlo para el historial. Sin su nombre se protege su privacidad, y no se confunde con quien use después ese usuario |
 | Para guardar el perfil hay que escribir la contraseña | Sin sesión segura, bastaría con saber el id de una cuenta para cambiarla |
 | La tabla de usuarios se define solo en `MySqlDialect` | Para no tenerla escrita en dos sitios |
 | Adminer se abre en el puerto 8091 | El 8080 es de game-service, y el 8090 lo ocupa otro programa en el ordenador de desarrollo |
@@ -131,3 +134,4 @@ Los 134 tests pasan.
 | 27 dic | Tablas por falta de piezas, con `InsufficientMaterialDetector` |
 | 27 dic | Botón para rendirse, con `ResignGameOperation` y `StatusDetector` |
 | 27 dic | Jugador al registrarse y página de perfil, con `UpdateUserOperation` y `PlayerGateway` |
+| 27 dic | Darse de baja con `DeleteUserOperation`, tests de `UserValidator` y `SqlRunner`. Se quita `sqlite-jdbc` |

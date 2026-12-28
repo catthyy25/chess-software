@@ -20,11 +20,11 @@ Resumen de las 6 katas de Ingeniería del Software II del canal [@cathaysamoreno
 | Idea | Minuto | En el ajedrez |
 |---|---|---|
 | La aplicación usa `java.sql` y no depende de un motor concreto | [0:00](https://www.youtube.com/watch?v=4TsOA7whoWc&t=0s) | Hecho en register-service |
-| `PreparedStatement` con `?` evita la inyección SQL | [1:20](https://www.youtube.com/watch?v=4TsOA7whoWc&t=80s) | Hecho en `SqlUserStore` |
+| `PreparedStatement` con `?` evita la inyección SQL | [1:20](https://www.youtube.com/watch?v=4TsOA7whoWc&t=80s) | Hecho en `SqlRunner` |
 | El puerto dice qué se necesita (`PersonStore`) y no cómo se hace | [2:14](https://www.youtube.com/watch?v=4TsOA7whoWc&t=134s) | `GameStore`, `PlayerStore` y `UserStore` |
-| El adaptador recibe la conexión y un `SqlDialect`, que tiene las sentencias de cada motor | [2:33](https://www.youtube.com/watch?v=4TsOA7whoWc&t=153s) | `SqlUserStore` y `MySqlDialect` |
+| El adaptador recibe la conexión y un `SqlDialect`, que tiene las sentencias de cada motor | [2:33](https://www.youtube.com/watch?v=4TsOA7whoWc&t=153s) | `SqlRunner` recibe la conexión y `SqlUserStore` el `MySqlDialect` |
 | `ResultSet` no sale del adaptador | [3:05](https://www.youtube.com/watch?v=4TsOA7whoWc&t=185s) | Se cumple |
-| Con `setAutoCommit(false)`, nada se guarda hasta hacer `commit()` | [3:21](https://www.youtube.com/watch?v=4TsOA7whoWc&t=201s) | No se usa: `SqlUserStore` deja el guardado automático |
+| Con `setAutoCommit(false)`, nada se guarda hasta hacer `commit()` | [3:21](https://www.youtube.com/watch?v=4TsOA7whoWc&t=201s) | No se usa: `SqlRunner` deja el guardado automático |
 | MySQL y Adminer se arrancan con Docker Compose | [4:32](https://www.youtube.com/watch?v=4TsOA7whoWc&t=272s) | Hecho en `docker-compose.yaml` |
 | Migrar es leer de un store y escribir en otro | [5:49](https://www.youtube.com/watch?v=4TsOA7whoWc&t=349s) | Serviría para pasar a MySQL las partidas que están en ficheros |
 
@@ -143,7 +143,7 @@ A tener en cuenta:
 |---|---|---|
 | Hay que leer un texto con la misma codificación con la que se guardó | [1:11](https://www.youtube.com/watch?v=hBOb1vX-ogk&t=71s) | Java usa UTF-8 si no se indica otra |
 | `Stream` para bytes y `Reader` para caracteres | [2:12](https://www.youtube.com/watch?v=hBOb1vX-ogk&t=132s) | `Files.readAllBytes` en los stores de ficheros |
-| `try` con recursos los cierra solos | [3:05](https://www.youtube.com/watch?v=hBOb1vX-ogk&t=185s) | `SqlUserStore`, en cada `PreparedStatement` |
+| `try` con recursos los cierra solos | [3:05](https://www.youtube.com/watch?v=hBOb1vX-ogk&t=185s) | `SqlRunner`, con el `PreparedStatement` |
 | Programar con interfaces y métodos muy cortos | [6:39](https://www.youtube.com/watch?v=hBOb1vX-ogk&t=399s) | Normas de [temario.md](temario.md) |
 
 ## Kata 1: Maven, Git y refactorización

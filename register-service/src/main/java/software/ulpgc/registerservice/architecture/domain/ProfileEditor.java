@@ -5,9 +5,9 @@ import software.ulpgc.registerservice.architecture.model.User;
 import software.ulpgc.registerservice.architecture.ports.PasswordHasher;
 import software.ulpgc.registerservice.architecture.ports.PlayerGateway;
 
-import java.util.Optional;
-
 public class ProfileEditor {
+    private static final String DELETED_NAME = "Deleted player";
+    private static final String DEFAULT_AVATAR = "default.png";
     private final PasswordHasher hasher;
     private final PlayerGateway players;
 
@@ -22,9 +22,13 @@ public class ProfileEditor {
 
     public User edited(User user, UseCase.Input input) {
         String username = input.get("username");
-        String playerId = Optional.ofNullable(user.playerId()).orElseGet(() -> players.create(username));
+        String playerId = user.playerId() == null ? players.create(username) : user.playerId();
         players.update(playerId, username, input.get("avatar"));
         return new User(user.id(), input.get("name"), user.age(), input.get("email"), username,
                 user.password(), user.type(), playerId);
+    }
+
+    public void anonymize(User user) {
+        if (user.playerId() != null) players.update(user.playerId(), DELETED_NAME, DEFAULT_AVATAR);
     }
 }

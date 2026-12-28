@@ -8,7 +8,7 @@ Lo que se explica en los vídeos de las katas (MySQL, NGINX, Consul, Javalin, DT
 
 | Concepto | En pocas palabras | En el proyecto |
 |---|---|---|
-| Responsabilidad única (SRP) | Una clase, una sola razón para cambiar | `UserValidator` valida y `RegisterUserOperation` registra. Entre servicios, register-service crea las cuentas y login-service comprueba quién entra |
+| Responsabilidad única (SRP) | Una clase, una sola razón para cambiar | `UserValidator` valida y `RegisterUserOperation` registra. `SqlRunner` ejecuta SQL y `SqlUserStore` sabe qué guardar de un usuario. Entre servicios, register-service crea las cuentas y login-service comprueba quién entra |
 | Abierto/cerrado (OCP) | Ampliar sin modificar lo que ya funciona | Una operación nueva es una clase nueva y una línea en `Main` |
 | Sustitución de Liskov (LSP) | Cualquier subtipo vale donde se espera el tipo | `CreateGameOperation` funciona con cualquier `GameStore`; `RegisterUserOperation` usa dos `UserSerializer` distintos, uno para guardar y otro para responder |
 | Segregación de interfaces (ISP) | Interfaces pequeñas | `BoardSerializer` y `BoardDeserializer` van por separado; en login-service, `UserDialog` enseña el usuario y `ErrorDialog` los errores |
@@ -43,7 +43,7 @@ En los apuntes, Factory Method lleva el constructor privado. `Square`, `Board` y
 | Diseño por contrato | Los `ports` dicen qué se hace y los `adapters` cómo |
 | Definición de clases (`static`) | `Square.of` es de la clase; `square.name()` es de cada objeto |
 | Clases internas | `Game.Observer`, `UseCase.Input`, `SqlUserStore.SqlDialect` y `UserValidator.Rule` |
-| Streams | `LegalMoveDetector` usa `filter`, `flatMap` y `findAny`; `FenGameSerializer` usa `map` y `collect` |
+| Streams | `LegalMoveDetector` usa `filter`, `flatMap` y `findAny`; `FenGameSerializer` usa `map` y `collect`. En `SqlRunner` se deja un `for`, porque `setString` lanza `SQLException` y con un stream haría falta otro `try/catch` |
 | Memoria | Los valores de un `enum` se crean una sola vez, al cargar la clase. Por eso `Color` se compara con `==` |
 
 ## Normas de código
@@ -62,5 +62,5 @@ Clases por encima de 40 líneas, sin `import` ni líneas en blanco:
 |---|---|---|
 | `Board` | 74 | 32 son la colocación inicial de las piezas |
 | `Game` | 45 | Guarda las posiciones, los observadores y la rendición |
-| `SqlUserStore` | 52 | Repite el `try/catch`; está en [pendiente.md](pendiente.md) |
+| `SqlUserStore` | 41 | En el límite; 8 son la interfaz `SqlDialect` |
 | `Piece` | 41 | En el límite |
