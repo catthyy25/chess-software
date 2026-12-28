@@ -4,6 +4,8 @@ import com.google.gson.JsonParseException;
 import io.javalin.Javalin;
 import io.javalin.config.JavalinConfig;
 import io.javalin.http.Context;
+import software.ulpgc.matchservice.architecture.domain.ResultRecorder;
+import software.ulpgc.matchservice.architecture.operations.RetrieveHistoryOperation;
 import software.ulpgc.matchservice.architecture.UseCase;
 import software.ulpgc.matchservice.architecture.domain.CodeGenerator;
 import software.ulpgc.matchservice.architecture.domain.ColorChooser;
@@ -32,6 +34,7 @@ import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.SQLException;
 import java.util.random.RandomGenerator;
+import java.time.Clock;
 
 public class Main {
     private static final MatchStore store = createStore();
@@ -39,6 +42,7 @@ public class Main {
     private static final MatchDeserializer deserializer = new JsonMatchDeserializer();
     private static final GameGateway games = new HttpGameGateway("http://localhost:8080");
     private static final RandomGenerator random = new SecureRandom();
+    private static final ResultRecorder recorder = new ResultRecorder(store, serializer, Clock.systemUTC());
 
     static void main() {
         Javalin.create(Main::init).start(8084);
@@ -57,11 +61,12 @@ public class Main {
     private static void init(JavalinConfig config) {
         config.routes.post("/matches", c -> execute(c, new CreateMatchOperation(
                 store, serializer, new CodeGenerator(store, random), new ColorChooser(random))));
+        config.routes.get("/matches", c -> execute(c, new RetrieveHistoryOperation(store, deserializer, serializer)));
         config.routes.get("/matches/{code}", c -> execute(c, new RetrieveMatchOperation(store)));
         config.routes.delete("/matches/{code}", c -> execute(c, new CancelMatchOperation(store, deserializer)));
         config.routes.post("/matches/{code}/players", c -> execute(c, new JoinMatchOperation(store, deserializer, serializer, games)));
-        config.routes.put("/matches/{code}/moves/{move}", c -> execute(c, new PlayMatchOperation(store, deserializer, new MoveAction(games))));
-        config.routes.post("/matches/{code}/resignation", c -> execute(c, new PlayMatchOperation(store, deserializer, new ResignAction(games))));
+        config.routes.put("/matches/{code}/moves/{move}", c -> execute(c, new PlayMatchOperation(store, deserializer, new MoveAction(games), recorder)));
+        config.routes.post("/matches/{code}/resignation", c -> execute(c, new PlayMatchOperation(store, deserializer, new ResignAction(games), recorder)));
         config.routes.exception(JsonParseException.class, (e, c) -> c.status(400).result("Invalid JSON"));
         config.routes.exception(GameServiceException.class, (e, c) -> c.status(503).result(e.getMessage()));
     }

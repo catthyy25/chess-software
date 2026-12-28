@@ -4,6 +4,7 @@ import software.ulpgc.matchservice.architecture.ports.MatchStore;
 
 import java.util.HashMap;
 import java.util.Map;
+import java.util.List;
 
 public class InMemoryMatchStore implements MatchStore {
     private final Map<String, String> matches = new HashMap<>();
@@ -11,6 +12,11 @@ public class InMemoryMatchStore implements MatchStore {
     @Override
     public String load(String code) {
         return matches.get(code);
+    }
+
+    @Override
+    public List<String> loadAllOf(String player) {
+        return matches.values().stream().filter(match -> match.contains("\"" + player + "\"")).toList();
     }
 
     @Override

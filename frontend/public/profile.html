@@ -9,8 +9,10 @@
     <link rel="stylesheet" href="/pages.css">
     <script type="module" src="/js/profile.js"></script>
     <script type="module" src="/js/close-account.js"></script>
+    <script type="module" src="/js/history.js"></script>
 </head>
 <body>
+<main class="profile">
 <form class="card" method="post">
     <h1>Your profile</h1>
     <fieldset>
@@ -29,6 +31,12 @@
     <p><a id="back" href="/play.html">Back</a></p>
     <button type="button" id="close-account">Delete account</button>
 </form>
+<section class="card" aria-labelledby="history-title">
+    <h1 id="history-title">Your games</h1>
+    <p id="history-message" role="status"></p>
+    <ul id="history"></ul>
+</section>
+</main>
 <dialog id="close-dialog" aria-labelledby="close-title">
     <form method="post">
         <h2 id="close-title">Delete your account?</h2>

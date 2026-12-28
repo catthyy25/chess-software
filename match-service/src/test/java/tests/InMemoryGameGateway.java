@@ -10,6 +10,8 @@ import java.util.List;
 
 public class InMemoryGameGateway implements GameGateway {
     private final List<String> received = new ArrayList<>();
+    private String status = "playing";
+    private int answer = 200;
 
     @Override
     public String create() {
@@ -26,12 +28,25 @@ public class InMemoryGameGateway implements GameGateway {
         return answer(gameId + " resign " + color);
     }
 
+    @Override
+    public String status(String gameId) {
+        return status;
+    }
+
+    public void reach(String status) {
+        this.status = status;
+    }
+
+    public void reject() {
+        answer = 400;
+    }
+
     public List<String> received() {
         return received;
     }
 
     private UseCase.Output answer(String request) {
         received.add(request);
-        return new Response(200, request.getBytes());
+        return new Response(answer, request.getBytes());
     }
 }

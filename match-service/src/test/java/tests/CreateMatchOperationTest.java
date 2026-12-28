@@ -25,8 +25,8 @@ public class CreateMatchOperationTest {
     void shouldCreateMatch() {
         Match white = matchIn(create(Map.of("playerId", "ana", "color", "White")));
         Match black = matchIn(create(Map.of("playerId", "ana", "color", "Black")));
-        assertThat(white).isEqualTo(new Match(white.code(), "ana", null, null));
-        assertThat(black).isEqualTo(new Match(black.code(), null, "ana", null));
+        assertThat(white).isEqualTo(new Match(white.code(), "ana", null, null, null, null));
+        assertThat(black).isEqualTo(new Match(black.code(), null, "ana", null, null, null));
         assertThat(white.isFull()).isFalse();
     }
 

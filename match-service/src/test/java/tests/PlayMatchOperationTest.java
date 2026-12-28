@@ -3,6 +3,8 @@ package tests;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import software.ulpgc.matchservice.architecture.domain.ResultRecorder;
+import software.ulpgc.matchservice.architecture.model.Result;
 import software.ulpgc.matchservice.architecture.UseCase;
 import software.ulpgc.matchservice.architecture.model.Color;
 import software.ulpgc.matchservice.architecture.model.Match;
@@ -15,12 +17,17 @@ import software.ulpgc.matchservice.infrastructure.adapters.deserialization.JsonM
 import software.ulpgc.matchservice.infrastructure.adapters.serialization.JsonMatchSerializer;
 
 import java.util.Map;
+import java.time.Clock;
+import java.time.Instant;
+import java.time.ZoneOffset;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
 public class PlayMatchOperationTest {
     private final MatchStore store = new InMemoryMatchStore();
     private final InMemoryGameGateway games = new InMemoryGameGateway();
+    private final ResultRecorder recorder = new ResultRecorder(store, new JsonMatchSerializer(),
+            Clock.fixed(Instant.parse("2026-12-28T10:00:00Z"), ZoneOffset.UTC));
     private final MatchAction move = new MoveAction(games);
     private final MatchAction resign = new ResignAction(games);
 
@@ -28,7 +35,7 @@ public class PlayMatchOperationTest {
     void saveMatches() {
         Match open = Match.createdBy("ana", Color.White, "111111");
         store.save("111111", new JsonMatchSerializer().serialize(open));
-        store.save("222222", new JsonMatchSerializer().serialize(open.joinedBy("leo", "game-1")));
+        store.save("222222", new JsonMatchSerializer().serialize(Match.createdBy("ana", Color.White, "222222").joinedBy("leo", "game-1")));
     }
 
     @Test
@@ -50,7 +57,7 @@ public class PlayMatchOperationTest {
     @DisplayName("Other people cannot play")
     void shouldRejectStranger() {
         assertThat(play(move, "222222", "eva").status()).isEqualTo(403);
-        assertThat(new PlayMatchOperation(store, new JsonMatchDeserializer(), resign)
+        assertThat(new PlayMatchOperation(store, new JsonMatchDeserializer(), resign, recorder)
                 .execute(Map.of("code", "222222")::get).status()).isEqualTo(403);
         assertThat(games.received()).isEmpty();
     }
@@ -68,8 +75,56 @@ public class PlayMatchOperationTest {
         assertThat(play(move, "999999", "ana").status()).isEqualTo(404);
     }
 
+    @Test
+    @DisplayName("The player who gives checkmate wins")
+    void shouldRecordCheckmate() {
+        games.reach("checkmate");
+        play(move, "222222", "leo");
+        assertThat(saved().result()).isEqualTo(new Result(Color.Black, "checkmate"));
+        assertThat(saved().endedAt()).isEqualTo("2026-12-28T10:00:00Z");
+    }
+
+    @Test
+    @DisplayName("The rival of the player who resigns wins")
+    void shouldRecordResignation() {
+        play(resign, "222222", "leo");
+        assertThat(saved().result()).isEqualTo(new Result(Color.White, "resignation"));
+    }
+
+    @Test
+    @DisplayName("Nobody wins a draw")
+    void shouldRecordDraw() {
+        assertThat(savedAfterReaching("stalemate").result()).isEqualTo(new Result(null, "stalemate"));
+        assertThat(savedAfterReaching("insufficient material").result()).isEqualTo(new Result(null, "insufficient material"));
+    }
+
+    @Test
+    @DisplayName("There is no result while the game goes on")
+    void shouldNotRecordUnfinishedGame() {
+        assertThat(savedAfterReaching("playing").isFinished()).isFalse();
+        assertThat(savedAfterReaching("check").isFinished()).isFalse();
+    }
+
+    @Test
+    @DisplayName("A rejected action does not change the result")
+    void shouldNotRecordRejectedAction() {
+        games.reject();
+        play(resign, "222222", "leo");
+        assertThat(saved().isFinished()).isFalse();
+    }
+
+    private Match savedAfterReaching(String status) {
+        games.reach(status);
+        play(move, "222222", "ana");
+        return saved();
+    }
+
+    private Match saved() {
+        return new JsonMatchDeserializer().deserialize(store.load("222222"));
+    }
+
     private UseCase.Output play(MatchAction action, String code, String player) {
-        return new PlayMatchOperation(store, new JsonMatchDeserializer(), action)
+        return new PlayMatchOperation(store, new JsonMatchDeserializer(), action, recorder)
                 .execute(Map.of("code", code, "playerId", player, "move", "e2e4")::get);
     }
 }

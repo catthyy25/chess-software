@@ -4,7 +4,14 @@ En orden recomendado. Al terminar algo, se marca y se pasa a [estado.md](estado.
 
 ## Por dónde seguir mañana
 
-**Siguiente tarea: parte 4 de match-service**, guardar el resultado y enseñar el historial.
+**Siguiente tarea: MySQL en game-service y player-service** (apartado 2). Ahora guardan en ficheros y los otros tres servicios ya usan MySQL. Conviene empezar por game-service, donde `MySqlGameStore` ya existe pero está vacío.
+
+**Lo que queda, en orden:**
+
+1. MySQL en game-service y luego en player-service.
+2. Espectador: que pueda ver partidas, sin crear ni jugar.
+3. backend: decidir qué hace, ahora que NGINX ya reparte las peticiones.
+4. Entrega: un contenedor por servicio, UML en PDF y README del proyecto.
 
 **Para encenderlo todo:**
 
@@ -36,12 +43,9 @@ Se hace como en la [kata 6](videos-clase.md#kata-6-bases-de-datos).
 
 ## 3. match-service
 
-Se hace en cuatro partes, con un commit cada una:
+Terminado: salas con código, partida con un amigo, páginas, resultado e historial.
 
-- [x] Parte 1: crear la sala y unirse con un código, con los colores asignados.
-- [x] Parte 2: mover cada persona con su color y en su turno, y rendirse con su color, no con el del turno.
-- [x] Parte 3: páginas. Pantalla `Play` después de entrar, configuración de la sala, código, espera (también cancelar la sala) y tablero girado para las negras. La página pregunta cada segundo si hay algo nuevo. Cada persona elige los colores de su tablero: violeta, verde o madera. Hace falta la ruta `/matches` en NGINX.
-- [ ] Parte 4: guardar el resultado y enseñar el historial de un jugador. Falta decidir si se guardan también la duración y los movimientos.
+Mejora opcional: si dos personas se unen a la misma sala en el mismo instante, la segunda podría quitarle el sitio a la primera.
 
 ## 4. backend y frontend
 

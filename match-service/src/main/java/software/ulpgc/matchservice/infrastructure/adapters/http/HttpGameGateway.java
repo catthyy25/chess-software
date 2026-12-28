@@ -31,6 +31,13 @@ public class HttpGameGateway implements GameGateway {
     }
 
     @Override
+    public String status(String gameId) {
+        UseCase.Output output = send("GET", "/games/" + gameId + "/status");
+        if (output.status() != 200) throw new GameServiceException("The game status could not be read");
+        return new String(output.result());
+    }
+
+    @Override
     public UseCase.Output move(String gameId, String move, Color color) {
         return send("PUT", "/games/" + gameId + "/" + URLEncoder.encode(move, StandardCharsets.UTF_8) + "?color=" + color);
     }

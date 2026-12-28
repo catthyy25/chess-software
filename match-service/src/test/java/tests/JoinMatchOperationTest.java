@@ -32,8 +32,8 @@ public class JoinMatchOperationTest {
     void shouldJoinWithTheOtherColor() {
         assertThat(join("111111", "leo").status()).isEqualTo(200);
         assertThat(join("222222", "leo").status()).isEqualTo(200);
-        assertThat(saved("111111")).isEqualTo(new Match("111111", "ana", "leo", "game-1"));
-        assertThat(saved("222222")).isEqualTo(new Match("222222", "leo", "ana", "game-1"));
+        assertThat(saved("111111")).isEqualTo(new Match("111111", "ana", "leo", "game-1", null, null));
+        assertThat(saved("222222")).isEqualTo(new Match("222222", "leo", "ana", "game-1", null, null));
     }
 
     @Test

@@ -59,6 +59,7 @@ frontend/
       theme.js       recuerda los colores del tablero
       main.js        une las piezas del tablero
       tables.js      los dos modos de jugar
+      history.js     partidas acabadas, en el perfil
       seats.js       quién juega y de quién es el turno
       api.js         llama a los servicios
       fen.js         convierte la partida en posiciones
@@ -128,7 +129,8 @@ frontend/
 | `DELETE /matches/{code}` | Cancela la sala de `playerId` si aún espera | 204, 403, 404, 409 |
 | `PUT /matches/{code}/moves/{move}` | Mueve con el color de `playerId` | 200, 400, 403, 404, 409, 503 |
 | `POST /matches/{code}/resignation` | Rinde a `playerId` con su color | 200, 403, 404, 409, 503 |
-| `GET /matches/{code}` | Devuelve la sala. Mientras falta alguien, no tiene su color ni `gameId` | 200, 404 |
+| `GET /matches?playerId=...` | Devuelve las últimas 20 partidas acabadas de esa persona | 200, 400 |
+| `GET /matches/{code}` | Devuelve la sala. Mientras falta alguien, no tiene su color ni `gameId`. Al acabar tiene `result` y `endedAt` | 200, 404 |
 
 En player-service los datos van en la URL: `?name=Ana&avatar=cat.png`.
 

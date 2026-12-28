@@ -8,7 +8,7 @@ Lo que se explica en los vídeos de las katas (MySQL, NGINX, Consul, Javalin, DT
 
 | Concepto | En pocas palabras | En el proyecto |
 |---|---|---|
-| Responsabilidad única (SRP) | Una clase, una sola razón para cambiar | `UserValidator` valida y `RegisterUserOperation` registra. `SqlRunner` ejecuta SQL y `SqlUserStore` sabe qué guardar de un usuario. Entre servicios, register-service crea las cuentas y login-service comprueba quién entra |
+| Responsabilidad única (SRP) | Una clase, una sola razón para cambiar | `UserValidator` valida y `RegisterUserOperation` registra. `SqlRunner` ejecuta SQL y `SqlUserStore` sabe qué guardar de un usuario. `PlayMatchOperation` juega y `ResultRecorder` guarda el resultado. Entre servicios, register-service crea las cuentas y login-service comprueba quién entra |
 | Abierto/cerrado (OCP) | Ampliar sin modificar lo que ya funciona | Una operación nueva es una clase nueva y una línea en `Main`. Lo mismo con una `MatchAction` |
 | Sustitución de Liskov (LSP) | Cualquier subtipo vale donde se espera el tipo | `CreateGameOperation` funciona con cualquier `GameStore`; `RegisterUserOperation` usa dos `UserSerializer` distintos, uno para guardar y otro para responder |
 | Segregación de interfaces (ISP) | Interfaces pequeñas | `BoardSerializer` y `BoardDeserializer` van por separado; en login-service, `UserDialog` enseña el usuario y `ErrorDialog` los errores |
@@ -39,7 +39,7 @@ En los apuntes, Factory Method lleva el constructor privado. `Square`, `Board`, 
 | Tema | En el proyecto |
 |---|---|
 | Fundamentos de la OO | `Rule` es la abstracción "regla de movimiento"; cada pieza la concreta |
-| Polimorfismo | `PieceRule` devuelve una `Rule` y quien la usa no sabe de qué pieza es. `PlayMatchOperation` ejecuta una `MatchAction` sin saber si es mover o rendirse. En la página, `main.js` usa una mesa de `tables.js` sin saber si es de un solo ordenador o de dos personas |
+| Polimorfismo | `PieceRule` devuelve una `Rule` y quien la usa no sabe de qué pieza es. `PlayMatchOperation` ejecuta una `MatchAction` sin saber si es mover o rendirse, y le pregunta a ella si la partida ha acabado. En la página, `main.js` usa una mesa de `tables.js` sin saber si es de un solo ordenador o de dos personas |
 | Diseño por contrato | Los `ports` dicen qué se hace y los `adapters` cómo |
 | Definición de clases (`static`) | `Square.of` es de la clase; `square.name()` es de cada objeto |
 | Clases internas | `Game.Observer`, `UseCase.Input`, `SqlUserStore.SqlDialect` y `UserValidator.Rule` |

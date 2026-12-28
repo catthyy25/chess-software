@@ -50,6 +50,19 @@ public class HttpGameGatewayTest {
         }
     }
 
+    @Test
+    @DisplayName("The status is returned, and an unknown game is reported")
+    void shouldReadStatus() {
+        Javalin server = Javalin.create(config -> config.routes.get("/games/g1/status", c -> c.result("checkmate"))).start(0);
+        try {
+            HttpGameGateway gateway = new HttpGameGateway("http://localhost:" + server.port());
+            assertThat(gateway.status("g1")).isEqualTo("checkmate");
+            assertThatThrownBy(() -> gateway.status("g2")).isInstanceOf(GameServiceException.class);
+        } finally {
+            server.stop();
+        }
+    }
+
     private String idWhenAnswering(int status) {
         Javalin server = Javalin.create(config -> config.routes.post("/games", c -> c.status(status).result("game-1"))).start(0);
         try {

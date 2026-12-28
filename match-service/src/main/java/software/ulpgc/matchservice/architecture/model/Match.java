@@ -1,17 +1,25 @@
 package software.ulpgc.matchservice.architecture.model;
 
-public record Match(String code, String white, String black, String gameId) {
+public record Match(String code, String white, String black, String gameId, Result result, String endedAt) {
 
     public static Match createdBy(String player, Color color, String code) {
         return color == Color.White
-                ? new Match(code, player, null, null)
-                : new Match(code, null, player, null);
+                ? new Match(code, player, null, null, null, null)
+                : new Match(code, null, player, null, null, null);
     }
 
     public Match joinedBy(String player, String gameId) {
         return white == null
-                ? new Match(code, player, black, gameId)
-                : new Match(code, white, player, gameId);
+                ? new Match(code, player, black, gameId, null, null)
+                : new Match(code, white, player, gameId, null, null);
+    }
+
+    public Match endedWith(Result result, String endedAt) {
+        return new Match(code, white, black, gameId, result, endedAt);
+    }
+
+    public boolean isFinished() {
+        return result != null;
     }
 
     public boolean isFull() {

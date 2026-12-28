@@ -10,11 +10,11 @@ Revisado el 28 de diciembre de 2026.
 | player-service | 8081 | Hecho | Ficheros (`players/`) | 11 |
 | register-service | 8082 | Hecho: registro, perfil y baja | MySQL | 39 |
 | login-service | 8083 | Login hecho | MySQL, la misma base de datos que register-service | 8 |
-| match-service | 8084 | En curso: se puede jugar con un amigo. Falta guardar el resultado | MySQL, la misma base de datos que register-service | 33 |
+| match-service | 8084 | Terminado: jugar con un amigo, resultado e historial | MySQL, la misma base de datos que register-service | 43 |
 | frontend | 8000, con NGINX | En curso: portada, registro, login, perfil, invitado, salas y tablero | | 0 |
 | backend | sin asignar | Solo tiene el `pom.xml` | | 0 |
 
-Los 181 tests pasan.
+Los 191 tests pasan.
 
 ## Qué hay hecho
 
@@ -67,6 +67,10 @@ Los 181 tests pasan.
 - `PlayMatchOperation` comprueba que quien juega está en la sala y que ya han entrado las dos personas. Después ejecuta una `MatchAction`: `MoveAction` o `ResignAction`.
 - match-service le dice a game-service el color de quien mueve, y game-service comprueba el turno y las reglas.
 - `DELETE /matches/{code}` cancela la sala. Solo puede quien la creó, y solo mientras espera.
+- Cuando una jugada acaba la partida, `ResultRecorder` guarda quién ganó, cómo acabó y la fecha. Con jaque mate gana quien mueve, al rendirse gana la otra persona y en las tablas no gana nadie.
+- El resultado va dentro del JSON de la sala, así que la tabla no cambia. Las partidas acabadas antes de esto no tienen resultado y no salen en el historial.
+- `GET /matches?playerId=...` devuelve las últimas 20 partidas acabadas de una persona, la más nueva primero.
+- Si game-service se apaga justo después de la última jugada, ese resultado no se guarda.
 - La tabla `matches` la crea `SqlMatchStore` al arrancar.
 - Si dos personas se unen en el mismo instante, podría quedarse la última. Está sin resolver.
 - No comprueba que el jugador exista en player-service.
@@ -100,6 +104,7 @@ Los 181 tests pasan.
 - Los movimientos del rival aparecen sin recargar: la página pregunta cada segundo a game-service hasta que termina la partida.
 - Si una tercera persona abre la dirección de la partida, puede mirarla, pero no mover.
 - `Menu` vuelve a `play.html`.
+- El perfil enseña la tarjeta `Your games`: rival, color, resultado, cómo acabó y fecha. Al pulsar una partida se abre su tablero final. El invitado no tiene historial, porque no tiene perfil.
 - Al coronar, una ventana pregunta la pieza. Si se cierra sin elegir, el peón no se mueve.
 - Las reglas siguen solo en Java. La página solo sabe cuándo preguntar: si un peón va a la fila 1 u 8.
 - La partida sigue al recargar, porque su id queda en la dirección.
@@ -128,6 +133,7 @@ Los 181 tests pasan.
 | Adminer se abre en el puerto 8091 | El 8080 es de game-service, y el 8090 lo ocupa otro programa en el ordenador de desarrollo |
 | NGINX será la única entrada de las peticiones HTTP, sin Consul | NGINX reparte cada ruta a su servicio. Con pocos servicios y puertos fijos, basta con escribir sus direcciones en la configuración |
 | NGINX también sirve la página, en el puerto 8000 | El navegador habla con un solo origen, así que no hay que configurar CORS en cada servicio |
+| El historial guarda el resultado, pero no los movimientos | Ya los guarda game-service. Repetirlos sería tener lo mismo en dos sitios |
 | La página pregunta cada segundo si hay algo nuevo, sin WebSockets | Es lo más sencillo, y en ajedrez un segundo de espera no se nota |
 | Registrarse entra directamente al juego | Acaba de escribir sus datos, y pedirle el login sería repetirlos |
 | La portada, el registro, el login y el juego son páginas separadas | Lo pidió catthyy25, en vez de ventanas sobre el tablero |
@@ -167,3 +173,4 @@ Los 181 tests pasan.
 | 28 dic | match-service: crear la sala y unirse con un código, con `CreateMatchOperation` y `JoinMatchOperation` |
 | 28 dic | match-service: mover y rendirse cada persona con su color, con `PlayMatchOperation` y `MatchAction` |
 | 28 dic | Páginas para jugar con un amigo: `play.html`, `room.html`, `waiting.html` y `join.html`. Cancelar la sala con `CancelMatchOperation` |
+| 28 dic | match-service: guardar el resultado con `ResultRecorder` y enseñar el historial en el perfil, con `RetrieveHistoryOperation` |

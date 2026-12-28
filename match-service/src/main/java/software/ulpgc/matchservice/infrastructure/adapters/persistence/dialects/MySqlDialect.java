@@ -26,6 +26,11 @@ public class MySqlDialect implements SqlMatchStore.SqlDialect {
     }
 
     @Override
+    public String loadAllOf() {
+        return "SELECT data FROM matches WHERE ? IN (data->>'$.white', data->>'$.black')";
+    }
+
+    @Override
     public String save() {
         return SAVE_MATCH;
     }
