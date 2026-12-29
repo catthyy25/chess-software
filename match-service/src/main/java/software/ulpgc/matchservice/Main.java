@@ -9,9 +9,11 @@ import software.ulpgc.matchservice.architecture.operations.RetrieveHistoryOperat
 import software.ulpgc.matchservice.architecture.UseCase;
 import software.ulpgc.matchservice.architecture.domain.CodeGenerator;
 import software.ulpgc.matchservice.architecture.domain.ColorChooser;
+import software.ulpgc.matchservice.architecture.domain.PresenceMonitor;
 import software.ulpgc.matchservice.architecture.domain.SeatKeys;
 import software.ulpgc.matchservice.architecture.exceptions.GameServiceException;
 import software.ulpgc.matchservice.architecture.operations.CancelMatchOperation;
+import software.ulpgc.matchservice.architecture.operations.CheckPresenceOperation;
 import software.ulpgc.matchservice.architecture.operations.CreateMatchOperation;
 import software.ulpgc.matchservice.architecture.operations.JoinMatchOperation;
 import software.ulpgc.matchservice.architecture.operations.PlayMatchOperation;
@@ -25,6 +27,7 @@ import software.ulpgc.matchservice.architecture.ports.serialization.MatchSeriali
 import software.ulpgc.matchservice.infrastructure.adapters.JavalinContextInput;
 import software.ulpgc.matchservice.infrastructure.adapters.deserialization.JsonMatchDeserializer;
 import software.ulpgc.matchservice.infrastructure.adapters.http.HttpGameGateway;
+import software.ulpgc.matchservice.infrastructure.adapters.persistence.InMemoryPresenceStore;
 import software.ulpgc.matchservice.infrastructure.adapters.persistence.SqlKeyStore;
 import software.ulpgc.matchservice.infrastructure.adapters.persistence.SqlMatchStore;
 import software.ulpgc.matchservice.infrastructure.adapters.persistence.SqlRunner;
@@ -48,6 +51,7 @@ public class Main {
     private static final GameGateway games = new HttpGameGateway("http://" + host("GAME_HOST") + ":8080");
     private static final RandomGenerator random = new SecureRandom();
     private static final ResultRecorder recorder = new ResultRecorder(store, serializer, Clock.systemUTC());
+    private static final PresenceMonitor presence = new PresenceMonitor(new InMemoryPresenceStore(), Clock.systemUTC());
 
     static void main() {
         Javalin.create(Main::init).start(8084);
@@ -75,6 +79,7 @@ public class Main {
         config.routes.post("/matches/{code}/players", c -> execute(c, new JoinMatchOperation(store, deserializer, serializer, games, keys)));
         config.routes.put("/matches/{code}/moves/{move}", c -> execute(c, new PlayMatchOperation(store, deserializer, new MoveAction(games), recorder, keys)));
         config.routes.post("/matches/{code}/resignation", c -> execute(c, new PlayMatchOperation(store, deserializer, new ResignAction(games), recorder, keys)));
+        config.routes.put("/matches/{code}/presence", c -> execute(c, new CheckPresenceOperation(store, deserializer, keys, presence)));
         config.routes.exception(JsonParseException.class, (e, c) -> c.status(400).result("Invalid JSON"));
         config.routes.exception(GameServiceException.class, (e, c) -> c.status(503).result(e.getMessage()));
     }

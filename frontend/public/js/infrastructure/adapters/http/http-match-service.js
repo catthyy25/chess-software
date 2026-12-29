@@ -10,5 +10,6 @@ export const httpMatchService = {
     cancel: (code, playerId, key) => request("DELETE", pathOf(code), {playerId, key}),
     move: (code, playerId, key, move) => request("PUT", `${pathOf(code)}/moves/${move}`, {playerId, key}),
     resign: (code, playerId, key) => request("POST", `${pathOf(code)}/resignation`, {playerId, key}),
+    presence: (code, playerId, key) => request("PUT", `${pathOf(code)}/presence`, {playerId, key}),
     history: playerId => jsonFrom(request("GET", `/matches?playerId=${encodeURIComponent(playerId)}`))
 };

@@ -30,6 +30,10 @@ public record Match(String code, String white, String black, String gameId, Resu
         return player.equals(white) || player.equals(black);
     }
 
+    public String rivalOf(String player) {
+        return player.equals(white) ? black : white;
+    }
+
     public Color colorOf(String player) {
         return player.equals(white) ? Color.White : Color.Black;
     }

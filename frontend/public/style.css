@@ -115,6 +115,15 @@ dialog button { display: block; margin: 12px 0 0; background: #ddcdf2; cursor: p
 #new-game { background: #e5b93c; color: #222; font-weight: 600; cursor: pointer; }
 #new-game[hidden], #play-again[hidden] { display: none; }
 
+#replay { display: flex; align-items: center; gap: 6px; margin-top: 12px; }
+#replay[hidden] { display: none; }
+#replay span { flex: 1; text-align: center; font-size: 15px; }
+#replay button { min-width: 38px; min-height: 38px; border: 0; border-radius: 6px; background: #ddcdf2; color: #2e1750; font: inherit; cursor: pointer; }
+#replay button:disabled { opacity: 0.4; cursor: default; }
+
+#connection, #friend { margin: 0 0 8px; color: #ffe08a; }
+#connection:empty, #friend:empty { display: none; }
+
 #seats { display: grid; gap: 12px; margin: 14px 0 18px; }
 #seats:empty { display: none; }
 .seat { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 8px; background: #694d7e; overflow-wrap: anywhere; }

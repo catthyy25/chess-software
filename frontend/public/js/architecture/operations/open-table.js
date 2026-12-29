@@ -25,6 +25,7 @@ export const openMatchTableOperation = (games, matches, session, keys) => async 
         canMove: side => side === color,
         canResign: color !== null,
         loserIfResigns: () => color,
+        isFriendConnected: async () => color === null || await matches.presence(code, player, key) === "connected",
         load: () => games.retrieve(match.gameId),
         move: move => matches.move(code, player, key, move),
         resign: () => matches.resign(code, player, key)

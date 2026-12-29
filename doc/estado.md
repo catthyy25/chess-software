@@ -10,10 +10,10 @@ Revisado el 29 de diciembre de 2026.
 | player-service | 8081 | Hecho | MySQL, la misma base de datos que register-service | 11 |
 | register-service | 8082 | Hecho: registro, perfil y baja | MySQL | 39 |
 | login-service | 8083 | Login hecho | MySQL, la misma base de datos que register-service | 8 |
-| match-service | 8084 | Terminado: jugar con un amigo, resultado e historial | MySQL, la misma base de datos que register-service | 50 |
-| frontend | 8000, con NGINX | Hecho: portada, registro, login, perfil, invitado, salas, tablero, historial y espectador | | 21 |
+| match-service | 8084 | Terminado: jugar con un amigo, resultado e historial | MySQL, la misma base de datos que register-service | 54 |
+| frontend | 8000, con NGINX | Hecho: portada, registro, login, perfil, invitado, salas, tablero, historial, repetición y espectador | | 25 |
 
-Pasan los 199 tests de Java y los 21 del frontend.
+Pasan los 203 tests de Java y los 25 del frontend.
 
 ## Qué hay hecho
 
@@ -64,6 +64,7 @@ Pasan los 199 tests de Java y los 21 del frontend.
 - `CodeGenerator` sortea el código y no repite ninguno que ya se haya usado. `ColorChooser` comprueba el color o lo sortea.
 - `POST /matches/{code}/players` une a la segunda persona, que recibe el otro color. Entonces `HttpGameGateway` pide la partida a game-service y la sala guarda su id.
 - Quien crea la sala y quien se une reciben una llave secreta, que `SeatKeys` crea y comprueba. Para mover, rendirse o cancelar hay que enviarla: saber el id de otra persona no basta. Están en la tabla `seat_keys`, y consultar la sala no las enseña.
+- `PUT /matches/{code}/presence` avisa de que alguien sigue en la partida, y responde si el rival también está. `PresenceMonitor` lo da por desconectado tras 15 segundos sin noticias. Se guarda en memoria, porque solo importa en ese momento.
 - Solo caben dos personas, y nadie puede unirse a su propia sala: responde 409.
 - Si game-service está apagado responde 503, y la sala sigue abierta.
 - `PlayMatchOperation` comprueba que quien juega está en la sala y que ya han entrado las dos personas. Después ejecuta una `MatchAction`: `MoveAction` o `ResignAction`.
@@ -115,13 +116,16 @@ Pasan los 199 tests de Java y los 21 del frontend.
 - En la partida con un amigo se ve quién juega, un borde dorado marca el turno y solo se pueden mover las piezas propias. Con negras, el tablero sale girado.
 - Los movimientos del rival aparecen sin recargar: la página pregunta cada segundo a game-service hasta que termina la partida.
 - Si una tercera persona abre la dirección de la partida, puede mirarla, pero no mover.
+- Al terminar una partida salen cuatro botones para recorrerla: principio, anterior, siguiente y final. `replayOf` usa las posiciones que ya guarda la partida.
+- Si el rival se va, sale `Your friend is disconnected`. Si falla el servidor, `Connection lost. Trying again...`, y se quita solo al volver. NGINX espera 2 segundos como mucho a un servicio apagado.
+- Una pestaña mucho tiempo en segundo plano puede salir como desconectada, porque el navegador frena sus temporizadores.
 - `Menu` vuelve a `play.html`.
-- El perfil enseña la tarjeta `Your games`: rival, color, resultado, cómo acabó y fecha. Al pulsar una partida se abre su tablero final. El invitado no tiene historial, porque no tiene perfil.
+- El perfil enseña la tarjeta `Your games`: rival, color, resultado, cómo acabó y fecha. Al pulsar una partida se abre su tablero final, y se puede repetir jugada a jugada. El invitado no tiene historial, porque no tiene perfil.
 - Al coronar, una ventana pregunta la pieza. Si se cierra sin elegir, el peón no se mueve.
 - Las reglas siguen solo en Java. La página solo sabe cuándo preguntar: si un peón va a la fila 1 u 8.
 - La partida sigue al recargar, porque su id queda en la dirección.
 - NGINX reparte `/games`, `/local-games`, `/players`, `/users`, `/login` y `/matches`. De `/games` y de `/players/{id}` solo deja leer y de `/users/{id}` solo modificar y borrar; lo demás responde 403.
-- Está probada a mano en el navegador: las piezas se mueven y capturan, y sale la ventana de coronación. El registro y el login con usuario están probados con MySQL. El perfil, la baja y el login con email están probados con un MySQL de prueba. También las salas, con dos personas a la vez: jaque mate, rendirse, recargar, cancelar y un código que no existe. Los casos de uso tienen 21 tests automáticos, con dobles de prueba.
+- Está probada a mano en el navegador: las piezas se mueven y capturan, y sale la ventana de coronación. El registro y el login con usuario están probados con MySQL. El perfil, la baja y el login con email están probados con un MySQL de prueba. También las salas, con dos personas a la vez: jaque mate, rendirse, recargar, cancelar y un código que no existe. Los casos de uso tienen 25 tests automáticos, con dobles de prueba.
 
 ## Decisiones tomadas
 
@@ -153,6 +157,7 @@ Pasan los 199 tests de Java y los 21 del frontend.
 | Las partidas de dos personas en la misma pantalla no salen en el historial | La aplicación no sabe quién es la otra persona, así que no puede decir si se ganó o se perdió |
 | Las partidas con un amigo van en `/games` y las de una sola pantalla en `/local-games`, cada una con su tabla | En las primeras hay que comprobar quién mueve, y eso lo hace match-service. Por eso desde el navegador `/games` solo se puede leer. Las operaciones son las mismas |
 | Cada asiento tiene una llave secreta, en vez de una sesión con token | Protege las partidas sin tocar las cuentas. Va en su propia tabla para que no salga nunca al consultar la sala |
+| Si el rival se desconecta, solo se avisa | Puede haber sido un corte de conexión. La partida queda abierta por si vuelve |
 | El historial guarda el resultado, pero no los movimientos | Ya los guarda game-service. Repetirlos sería tener lo mismo en dos sitios |
 | La página pregunta cada segundo si hay algo nuevo, sin WebSockets | Es lo más sencillo, y en ajedrez un segundo de espera no se nota |
 | Registrarse entra directamente al juego | Acaba de escribir sus datos, y pedirle el login sería repetirlos |
@@ -202,3 +207,5 @@ Pasan los 199 tests de Java y los 21 del frontend.
 | 29 dic | El botón `Play on this computer` pasa a llamarse `Two players, one screen`, para no confundirlo con jugar contra la máquina |
 | 29 dic | Desde el navegador ya no se puede mover en una partida con un amigo sin pasar por match-service. Las de una sola pantalla pasan a `/local-games`. Las antiguas siguen en la tabla `games`, pero su dirección ya no se abre |
 | 29 dic | match-service: una llave secreta por asiento, con `SeatKeys` y `KeyStore`. Las partidas con un amigo que estaban a medias ya no se pueden continuar |
+| 29 dic | Repetir jugada a jugada una partida terminada, con `replay.js` |
+| 29 dic | Avisos cuando el rival se desconecta, con `CheckPresenceOperation` y `PresenceMonitor`, y cuando falla el servidor |

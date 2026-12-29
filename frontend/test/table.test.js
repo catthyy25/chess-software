@@ -21,6 +21,12 @@ test("Someone who only watches cannot move or resign", async () => {
     assert.equal(table.canResign, false);
 });
 
+test("A table tells if the friend is connected", async () => {
+    assert.equal(await (await openAs("p2")).isFriendConnected(), true);
+    assert.equal(await (await openAs("p1")).isFriendConnected(), false);
+    assert.equal(await (await openAs("viewer")).isFriendConnected(), true);
+});
+
 test("On one computer both colors move", async () => {
     const table = openLocalTableOperation(inMemoryGames())("game-1");
     assert.equal(table.canMove("White") && table.canMove("Black"), true);

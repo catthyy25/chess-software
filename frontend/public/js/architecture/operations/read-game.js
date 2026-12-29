@@ -7,6 +7,7 @@ export const readGameOperation = games => async (id, text) => {
     const {symbols, side} = positions.at(-1);
     const status = await games.status(id);
     return {
+        positions,
         symbols,
         side,
         status,

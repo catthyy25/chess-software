@@ -21,12 +21,21 @@
         <h1>ChessGame</h1>
         <div id="seats"></div>
         <p id="status" aria-live="polite">Create a game to start</p>
+        <p id="connection" role="status"></p>
+        <p id="friend" role="status"></p>
         <p id="error" role="alert"></p>
         <button id="new-game">New game</button>
         <button id="resign" hidden>Resign</button>
         <p id="code"></p>
         <h2>Moves</h2>
         <ol id="moves" tabindex="0" aria-label="Moves"></ol>
+        <div id="replay" hidden>
+            <button data-step="first" aria-label="First position">|&lt;</button>
+            <button data-step="previous" aria-label="Previous move">&lt;</button>
+            <span aria-live="polite"></span>
+            <button data-step="next" aria-label="Next move">&gt;</button>
+            <button data-step="last" aria-label="Last position">&gt;|</button>
+        </div>
     </section>
 </main>
 <dialog id="promotion" aria-labelledby="promotion-title">

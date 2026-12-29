@@ -23,6 +23,10 @@ export const createMovePicker = (container, play) => {
             board.draw(game.symbols);
             board.enable(canMove);
             board.spotlight(game.isInCheck, game.king);
+        },
+        replay: ({symbols, index, total}, game) => {
+            board.draw(symbols);
+            board.spotlight(game.isInCheck && index === total, game.king);
         }
     };
 };

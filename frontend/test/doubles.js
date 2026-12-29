@@ -24,6 +24,7 @@ export const inMemoryMatches = (...matches) => ({
     cancel: async (code, player, key) => `${code} ${player} ${key}`,
     move: async (code, player, key, move) => `${code} ${player} ${key} ${move}`,
     resign: async (code, player, key) => `${code} ${player} ${key}`,
+    presence: async (code, player, key) => key ? "connected" : "disconnected",
     history: async player => matches.filter(match => match.result && [match.white, match.black].includes(player))
 });
 

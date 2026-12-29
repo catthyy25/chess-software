@@ -67,6 +67,7 @@ Opcional, porque el enunciado no lo pide:
 ## Ideas si sobra tiempo
 
 - Sesión con token. Se decidió no hacerla: las partidas ya se protegen con una llave por asiento, y el perfil con la contraseña.
+- Temporizador por jugador. El tiempo tendría que llevarlo el servidor, y haría falta perder por tiempo.
 - Chat o emojis entre jugadores.
 - Jugar contra la máquina.
 - Recuperar la contraseña olvidada. Necesita enviar correos y enlaces que caduquen.

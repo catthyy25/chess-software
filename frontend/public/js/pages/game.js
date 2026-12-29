@@ -54,8 +54,15 @@ const start = async () => {
 };
 
 const follow = async () => {
-    await table.load().then(update).catch(() => {});
+    const isOnline = await table.load().then(update).then(() => true, () => false);
+    element("connection").textContent = isOnline ? "" : "Connection lost. Trying again...";
     if (!game?.isFinished) setTimeout(follow, 1000);
+};
+
+const watchFriend = async () => {
+    const isConnected = game.isFinished || await table.isFriendConnected().catch(() => true);
+    element("friend").textContent = isConnected ? "" : "Your friend is disconnected";
+    if (!game.isFinished) setTimeout(watchFriend, 5000);
 };
 
 const openMatch = async code => {
@@ -63,6 +70,7 @@ const openMatch = async code => {
     if (!next.id) return location.replace(`/waiting.html#${code}`);
     view.prepareMatch(code, next.color, await findPlayer(next.match.white), await findPlayer(next.match.black));
     await open(next);
+    watchFriend();
     await follow();
 };
 

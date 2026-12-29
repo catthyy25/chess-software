@@ -44,7 +44,7 @@ frontend/
     pages.css        portada y formularios
     js/
       architecture/      no conoce el navegador ni la red
-        model/           FEN, movimientos, coronación, estado, sala y usuario
+        model/           FEN, movimientos, repetición, coronación, estado, sala y usuario
         operations/      casos de uso: entrar, salas, abrir y leer la partida, historial
         ports/           lo que se necesita de fuera: partidas, salas, jugadores, usuarios, llaves y sesión
       infrastructure/
@@ -128,6 +128,7 @@ Desde el navegador, de `/games` solo se puede leer: NGINX responde 403 a lo dem�
 | `DELETE /matches/{code}` | Cancela la sala de `playerId` si aún espera. Necesita `key` | 204, 403, 404, 409 |
 | `PUT /matches/{code}/moves/{move}` | Mueve con el color de `playerId`. Necesita `key` | 200, 400, 403, 404, 409, 503 |
 | `POST /matches/{code}/resignation` | Rinde a `playerId` con su color. Necesita `key` | 200, 403, 404, 409, 503 |
+| `PUT /matches/{code}/presence` | Avisa de que `playerId` sigue conectado, y responde `connected` o `disconnected` según esté el rival. Necesita `key` | 200, 403, 404, 409 |
 | `GET /matches?playerId=...` | Devuelve las últimas 20 partidas acabadas de esa persona | 200, 400 |
 | `GET /matches/{code}` | Devuelve la sala. Mientras falta alguien, no tiene su color ni `gameId`. Al acabar tiene `result` y `endedAt` | 200, 404 |
 
