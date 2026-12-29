@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Watch a game - ChessGame</title>
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="/style.css">
+    <link rel="stylesheet" href="/pages.css">
+    <script type="module" src="/js/watch.js"></script>
+    <script type="module" src="/js/spectator.js"></script>
+    <script type="module" src="/js/player.js"></script>
+</head>
+<body>
+<header>
+    <a id="profile"><span class="avatar" aria-hidden="true"></span><span id="player-name"></span></a>
+    <button id="leave">Leave</button>
+</header>
+<form class="card wide" method="post">
+    <h1>Watch a game</h1>
+    <label>Write the code of the game
+        <input class="code-input" name="code" inputmode="numeric" autocomplete="off" maxlength="7" pattern="\d{3} ?\d{3}" title="6 numbers" placeholder="000 000" required></label>
+    <p>Ask one of the players for it. You can watch, but not move.</p>
+    <p class="form-error" role="alert"></p>
+    <button class="button primary">Watch</button>
+    <p data-only="player"><a href="/play.html">Back</a></p>
+</form>
+</body>
+</html>

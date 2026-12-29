@@ -10,6 +10,7 @@
     <script type="module" src="/js/profile.js"></script>
     <script type="module" src="/js/close-account.js"></script>
     <script type="module" src="/js/history.js"></script>
+    <script type="module" src="/js/spectator.js"></script>
 </head>
 <body>
 <main class="profile">
@@ -31,7 +32,7 @@
     <p><a id="back" href="/play.html">Back</a></p>
     <button type="button" id="close-account">Delete account</button>
 </form>
-<section class="card" aria-labelledby="history-title">
+<section class="card" data-only="player" aria-labelledby="history-title">
     <h1 id="history-title">Your games</h1>
     <p id="history-message" role="status"></p>
     <ul id="history"></ul>

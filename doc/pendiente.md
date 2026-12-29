@@ -4,13 +4,15 @@ En orden recomendado. Al terminar algo, se marca y se pasa a [estado.md](estado.
 
 ## Por dónde seguir
 
-**Siguiente tarea: el espectador** (apartado 4).
+**Siguiente tarea: ordenar el frontend en hexagonal ligera.**
 
-**Lo que queda, en orden:**
+**Lo que pide el enunciado y aún falta, en orden:**
 
-1. Espectador: que pueda ver partidas, sin crear ni jugar.
-2. backend: decidir qué hace, ahora que NGINX ya reparte las peticiones.
-3. Entrega: UML en PDF y README del proyecto.
+1. Frontend hexagonal ligera: interfaz, casos de uso, puerto de servicio y adaptador HTTP, con un doble de prueba. Cuenta en el 25 % de arquitectura.
+2. README en la raíz: objetivo, ejecución, los dos niveles de arquitectura, rutas, modelo de datos, idea propia, límites, verificación y capturas del tablero, de una sala y del historial.
+3. Un `.env.example` sin contraseñas, para que el profesor pueda arrancarlo.
+4. Prueba final desde una copia limpia, y otra reiniciando los servicios para ver que las partidas siguen.
+5. Repositorio público, con la versión final en la rama principal. Ahora `master` solo tiene el primer commit y todo está en `develop`.
 
 **Para encenderlo todo:** está en [arquitectura.md](arquitectura.md#cómo-arrancar).
 
@@ -37,8 +39,8 @@ Mejora opcional: si dos personas se unen a la misma sala en el mismo instante, l
 
 ## 4. backend y frontend
 
-- [ ] backend: unir los servicios por HTTP, con `HttpClient` como en la [kata 3](videos-clase.md#kata-3-http-json-y-dto).
-- [ ] El espectador solo puede ver partidas, sin botones para crear ni jugar.
+- [x] El espectador solo puede ver partidas, sin botones para crear ni jugar.
+- [x] El backend que pide el enunciado son los cinco servicios juntos. Se quita el módulo `backend`, que estaba vacío.
 
 ## 5. Entrega
 

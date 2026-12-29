@@ -113,7 +113,7 @@ dialog::backdrop { background: #1a0b30b3; }
 dialog button { display: block; margin: 12px 0 0; background: #ddcdf2; cursor: pointer; }
 
 #new-game { background: #e5b93c; color: #222; font-weight: 600; cursor: pointer; }
-#new-game[hidden] { display: none; }
+#new-game[hidden], #play-again[hidden] { display: none; }
 
 #seats { display: grid; gap: 12px; margin: 14px 0 18px; }
 #seats:empty { display: none; }

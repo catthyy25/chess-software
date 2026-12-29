@@ -1,6 +1,5 @@
 *
 !pom.xml
-!backend/pom.xml
 !frontend/pom.xml
 !*-service
 **/target

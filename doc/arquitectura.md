@@ -39,6 +39,7 @@ frontend/
     room.html        configurar una sala
     waiting.html     código de la sala y espera
     join.html        unirse con un código
+    watch.html       mirar una partida con su código
     game.html        tablero
     profile.html     datos de la cuenta y avatar
     style.css        colores y tablero
@@ -56,6 +57,9 @@ frontend/
       room.js        crea la sala
       waiting.js     espera a la segunda persona
       join.js        busca la sala y se une
+      watch.js       busca la partida para mirarla
+      players-only.js  lleva al espectador a watch.html
+      spectator.js   oculta al espectador lo que es de jugadores
       theme.js       recuerda los colores del tablero
       main.js        une las piezas del tablero
       tables.js      los dos modos de jugar

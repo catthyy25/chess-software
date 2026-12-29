@@ -12,7 +12,6 @@ Revisado el 29 de diciembre de 2026.
 | login-service | 8083 | Login hecho | MySQL, la misma base de datos que register-service | 8 |
 | match-service | 8084 | Terminado: jugar con un amigo, resultado e historial | MySQL, la misma base de datos que register-service | 43 |
 | frontend | 8000, con NGINX | En curso: portada, registro, login, perfil, invitado, salas y tablero | | 0 |
-| backend | sin asignar | Solo tiene el `pom.xml` | | 0 |
 
 Los 191 tests pasan.
 
@@ -101,7 +100,9 @@ Los 191 tests pasan.
 - El avatar es una de las seis piezas. En player-service se guarda su nombre (`queen`), y cualquier otro valor, como `default.png`, se ve como un peón.
 - Los datos de quien entra se guardan en el navegador (`sessionStorage`), solo en esa pestaña y sin la contraseña. Sirven para enseñarlos, no como sesión segura: los servicios no comprueban quién mueve.
 - Sin haber entrado, `game.html` devuelve a la portada. `Leave` borra esos datos y también vuelve a ella.
-- Quien se registra como espectador todavía puede mover.
+- Quien se registra como espectador entra en `watch.html`, escribe el código de una sala y mira la partida en directo. No puede crear, unirse ni jugar: esas páginas lo devuelven a `watch.html`. Tampoco tiene historial.
+- El límite del espectador está en la página. En una partida ajena, match-service responde 403 si intenta mover, pero no sabe qué tipo de usuario es quien crea una sala.
+- Los jugadores y los invitados también pueden mirar, con `Watch a game`. El código sale junto al tablero.
 - El tablero está en `game.html`, para los dos modos de jugar. Si la dirección acaba en un código de 6 cifras, es una partida con un amigo; si acaba en un id, es de un solo ordenador, donde mueven los dos colores. Se mueve eligiendo la casilla de origen y luego la de destino.
 - Enseña el turno, el jaque, los movimientos rechazados, el final de la partida y la lista de movimientos (`e2e4`).
 - El título (`ChessGame`) y los colores, en tonos violeta, los eligió catthyy25.
@@ -124,6 +125,7 @@ Los 191 tests pasan.
 
 | Decisión | Motivo |
 |---|---|
+| No hay un módulo `backend` | El backend que pide el enunciado son los cinco servicios juntos. El módulo estaba vacío |
 | El login va en login-service, y no hay auth-service | Un servicio crea las cuentas y otro comprueba quién entra. auth-service sería lo mismo con otro nombre |
 | login-service y register-service comparten la base de datos | Los dos usan los mismos usuarios. Solo register-service crea la tabla y escribe en ella |
 | La carpeta de casos de uso se llama `operations` | Es el nombre que usa el profesor |
@@ -187,3 +189,4 @@ Los 191 tests pasan.
 | 28 dic | Páginas para jugar con un amigo: `play.html`, `room.html`, `waiting.html` y `join.html`. Cancelar la sala con `CancelMatchOperation` |
 | 28 dic | match-service: guardar el resultado con `ResultRecorder` y enseñar el historial en el perfil, con `RetrieveHistoryOperation` |
 | 29 dic | game-service y player-service guardan en MySQL, con `SqlGameStore` y `SqlPlayerStore`. Se quitan los stores de ficheros. Un contenedor por servicio |
+| 29 dic | Modo espectador: `watch.html` para mirar una partida con su código |

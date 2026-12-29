@@ -10,7 +10,6 @@
     <packaging>pom</packaging>
     <modules>
         <module>frontend</module>
-        <module>backend</module>
         <module>game-service</module>
         <module>login-service</module>
         <module>player-service</module>
