@@ -1,0 +1,31 @@
+import {colorOf} from "../model/match.js";
+import {playerIdOf} from "../model/user.js";
+
+export const openLocalTableOperation = games => id => ({
+    id,
+    canMove: () => true,
+    canResign: true,
+    loserIfResigns: side => side,
+    load: () => games.retrieve(id),
+    move: move => games.move(id, move),
+    resign: () => games.resign(id)
+});
+
+export const startGameOperation = games => async () => openLocalTableOperation(games)(await games.create());
+
+export const openMatchTableOperation = (games, matches, session) => async code => {
+    const player = playerIdOf(session.current());
+    const match = await matches.retrieve(code);
+    const color = colorOf(match, player);
+    return {
+        id: match.gameId,
+        match,
+        color,
+        canMove: side => side === color,
+        canResign: color !== null,
+        loserIfResigns: () => color,
+        load: () => games.retrieve(match.gameId),
+        move: move => matches.move(code, player, move),
+        resign: () => matches.resign(code, player)
+    };
+};

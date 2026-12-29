@@ -21,10 +21,11 @@ Si la documentación y el código no coinciden, manda el código: avísame de la
 ## Arquitectura hexagonal
 
 - `architecture` (`application` en login-service, que sigue el código del profe) contiene el modelo, las reglas, las operaciones y los puertos. No usa librerías externas.
-- `infrastructure` contiene los adaptadores (Javalin, Gson, ficheros, MySQL).
+- `infrastructure` contiene los adaptadores (Javalin, Gson, MySQL).
 - `infrastructure` depende de `architecture`, nunca al revés.
 - Las operaciones reciben interfaces por el constructor, no implementaciones concretas.
 - `Main` es el único sitio donde se crean los adaptadores y se unen las piezas.
+- El frontend sigue la misma idea en `frontend/public/js`: `services.js` elige los adaptadores.
 
 ## Normas de código
 
@@ -50,6 +51,12 @@ Compilar y probar:
 & $mvn compile
 & $mvn -T 1C test
 & $mvn -pl game-service test "-Dtest=CastlingTest"
+```
+
+Tests del frontend, con Node 22 y desde `frontend`:
+
+```powershell
+npm test
 ```
 
 Arrancar todo, con Docker Desktop abierto:

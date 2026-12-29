@@ -4,15 +4,25 @@ En orden recomendado. Al terminar algo, se marca y se pasa a [estado.md](estado.
 
 ## Por dónde seguir
 
-**Siguiente tarea: ordenar el frontend en hexagonal ligera.**
+**Siguiente tarea: el README del proyecto.** El juego está terminado. Queda la entrega.
 
-**Lo que pide el enunciado y aún falta, en orden:**
+**Lo que falta, en orden:**
 
-1. Frontend hexagonal ligera: interfaz, casos de uso, puerto de servicio y adaptador HTTP, con un doble de prueba. Cuenta en el 25 % de arquitectura.
-2. README en la raíz: objetivo, ejecución, los dos niveles de arquitectura, rutas, modelo de datos, idea propia, límites, verificación y capturas del tablero, de una sala y del historial.
-3. Un `.env.example` sin contraseñas, para que el profesor pueda arrancarlo.
-4. Prueba final desde una copia limpia, y otra reiniciando los servicios para ver que las partidas siguen.
-5. Repositorio público, con la versión final en la rama principal. Ahora `master` solo tiene el primer commit y todo está en `develop`.
+1. [ ] README en la raíz (15 % de la nota). El enunciado pide estos apartados:
+   - objetivo, dependencias y versión de Java;
+   - cómo ejecutarlo, con los puertos, la base de datos y el `.env.example`;
+   - arquitectura de sistemas, con un diagrama simple: frontend, servicios, MySQL y rutas;
+   - arquitectura hexagonal de los servicios y del frontend, con carpetas y clases concretas;
+   - rutas y modelo de datos: usuarios, salas, partidas y movimientos;
+   - cómo se conectan dos personas: la sala con código;
+   - idea propia y por qué encaja: modo espectador, y si se quiere el foco sobre el rey;
+   - capturas del tablero, de una sala y del historial;
+   - verificación: los tests, una petición inválida con su respuesta y un adaptador cambiado por un doble;
+   - límites conocidos. Están repartidos en [estado.md](estado.md).
+2. [ ] Pasar `develop` a `master`, que es la rama principal y solo tiene el primer commit.
+3. [ ] Comprobar en GitHub que el repositorio es público.
+4. [ ] Última prueba clonando el repositorio ya publicado.
+5. [ ] Repaso para defenderlo en clase, con [temario.md](temario.md).
 
 **Para encenderlo todo:** está en [arquitectura.md](arquitectura.md#cómo-arrancar).
 
@@ -44,10 +54,15 @@ Mejora opcional: si dos personas se unen a la misma sala en el mismo instante, l
 
 ## 5. Entrega
 
-- [ ] Jugar desde dos ordenadores. Ahora NGINX solo acepta el propio ordenador, y el botón de copiar el código necesita `localhost` o HTTPS.
-- [ ] Añadir a `frontend/nginx.conf` las rutas que falten.
 - [x] Un contenedor de Docker por servicio.
-- [ ] Diagrama de clases UML en PDF, enlazado desde el README del proyecto, que tampoco existe todavía.
+- [x] Frontend hexagonal ligera, con tests.
+- [x] `.env.example`, sin contraseñas de verdad. Probado en una copia limpia: arranca, y las partidas siguen después de apagar y encender.
+- [ ] README, rama principal y repositorio público, como dice arriba.
+
+Opcional, porque el enunciado no lo pide:
+
+- Diagrama de clases UML en PDF. Preguntar al profesor si lo quiere.
+- Jugar desde dos ordenadores. Ahora NGINX solo acepta el propio ordenador, y el botón de copiar el código necesita `localhost` o HTTPS. El enunciado acepta simular dos usuarios.
 
 ## Ideas si sobra tiempo
 

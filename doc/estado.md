@@ -11,9 +11,9 @@ Revisado el 29 de diciembre de 2026.
 | register-service | 8082 | Hecho: registro, perfil y baja | MySQL | 39 |
 | login-service | 8083 | Login hecho | MySQL, la misma base de datos que register-service | 8 |
 | match-service | 8084 | Terminado: jugar con un amigo, resultado e historial | MySQL, la misma base de datos que register-service | 43 |
-| frontend | 8000, con NGINX | En curso: portada, registro, login, perfil, invitado, salas y tablero | | 0 |
+| frontend | 8000, con NGINX | Hecho: portada, registro, login, perfil, invitado, salas, tablero, historial y espectador | | 20 |
 
-Los 191 tests pasan.
+Pasan los 191 tests de Java y los 20 del frontend.
 
 ## Qué hay hecho
 
@@ -119,12 +119,13 @@ Los 191 tests pasan.
 - Las reglas siguen solo en Java. La página solo sabe cuándo preguntar: si un peón va a la fila 1 u 8.
 - La partida sigue al recargar, porque su id queda en la dirección.
 - NGINX reparte `/games`, `/players`, `/users`, `/login` y `/matches`. De `/players/{id}` solo deja leer y de `/users/{id}` solo modificar y borrar; lo demás responde 403.
-- Está probada a mano en el navegador: las piezas se mueven y capturan, y sale la ventana de coronación. El registro y el login con usuario están probados con MySQL. El perfil, la baja y el login con email están probados con un MySQL de prueba. También las salas, con dos personas a la vez: jaque mate, rendirse, recargar, cancelar y un código que no existe. No tiene tests automáticos.
+- Está probada a mano en el navegador: las piezas se mueven y capturan, y sale la ventana de coronación. El registro y el login con usuario están probados con MySQL. El perfil, la baja y el login con email están probados con un MySQL de prueba. También las salas, con dos personas a la vez: jaque mate, rendirse, recargar, cancelar y un código que no existe. Los casos de uso tienen 20 tests automáticos, con dobles de prueba.
 
 ## Decisiones tomadas
 
 | Decisión | Motivo |
 |---|---|
+| El frontend también es hexagonal, en ligero | Lo pide el enunciado. Las páginas llaman a casos de uso, y solo `infrastructure/adapters/http` conoce las rutas |
 | No hay un módulo `backend` | El backend que pide el enunciado son los cinco servicios juntos. El módulo estaba vacío |
 | El login va en login-service, y no hay auth-service | Un servicio crea las cuentas y otro comprueba quién entra. auth-service sería lo mismo con otro nombre |
 | login-service y register-service comparten la base de datos | Los dos usan los mismos usuarios. Solo register-service crea la tabla y escribe en ella |
@@ -190,3 +191,5 @@ Los 191 tests pasan.
 | 28 dic | match-service: guardar el resultado con `ResultRecorder` y enseñar el historial en el perfil, con `RetrieveHistoryOperation` |
 | 29 dic | game-service y player-service guardan en MySQL, con `SqlGameStore` y `SqlPlayerStore`. Se quitan los stores de ficheros. Un contenedor por servicio |
 | 29 dic | Modo espectador: `watch.html` para mirar una partida con su código |
+| 29 dic | JavaScript en hexagonal ligera, con puertos, casos de uso y 20 tests |
+| 29 dic | `.env.example` para arrancar el proyecto en otro ordenador |

@@ -45,35 +45,28 @@ frontend/
     style.css        colores y tablero
     pages.css        portada y formularios
     js/
-      home.js        entrar como invitado
-      register.js    conecta el formulario de registro
-      login.js       conecta el formulario de login
-      entrance.js    envía un formulario y sigue, o enseña el error
-      session.js     recuerda los datos de quien entra
-      player.js      enseña el avatar y el nombre, y permite salir
-      profile.js     rellena y guarda el perfil
-      close-account.js  pregunta y borra la cuenta
-      avatar.js      dibuja los avatares
-      room.js        crea la sala
-      waiting.js     espera a la segunda persona
-      join.js        busca la sala y se une
-      watch.js       busca la partida para mirarla
-      players-only.js  lleva al espectador a watch.html
-      spectator.js   oculta al espectador lo que es de jugadores
-      theme.js       recuerda los colores del tablero
-      main.js        une las piezas del tablero
-      tables.js      los dos modos de jugar
-      history.js     partidas acabadas, en el perfil
-      seats.js       quién juega y de quién es el turno
-      api.js         llama a los servicios
-      fen.js         convierte la partida en posiciones
-      board.js       dibuja el tablero y el foco, y avisa de los clics
-      moves.js       escribe la lista de movimientos
-      promotion.js   pregunta la pieza al coronar
-      resign.js      pregunta antes de rendirse
-      result.js      ventana con el ganador
-      status.js      texto del turno o del final
+      architecture/      no conoce el navegador ni la red
+        model/           FEN, movimientos, coronación, estado, sala y usuario
+        operations/      casos de uso: entrar, salas, abrir y leer la partida, historial
+        ports/           lo que se necesita de fuera: partidas, salas, jugadores, usuarios y sesión
+      infrastructure/
+        adapters/
+          http/          un adaptador por servicio, con fetch
+          storage/       sesión y colores, en sessionStorage
+          ui/            tablero, ventanas, formularios y textos
+      services.js        elige los adaptadores y comprueba que cumplen su puerto
+      pages/             un archivo por página: une un caso de uso con la interfaz
+  test/                  tests de los casos de uso, con dobles
 ```
+
+Es la misma arquitectura hexagonal que en los servicios, más ligera:
+
+- `architecture` no importa nada de `infrastructure`, y no usa `document`, `fetch` ni `sessionStorage`.
+- JavaScript no tiene interfaces. Un puerto es la lista de operaciones que debe tener un adaptador, y `port` avisa al cargar la página si falta alguna.
+- `services.js` hace lo que `Main` en Java. Para usar otro adaptador solo se cambia ese archivo.
+- Los tests pasan dobles (`test/doubles.js`) a los mismos casos de uso.
+
+Camino de un clic en `Create room`: `form.js` lee los campos, `pages/room.js` llama a `createRoomOperation`, que usa el puerto `MatchService`, y `httpMatchService` envía `POST /matches`.
 
 ## Camino de una petición
 
@@ -164,6 +157,8 @@ rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq e3 0 1
 - Si alguien se rinde, la partida acaba con una línea más: `0-1` (ganan negras) o `1-0` (ganan blancas).
 
 ## Cómo arrancar
+
+La primera vez, copiar `.env.example` con el nombre `.env` y cambiar las dos contraseñas. `MYSQL_DATABASE` tiene que ser `register_db`. MySQL solo lee esas contraseñas al crear la base de datos: cambiarlas después no tiene efecto.
 
 1. Abrir Docker Desktop y, en la raíz del proyecto, ejecutar `docker compose up -d --build`. La primera vez tarda unos minutos, porque descarga Java y Maven.
 2. Abrir la página en `http://localhost:8000`. Si dice que un servicio no está disponible, esperar unos segundos y recargar.
