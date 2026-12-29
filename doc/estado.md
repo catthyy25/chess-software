@@ -11,15 +11,15 @@ Revisado el 29 de diciembre de 2026.
 | register-service | 8082 | Hecho: registro, perfil y baja | MySQL | 39 |
 | login-service | 8083 | Login hecho | MySQL, la misma base de datos que register-service | 8 |
 | match-service | 8084 | Terminado: jugar con un amigo, resultado e historial | MySQL, la misma base de datos que register-service | 54 |
-| frontend | 8000, con NGINX | Hecho: portada, registro, login, perfil, invitado, salas, tablero, historial, repetición y espectador | | 25 |
+| frontend | 8000, con NGINX | Hecho: portada, registro, login, perfil, invitado, salas, tablero, historial, repetición y espectador | | 28 |
 
-Pasan los 203 tests de Java y los 25 del frontend.
+Pasan los 203 tests de Java y los 28 del frontend.
 
 ## Qué hay hecho
 
 ### game-service
 
-- **Modelo:** `Board`, `Square`, `File`, `Rank`, `Piece`, `Color`, `Move`, `Position`, `State`, `CastlingRight` y `Game`.
+- **Modelo:** `Board`, `InitialBoard` (dónde empieza cada pieza), `Square`, `File`, `Rank`, `Piece`, `Color`, `Move`, `Position`, `State`, `CastlingRight` y `Game`.
 - **Reglas:** una clase por pieza, más enroque, captura al paso y coronación eligiendo pieza. El detalle está en [reglas-del-juego.md](reglas-del-juego.md).
 - **Final de partida:** jaque, jaque mate, ahogado, tablas por falta de piezas y rendición. Lo decide `StatusDetector`, y una partida terminada no admite más movimientos.
 - **Movimientos posibles:** `GET /games/{id}/moves` devuelve todos los movimientos legales de quien tiene el turno. Los busca `LegalMoveDetector`, que también usan el mate y el ahogado.
@@ -117,7 +117,7 @@ Pasan los 203 tests de Java y los 25 del frontend.
 - Los movimientos del rival aparecen sin recargar: la página pregunta cada segundo a game-service hasta que termina la partida.
 - Si una tercera persona abre la dirección de la partida, puede mirarla, pero no mover.
 - Al terminar una partida salen cuatro botones para recorrerla: principio, anterior, siguiente y final. `replayOf` usa las posiciones que ya guarda la partida.
-- Si el rival se va, sale `Your friend is disconnected`. Si falla el servidor, `Connection lost. Trying again...`, y se quita solo al volver. NGINX espera 2 segundos como mucho a un servicio apagado.
+- Si el rival se va, sale `Your friend is disconnected`. Si falla el servidor, `Connection lost. Trying again...`, y se quita solo al volver. Los dos avisos están en `watchers.js`. NGINX espera 2 segundos como mucho a un servicio apagado.
 - Una pestaña mucho tiempo en segundo plano puede salir como desconectada, porque el navegador frena sus temporizadores.
 - `Menu` vuelve a `play.html`.
 - El perfil enseña la tarjeta `Your games`: rival, color, resultado, cómo acabó y fecha. Al pulsar una partida se abre su tablero final, y se puede repetir jugada a jugada. El invitado no tiene historial, porque no tiene perfil.
@@ -209,3 +209,5 @@ Pasan los 203 tests de Java y los 25 del frontend.
 | 29 dic | match-service: una llave secreta por asiento, con `SeatKeys` y `KeyStore`. Las partidas con un amigo que estaban a medias ya no se pueden continuar |
 | 29 dic | Repetir jugada a jugada una partida terminada, con `replay.js` |
 | 29 dic | Avisos cuando el rival se desconecta, con `CheckPresenceOperation` y `PresenceMonitor`, y cuando falla el servidor |
+| 29 dic | Los avisos de desconexión salen de `game.js` a `watchers.js`, con 3 tests |
+| 29 dic | La colocación inicial de las piezas sale de `Board` a `InitialBoard` |

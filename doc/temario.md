@@ -60,7 +60,6 @@ Clases por encima de 40 líneas, sin `import` ni líneas en blanco:
 
 | Clase | Líneas | Comentario |
 |---|---|---|
-| `Board` | 74 | 32 son la colocación inicial de las piezas |
 | `Game` | 45 | Guarda las posiciones, los observadores y la rendición |
 | `SqlUserStore` | 41 | En el límite; 8 son la interfaz `SqlDialect` |
 | `Piece` | 41 | En el límite |

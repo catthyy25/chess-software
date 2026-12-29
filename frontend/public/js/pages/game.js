@@ -7,6 +7,7 @@ import {applyTheme} from "../infrastructure/adapters/storage/theme.js";
 import {askPromotion, askResign} from "../infrastructure/adapters/ui/dialogs.js";
 import {createGameView} from "../infrastructure/adapters/ui/game-view.js";
 import {codeInAddress, goToMenu} from "../infrastructure/adapters/ui/navigation.js";
+import {watchFriend, watchGame} from "../infrastructure/adapters/ui/watchers.js";
 import {findPlayer, games, keys, localGames, matches, session} from "../services.js";
 
 const element = id => document.getElementById(id);
@@ -53,25 +54,15 @@ const start = async () => {
     await open(next);
 };
 
-const follow = async () => {
-    const isOnline = await table.load().then(update).then(() => true, () => false);
-    element("connection").textContent = isOnline ? "" : "Connection lost. Trying again...";
-    if (!game?.isFinished) setTimeout(follow, 1000);
-};
-
-const watchFriend = async () => {
-    const isConnected = game.isFinished || await table.isFriendConnected().catch(() => true);
-    element("friend").textContent = isConnected ? "" : "Your friend is disconnected";
-    if (!game.isFinished) setTimeout(watchFriend, 5000);
-};
+const isFinished = () => Boolean(game?.isFinished);
 
 const openMatch = async code => {
     const next = await openMatchTable(code);
     if (!next.id) return location.replace(`/waiting.html#${code}`);
     view.prepareMatch(code, next.color, await findPlayer(next.match.white), await findPlayer(next.match.black));
     await open(next);
-    watchFriend();
-    await follow();
+    watchFriend(table.isFriendConnected, element("friend"), isFinished);
+    await watchGame(async () => update(await table.load()), element("connection"), isFinished);
 };
 
 const view = createGameView(element, (origin, target) => attempt(() => move(origin, target)));
