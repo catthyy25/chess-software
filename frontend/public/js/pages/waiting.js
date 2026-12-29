@@ -1,13 +1,13 @@
 import {cancelRoomOperation, checkRoomOperation} from "../architecture/operations/rooms.js";
 import {submitWith} from "../infrastructure/adapters/ui/form.js";
 import {codeInAddress} from "../infrastructure/adapters/ui/navigation.js";
-import {matches, session} from "../services.js";
+import {keys, matches, session} from "../services.js";
 
 const element = id => document.getElementById(id);
 const code = codeInAddress();
 const cancel = element("cancel");
 const checkRoom = checkRoomOperation(matches, session);
-const cancelRoom = cancelRoomOperation(matches, session);
+const cancelRoom = cancelRoomOperation(matches, session, keys);
 
 const show = ({color, isReady}) => {
     element("color").textContent = color;

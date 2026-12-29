@@ -38,11 +38,11 @@ Si la documentación y el código no coinciden, manda el código: avísame de la
 ## Comandos (PowerShell, desde la raíz del proyecto)
 
 `mvn` no está en el PATH y `JAVA_HOME` apunta a Java 25, que no puede compilar este proyecto.
-Ejecuta esto primero en cada terminal nueva. Usa el Maven que trae IntelliJ, así que la ruta cambia si se actualiza:
+Ejecuta esto primero en cada terminal nueva. Busca el Maven que trae IntelliJ, sea cual sea su versión:
 
 ```powershell
 $env:JAVA_HOME = "$env:USERPROFILE\.jdks\openjdk-27"
-$mvn = "C:\Program Files\JetBrains\IntelliJ IDEA 2026.2.2\plugins\maven-plugin\lib\maven3\bin\mvn.cmd"
+$mvn = (Get-ChildItem "$env:ProgramFiles\JetBrains\*\plugins\maven-plugin\lib\maven3\bin\mvn.cmd" | Select-Object -Last 1).FullName
 ```
 
 Compilar y probar:

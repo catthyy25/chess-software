@@ -1,6 +1,7 @@
 package software.ulpgc.matchservice.architecture.operations;
 
 import software.ulpgc.matchservice.architecture.domain.ResultRecorder;
+import software.ulpgc.matchservice.architecture.domain.SeatKeys;
 import software.ulpgc.matchservice.architecture.UseCase;
 import software.ulpgc.matchservice.architecture.model.Match;
 import software.ulpgc.matchservice.architecture.operations.actions.MatchAction;
@@ -12,12 +13,14 @@ public class PlayMatchOperation implements UseCase {
     private final MatchDeserializer deserializer;
     private final MatchAction action;
     private final ResultRecorder recorder;
+    private final SeatKeys keys;
 
-    public PlayMatchOperation(MatchStore store, MatchDeserializer deserializer, MatchAction action, ResultRecorder recorder) {
+    public PlayMatchOperation(MatchStore store, MatchDeserializer deserializer, MatchAction action, ResultRecorder recorder, SeatKeys keys) {
         this.store = store;
         this.deserializer = deserializer;
         this.action = action;
         this.recorder = recorder;
+        this.keys = keys;
     }
 
     @Override
@@ -30,7 +33,7 @@ public class PlayMatchOperation implements UseCase {
 
     private Output play(Match match, Input input) {
         String player = input.get("playerId");
-        if (player == null || !match.has(player)) return new Response(403, "You are not in this match".getBytes());
+        if (!keys.open(match, player, input.get("key"))) return new Response(403, "You are not in this match".getBytes());
         if (!match.isFull()) return new Response(409, "Your friend has not joined yet".getBytes());
         Output output = action.execute(match, input);
         if (output.status() == 200) recordEnd(match, player);

@@ -7,18 +7,23 @@ export const inMemorySession = (user = null) => ({
     forget: () => { user = null; }
 });
 
+export const inMemoryKeys = (saved = {}) => ({
+    keyOf: (code, player) => saved[code + player],
+    remember: (code, player, key) => { saved[code + player] = key; }
+});
+
 export const inMemoryPlayers = (...players) => ({
     createGuest: async () => ({id: "guest-1", name: "Invitado-1"}),
     retrieve: async id => players.find(player => player.id === id) ?? Promise.reject(new Error("Player not found"))
 });
 
 export const inMemoryMatches = (...matches) => ({
-    create: async (player, color) => ({code: "123456", [color.toLowerCase()]: player}),
+    create: async (player, color) => ({code: "123456", key: "key-1", [color.toLowerCase()]: player}),
     retrieve: async code => matches.find(match => match.code === code) ?? Promise.reject(new Error("Match not found")),
-    join: async (code, player) => ({code, player}),
-    cancel: async () => "",
-    move: async (code, player, move) => `${code} ${player} ${move}`,
-    resign: async (code, player) => `${code} ${player}`,
+    join: async (code, player) => ({code, player, key: "key-2"}),
+    cancel: async (code, player, key) => `${code} ${player} ${key}`,
+    move: async (code, player, key, move) => `${code} ${player} ${key} ${move}`,
+    resign: async (code, player, key) => `${code} ${player} ${key}`,
     history: async player => matches.filter(match => match.result && [match.white, match.black].includes(player))
 });
 

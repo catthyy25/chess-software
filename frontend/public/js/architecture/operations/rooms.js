@@ -1,14 +1,25 @@
 import {colorOf, digitsOf, isMatchCode} from "../model/match.js";
 import {playerIdOf} from "../model/user.js";
 
-export const createRoomOperation = (matches, session) => ({color}) =>
-    matches.create(playerIdOf(session.current()), color);
+const keeping = (keys, player) => match => {
+    keys.remember(match.code, player, match.key);
+    return match;
+};
 
-export const joinRoomOperation = (matches, session) => ({code}) =>
-    matches.join(digitsOf(code), playerIdOf(session.current()));
+export const createRoomOperation = (matches, session, keys) => ({color}) => {
+    const player = playerIdOf(session.current());
+    return matches.create(player, color).then(keeping(keys, player));
+};
 
-export const cancelRoomOperation = (matches, session) => code =>
-    matches.cancel(code, playerIdOf(session.current()));
+export const joinRoomOperation = (matches, session, keys) => ({code}) => {
+    const player = playerIdOf(session.current());
+    return matches.join(digitsOf(code), player).then(keeping(keys, player));
+};
+
+export const cancelRoomOperation = (matches, session, keys) => code => {
+    const player = playerIdOf(session.current());
+    return matches.cancel(code, player, keys.keyOf(code, player));
+};
 
 export const checkRoomOperation = (matches, session) => async code => {
     const match = await matches.retrieve(code);

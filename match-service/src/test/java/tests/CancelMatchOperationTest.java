@@ -3,6 +3,7 @@ package tests;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import software.ulpgc.matchservice.architecture.domain.SeatKeys;
 import software.ulpgc.matchservice.architecture.model.Color;
 import software.ulpgc.matchservice.architecture.model.Match;
 import software.ulpgc.matchservice.architecture.operations.CancelMatchOperation;
@@ -16,12 +17,13 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 public class CancelMatchOperationTest {
     private final MatchStore store = new InMemoryMatchStore();
+    private final SeatKeys keys = new SeatKeys(new InMemoryKeyStore());
 
     @BeforeEach
     void saveMatches() {
         Match open = Match.createdBy("ana", Color.White, "111111");
         store.save("111111", new JsonMatchSerializer().serialize(open));
-        store.save("222222", new JsonMatchSerializer().serialize(open.joinedBy("leo", "game-1")));
+        store.save("222222", new JsonMatchSerializer().serialize(Match.createdBy("ana", Color.White, "222222").joinedBy("leo", "game-1")));
     }
 
     @Test
@@ -39,6 +41,14 @@ public class CancelMatchOperationTest {
     }
 
     @Test
+    @DisplayName("Nobody can cancel for the creator without their key")
+    void shouldRejectImpostor() {
+        assertThat(new CancelMatchOperation(store, new JsonMatchDeserializer(), keys)
+                .execute(Map.of("code", "111111", "playerId", "ana", "key", "invented")::get).status()).isEqualTo(403);
+        assertThat(store.exists("111111")).isTrue();
+    }
+
+    @Test
     @DisplayName("A started match cannot be cancelled")
     void shouldRejectStartedMatch() {
         assertThat(statusOfCancelling("222222", "ana")).isEqualTo(409);
@@ -52,7 +62,7 @@ public class CancelMatchOperationTest {
     }
 
     private int statusOfCancelling(String code, String player) {
-        return new CancelMatchOperation(store, new JsonMatchDeserializer())
-                .execute(Map.of("code", code, "playerId", player)::get).status();
+        return new CancelMatchOperation(store, new JsonMatchDeserializer(), keys)
+                .execute(Map.of("code", code, "playerId", player, "key", keys.give(code, player))::get).status();
     }
 }

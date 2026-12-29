@@ -1,6 +1,5 @@
 package software.ulpgc.gameservice.architecture.model;
 
-import org.jetbrains.annotations.NotNull;
 import software.ulpgc.gameservice.architecture.model.board.Color;
 
 import java.util.ArrayList;
@@ -24,7 +23,6 @@ public class Game implements Iterable<Position> {
         this.observers = new ArrayList<>();
     }
 
-    @NotNull
     @Override
     public Iterator<Position> iterator() {
         return positions.iterator();

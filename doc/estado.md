@@ -6,14 +6,14 @@ Revisado el 29 de diciembre de 2026.
 
 | Servicio | Puerto | Estado | Guarda en | Tests |
 |---|---|---|---|---|
-| game-service | 8080 | Se puede jugar una partida | MySQL, la misma base de datos que register-service | 90 |
+| game-service | 8080 | Se puede jugar una partida | MySQL, la misma base de datos que register-service | 91 |
 | player-service | 8081 | Hecho | MySQL, la misma base de datos que register-service | 11 |
 | register-service | 8082 | Hecho: registro, perfil y baja | MySQL | 39 |
 | login-service | 8083 | Login hecho | MySQL, la misma base de datos que register-service | 8 |
-| match-service | 8084 | Terminado: jugar con un amigo, resultado e historial | MySQL, la misma base de datos que register-service | 43 |
-| frontend | 8000, con NGINX | Hecho: portada, registro, login, perfil, invitado, salas, tablero, historial y espectador | | 20 |
+| match-service | 8084 | Terminado: jugar con un amigo, resultado e historial | MySQL, la misma base de datos que register-service | 50 |
+| frontend | 8000, con NGINX | Hecho: portada, registro, login, perfil, invitado, salas, tablero, historial y espectador | | 21 |
 
-Pasan los 191 tests de Java y los 20 del frontend.
+Pasan los 199 tests de Java y los 21 del frontend.
 
 ## Qué hay hecho
 
@@ -25,7 +25,7 @@ Pasan los 191 tests de Java y los 20 del frontend.
 - **Movimientos posibles:** `GET /games/{id}/moves` devuelve todos los movimientos legales de quien tiene el turno. Los busca `LegalMoveDetector`, que también usan el mate y el ahogado.
 - **Color opcional:** mover y rendirse aceptan `?color=White`. Si llega, solo mueve quien tiene el turno, y se rinde ese color. Sin él, se usa el del turno, como en el modo de un solo ordenador.
 - **Guardado automático:** `Game` avisa a sus observadores en cada movimiento y `GameSaver` guarda la partida.
-- **MySQL:** `SqlGameStore` guarda cada partida en la tabla `games`, que crea al arrancar.
+- **MySQL:** `SqlGameStore` guarda cada partida en la tabla `games` si es con un amigo, o en `local_games` si es de dos personas en la misma pantalla. Las crea al arrancar.
 - **Formato:** las partidas se guardan en FEN, una línea por posición. Si alguien se rinde, se añade una última línea: `0-1` si ganan negras o `1-0` si ganan blancas.
 
 ### player-service
@@ -63,6 +63,7 @@ Pasan los 191 tests de Java y los 20 del frontend.
 - `POST /matches` crea una sala y devuelve un código de 6 cifras. Quien la crea elige `White`, `Black` o `Random`.
 - `CodeGenerator` sortea el código y no repite ninguno que ya se haya usado. `ColorChooser` comprueba el color o lo sortea.
 - `POST /matches/{code}/players` une a la segunda persona, que recibe el otro color. Entonces `HttpGameGateway` pide la partida a game-service y la sala guarda su id.
+- Quien crea la sala y quien se une reciben una llave secreta, que `SeatKeys` crea y comprueba. Para mover, rendirse o cancelar hay que enviarla: saber el id de otra persona no basta. Están en la tabla `seat_keys`, y consultar la sala no las enseña.
 - Solo caben dos personas, y nadie puede unirse a su propia sala: responde 409.
 - Si game-service está apagado responde 503, y la sala sigue abierta.
 - `PlayMatchOperation` comprueba que quien juega está en la sala y que ya han entrado las dos personas. Después ejecuta una `MatchAction`: `MoveAction` o `ResignAction`.
@@ -90,7 +91,7 @@ Pasan los 191 tests de Java y los 20 del frontend.
 - Los formularios llevan `method="post"`: si falla el JavaScript, la contraseña no acaba en la dirección de la página.
 - NGINX envía `Cache-Control: no-cache` con la página, para que el navegador pregunte siempre si hay una versión nueva.
 - El invitado no escribe nada: player-service le crea el nombre.
-- `play.html` da tres opciones: jugar con un amigo, unirse con un código o jugar en este ordenador. Sale después de entrar, también para el invitado.
+- `play.html` deja jugar con un amigo, unirse con un código, jugar dos personas en la misma pantalla (`Two players, one screen`) o mirar una partida. Sale después de entrar, también para el invitado.
 - `room.html` configura la sala: piezas (blancas, negras o al azar) y colores del tablero (violeta, verde o madera).
 - `waiting.html` enseña el código, con botones para copiarlo y para cancelar la sala. Pregunta cada segundo si ha entrado alguien, y entonces abre la partida.
 - `join.html` busca la sala al escribir el código y enseña quién espera y qué color toca.
@@ -98,12 +99,13 @@ Pasan los 191 tests de Java y los 20 del frontend.
 - Arriba a la derecha salen el avatar y el usuario. Al pulsarlos se abre `profile.html`, donde se cambian los datos. El invitado no tiene perfil.
 - En el perfil, `Delete account` pide la contraseña y avisa de que no se puede deshacer. Después vuelve a la portada.
 - El avatar es una de las seis piezas. En player-service se guarda su nombre (`queen`), y cualquier otro valor, como `default.png`, se ve como un peón.
-- Los datos de quien entra se guardan en el navegador (`sessionStorage`), solo en esa pestaña y sin la contraseña. Sirven para enseñarlos, no como sesión segura: los servicios no comprueban quién mueve.
+- Los datos de quien entra se guardan en el navegador (`sessionStorage`), solo en esa pestaña y sin la contraseña. Sirven para enseñarlos, no como sesión segura.
+- La llave de cada partida se guarda en `localStorage`, que no se borra al cerrar la pestaña. En otro navegador, esa partida solo se puede mirar.
 - Sin haber entrado, `game.html` devuelve a la portada. `Leave` borra esos datos y también vuelve a ella.
 - Quien se registra como espectador entra en `watch.html`, escribe el código de una sala y mira la partida en directo. No puede crear, unirse ni jugar: esas páginas lo devuelven a `watch.html`. Tampoco tiene historial.
 - El límite del espectador está en la página. En una partida ajena, match-service responde 403 si intenta mover, pero no sabe qué tipo de usuario es quien crea una sala.
 - Los jugadores y los invitados también pueden mirar, con `Watch a game`. El código sale junto al tablero.
-- El tablero está en `game.html`, para los dos modos de jugar. Si la dirección acaba en un código de 6 cifras, es una partida con un amigo; si acaba en un id, es de un solo ordenador, donde mueven los dos colores. Se mueve eligiendo la casilla de origen y luego la de destino.
+- El tablero está en `game.html`, para los dos modos de jugar. Si la dirección acaba en un código de 6 cifras, es una partida con un amigo; si acaba en un id, es de dos personas en la misma pantalla, donde mueven los dos colores. Se mueve eligiendo la casilla de origen y luego la de destino.
 - Enseña el turno, el jaque, los movimientos rechazados, el final de la partida y la lista de movimientos (`e2e4`).
 - El título (`ChessGame`) y los colores, en tonos violeta, los eligió catthyy25.
 - Con jaque o mate, el tablero se oscurece y un foco ilumina al rey atacado. La casilla elegida también se ilumina. La página no calcula el jaque: se lo dice game-service.
@@ -118,8 +120,8 @@ Pasan los 191 tests de Java y los 20 del frontend.
 - Al coronar, una ventana pregunta la pieza. Si se cierra sin elegir, el peón no se mueve.
 - Las reglas siguen solo en Java. La página solo sabe cuándo preguntar: si un peón va a la fila 1 u 8.
 - La partida sigue al recargar, porque su id queda en la dirección.
-- NGINX reparte `/games`, `/players`, `/users`, `/login` y `/matches`. De `/players/{id}` solo deja leer y de `/users/{id}` solo modificar y borrar; lo demás responde 403.
-- Está probada a mano en el navegador: las piezas se mueven y capturan, y sale la ventana de coronación. El registro y el login con usuario están probados con MySQL. El perfil, la baja y el login con email están probados con un MySQL de prueba. También las salas, con dos personas a la vez: jaque mate, rendirse, recargar, cancelar y un código que no existe. Los casos de uso tienen 20 tests automáticos, con dobles de prueba.
+- NGINX reparte `/games`, `/local-games`, `/players`, `/users`, `/login` y `/matches`. De `/games` y de `/players/{id}` solo deja leer y de `/users/{id}` solo modificar y borrar; lo demás responde 403.
+- Está probada a mano en el navegador: las piezas se mueven y capturan, y sale la ventana de coronación. El registro y el login con usuario están probados con MySQL. El perfil, la baja y el login con email están probados con un MySQL de prueba. También las salas, con dos personas a la vez: jaque mate, rendirse, recargar, cancelar y un código que no existe. Los casos de uso tienen 21 tests automáticos, con dobles de prueba.
 
 ## Decisiones tomadas
 
@@ -148,6 +150,9 @@ Pasan los 191 tests de Java y los 20 del frontend.
 | Adminer se abre en el puerto 8091 | El 8080 es de game-service, y el 8090 lo ocupa otro programa en el ordenador de desarrollo |
 | NGINX será la única entrada de las peticiones HTTP, sin Consul | NGINX reparte cada ruta a su servicio. Con pocos servicios y puertos fijos, basta con escribir sus direcciones en la configuración |
 | NGINX también sirve la página, en el puerto 8000 | El navegador habla con un solo origen, así que no hay que configurar CORS en cada servicio |
+| Las partidas de dos personas en la misma pantalla no salen en el historial | La aplicación no sabe quién es la otra persona, así que no puede decir si se ganó o se perdió |
+| Las partidas con un amigo van en `/games` y las de una sola pantalla en `/local-games`, cada una con su tabla | En las primeras hay que comprobar quién mueve, y eso lo hace match-service. Por eso desde el navegador `/games` solo se puede leer. Las operaciones son las mismas |
+| Cada asiento tiene una llave secreta, en vez de una sesión con token | Protege las partidas sin tocar las cuentas. Va en su propia tabla para que no salga nunca al consultar la sala |
 | El historial guarda el resultado, pero no los movimientos | Ya los guarda game-service. Repetirlos sería tener lo mismo en dos sitios |
 | La página pregunta cada segundo si hay algo nuevo, sin WebSockets | Es lo más sencillo, y en ajedrez un segundo de espera no se nota |
 | Registrarse entra directamente al juego | Acaba de escribir sus datos, y pedirle el login sería repetirlos |
@@ -193,3 +198,7 @@ Pasan los 191 tests de Java y los 20 del frontend.
 | 29 dic | Modo espectador: `watch.html` para mirar una partida con su código |
 | 29 dic | JavaScript en hexagonal ligera, con puertos, casos de uso y 20 tests |
 | 29 dic | `.env.example` para arrancar el proyecto en otro ordenador |
+| 29 dic | `Game` deja de usar `@NotNull` de JetBrains: el núcleo ya no importa librerías externas. `CLAUDE.md` busca Maven sin ruta fija |
+| 29 dic | El botón `Play on this computer` pasa a llamarse `Two players, one screen`, para no confundirlo con jugar contra la máquina |
+| 29 dic | Desde el navegador ya no se puede mover en una partida con un amigo sin pasar por match-service. Las de una sola pantalla pasan a `/local-games`. Las antiguas siguen en la tabla `games`, pero su dirección ya no se abre |
+| 29 dic | match-service: una llave secreta por asiento, con `SeatKeys` y `KeyStore`. Las partidas con un amigo que estaban a medias ya no se pueden continuar |

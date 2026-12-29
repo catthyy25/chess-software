@@ -43,7 +43,7 @@ NGINX es la única entrada y reparte las peticiones entre las réplicas. Consul 
 | NGINX reparte las peticiones por turnos | [0:13](https://www.youtube.com/watch?v=uTXxrna7Lgk&t=13s) | NGINX ya se usa, con una sola copia de game-service |
 | Cada servicio se registra en Consul al arrancar | [0:29](https://www.youtube.com/watch?v=uTXxrna7Lgk&t=29s) | No se usa |
 | Consul pregunta cada cierto tiempo si el servicio sigue vivo | [0:36](https://www.youtube.com/watch?v=uTXxrna7Lgk&t=36s) | No se usa |
-| Un `upstream` por servicio y un `location` por ruta; lo demás, 404 | [1:14](https://www.youtube.com/watch?v=uTXxrna7Lgk&t=74s) | Hecho para `/games`, `/players/guest`, `/users` y `/login` en `frontend/nginx.conf`. Lo demás es la página |
+| Un `upstream` por servicio y un `location` por ruta; lo demás, 404 | [1:14](https://www.youtube.com/watch?v=uTXxrna7Lgk&t=74s) | Hecho para `/games`, `/local-games`, `/players/guest`, `/users` y `/login` en `frontend/nginx.conf`. Lo demás es la página |
 | La cabecera `X-Node` dice qué réplica ha contestado | [2:03](https://www.youtube.com/watch?v=uTXxrna7Lgk&t=123s) | Solo hace falta si hay réplicas |
 | Desde Docker, tu ordenador es `host.docker.internal` y no `localhost` | [2:12](https://www.youtube.com/watch?v=uTXxrna7Lgk&t=132s) | Ya no hace falta: cada servicio tiene su contenedor y se usa su nombre |
 | `CompletableFuture` hace peticiones sin bloquear el programa | [3:31](https://www.youtube.com/watch?v=uTXxrna7Lgk&t=211s) | Opcional en backend |
@@ -115,7 +115,7 @@ A tener en cuenta:
 | A una librería la llamas tú; un framework te llama a ti | [0:12](https://www.youtube.com/watch?v=HaR-HHDu0BY&t=12s) | Gson es librería y Javalin es framework |
 | NGINX está en la red pública y los servicios en una red privada | [0:36](https://www.youtube.com/watch?v=HaR-HHDu0BY&t=36s) | Hecho: los servicios no abren puertos al ordenador |
 | Parámetros en la ruta (`/hola/{name}`) y en la consulta (`?n=10`) | [1:58](https://www.youtube.com/watch?v=HaR-HHDu0BY&t=118s) | `JavalinContextInput` lee los dos en player-service. En register-service lee la ruta y el cuerpo. En login-service, `WebLoginDialog` lee el cuerpo |
-| Lo que depende de algo externo es "sucio" y va en `infrastructure` | [3:37](https://www.youtube.com/watch?v=HaR-HHDu0BY&t=217s) | Se cumple, salvo `@NotNull` en `Game` |
+| Lo que depende de algo externo es "sucio" y va en `infrastructure` | [3:37](https://www.youtube.com/watch?v=HaR-HHDu0BY&t=217s) | Se cumple en todos los servicios |
 | Un caso de uso recibe un `Input` y devuelve un `Output` | [4:02](https://www.youtube.com/watch?v=HaR-HHDu0BY&t=242s) | `UseCase`, `JavalinContextInput` y `Response` |
 | El caso de uso recibe el serializador por el constructor y no conoce Gson | [5:40](https://www.youtube.com/watch?v=HaR-HHDu0BY&t=340s) | `CreatePlayerOperation` recibe `PlayerSerializer` |
 

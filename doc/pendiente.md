@@ -66,7 +66,7 @@ Opcional, porque el enunciado no lo pide:
 
 ## Ideas si sobra tiempo
 
-- Sesión con token. Sin ella, quien sepa programar y tenga el código de una sala podría mover por otra persona. Se decidió no hacerla: el juego funciona igual.
+- Sesión con token. Se decidió no hacerla: las partidas ya se protegen con una llave por asiento, y el perfil con la contraseña.
 - Chat o emojis entre jugadores.
 - Jugar contra la máquina.
 - Recuperar la contraseña olvidada. Necesita enviar correos y enlaces que caduquen.

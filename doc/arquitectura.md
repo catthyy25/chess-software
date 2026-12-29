@@ -22,11 +22,9 @@ En login-service la carpeta se llama `application` y no `architecture`, porque p
 
 La regla importante: `infrastructure` depende de `architecture`, nunca al revés.
 
-Una excepción que queda por quitar: `Game` importa `@NotNull` de JetBrains, que es una librería externa.
-
 ## frontend
 
-NGINX es la entrada: entrega la página y pasa cada petición a su servicio: `/games`, `/players`, `/users`, `/login` y `/matches`.
+NGINX es la entrada: entrega la página y pasa cada petición a su servicio: `/games`, `/local-games`, `/players`, `/users`, `/login` y `/matches`.
 
 ```
 frontend/
@@ -48,11 +46,11 @@ frontend/
       architecture/      no conoce el navegador ni la red
         model/           FEN, movimientos, coronación, estado, sala y usuario
         operations/      casos de uso: entrar, salas, abrir y leer la partida, historial
-        ports/           lo que se necesita de fuera: partidas, salas, jugadores, usuarios y sesión
+        ports/           lo que se necesita de fuera: partidas, salas, jugadores, usuarios, llaves y sesión
       infrastructure/
         adapters/
           http/          un adaptador por servicio, con fetch
-          storage/       sesión y colores, en sessionStorage
+          storage/       sesión y colores, en sessionStorage; llaves, en localStorage
           ui/            tablero, ventanas, formularios y textos
       services.js        elige los adaptadores y comprueba que cumplen su puerto
       pages/             un archivo por página: une un caso de uso con la interfaz
@@ -93,6 +91,10 @@ Camino de un clic en `Create room`: `form.js` lee los campos, `pages/room.js` ll
 | `POST /games/{id}/resignation` | Se rinde el color que tiene el turno, o el de `?color=White` | 200, 404, 409 |
 | `GET /games/{id}/moves` | Devuelve los movimientos legales del turno, uno por línea (`e2e4`) | 200, 404 |
 
+Las mismas seis rutas existen con `/local-games`, para las partidas de dos personas en la misma pantalla. Usan las mismas operaciones con otra tabla.
+
+Desde el navegador, de `/games` solo se puede leer: NGINX responde 403 a lo demás. En una partida con un amigo se mueve con `/matches/{code}/moves/{move}`, y match-service llama a `/games` por la red privada.
+
 ### player-service, puerto 8081
 
 | Método y ruta | Qué hace | Respuestas |
@@ -121,13 +123,15 @@ Camino de un clic en `Create room`: `form.js` lee los campos, `pages/room.js` ll
 
 | Método y ruta | Qué hace | Respuestas |
 |---|---|---|
-| `POST /matches` | Crea la sala (`playerId` y `color`: `White`, `Black` o `Random`) y devuelve su código | 201, 400 |
-| `POST /matches/{code}/players` | Une a la segunda persona (`playerId`) y crea la partida | 200, 400, 404, 409, 503 |
-| `DELETE /matches/{code}` | Cancela la sala de `playerId` si aún espera | 204, 403, 404, 409 |
-| `PUT /matches/{code}/moves/{move}` | Mueve con el color de `playerId` | 200, 400, 403, 404, 409, 503 |
-| `POST /matches/{code}/resignation` | Rinde a `playerId` con su color | 200, 403, 404, 409, 503 |
+| `POST /matches` | Crea la sala (`playerId` y `color`: `White`, `Black` o `Random`) y devuelve su código y la llave (`key`) de quien la crea | 201, 400 |
+| `POST /matches/{code}/players` | Une a la segunda persona (`playerId`), crea la partida y devuelve su llave (`key`) | 200, 400, 404, 409, 503 |
+| `DELETE /matches/{code}` | Cancela la sala de `playerId` si aún espera. Necesita `key` | 204, 403, 404, 409 |
+| `PUT /matches/{code}/moves/{move}` | Mueve con el color de `playerId`. Necesita `key` | 200, 400, 403, 404, 409, 503 |
+| `POST /matches/{code}/resignation` | Rinde a `playerId` con su color. Necesita `key` | 200, 403, 404, 409, 503 |
 | `GET /matches?playerId=...` | Devuelve las últimas 20 partidas acabadas de esa persona | 200, 400 |
 | `GET /matches/{code}` | Devuelve la sala. Mientras falta alguien, no tiene su color ni `gameId`. Al acabar tiene `result` y `endedAt` | 200, 404 |
+
+La llave solo sale al crear la sala y al unirse. Sin ella, o con la de otra persona, responde 403 `You are not in this match`.
 
 En player-service los datos van en la URL: `?name=Ana&avatar=cat.png`.
 
@@ -173,9 +177,9 @@ Un servicio también se puede arrancar desde IntelliJ, con `MYSQL_USER` y `MYSQL
 Prueba rápida en PowerShell:
 
 ```
-curl.exe -X POST localhost:8000/games
-curl.exe -X PUT localhost:8000/games/TU_ID/e2e4
-curl.exe localhost:8000/games/TU_ID/status
+curl.exe -X POST localhost:8000/local-games
+curl.exe -X PUT localhost:8000/local-games/TU_ID/e2e4
+curl.exe localhost:8000/local-games/TU_ID/status
 ```
 
 ## Problemas conocidos al arrancar

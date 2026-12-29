@@ -6,15 +6,15 @@ games/
 players/
 users/
 db/
-!.mvn/wrapper/maven-wrapper.jar
 !**/src/main/**/target/
 !**/src/test/**/target/
 .kotlin
-.class
-.jar
-.war
-.zip
-.exe
+*.class
+*.jar
+!.mvn/wrapper/maven-wrapper.jar
+*.war
+*.zip
+*.exe
 .env
 
 

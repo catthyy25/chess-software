@@ -13,10 +13,11 @@ export const openLocalTableOperation = games => id => ({
 
 export const startGameOperation = games => async () => openLocalTableOperation(games)(await games.create());
 
-export const openMatchTableOperation = (games, matches, session) => async code => {
+export const openMatchTableOperation = (games, matches, session, keys) => async code => {
     const player = playerIdOf(session.current());
     const match = await matches.retrieve(code);
     const color = colorOf(match, player);
+    const key = keys.keyOf(code, player);
     return {
         id: match.gameId,
         match,
@@ -25,7 +26,7 @@ export const openMatchTableOperation = (games, matches, session) => async code =
         canResign: color !== null,
         loserIfResigns: () => color,
         load: () => games.retrieve(match.gameId),
-        move: move => matches.move(code, player, move),
-        resign: () => matches.resign(code, player)
+        move: move => matches.move(code, player, key, move),
+        resign: () => matches.resign(code, player, key)
     };
 };

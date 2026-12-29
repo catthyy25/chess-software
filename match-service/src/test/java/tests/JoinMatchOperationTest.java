@@ -4,6 +4,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import software.ulpgc.matchservice.architecture.UseCase;
+import software.ulpgc.matchservice.architecture.domain.SeatKeys;
 import software.ulpgc.matchservice.architecture.exceptions.GameServiceException;
 import software.ulpgc.matchservice.architecture.model.Color;
 import software.ulpgc.matchservice.architecture.model.Match;
@@ -20,6 +21,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 public class JoinMatchOperationTest {
     private final MatchStore store = new InMemoryMatchStore();
+    private final SeatKeys keys = new SeatKeys(new InMemoryKeyStore());
 
     @BeforeEach
     void saveMatches() {
@@ -34,6 +36,13 @@ public class JoinMatchOperationTest {
         assertThat(join("222222", "leo").status()).isEqualTo(200);
         assertThat(saved("111111")).isEqualTo(new Match("111111", "ana", "leo", "game-1", null, null));
         assertThat(saved("222222")).isEqualTo(new Match("222222", "leo", "ana", "game-1", null, null));
+    }
+
+    @Test
+    @DisplayName("The friend receives a key, and it is not saved with the match")
+    void shouldGiveKey() {
+        assertThat(new String(join("111111", "leo").result())).contains("\"key\"");
+        assertThat(store.load("111111")).doesNotContain("key");
     }
 
     @Test
@@ -76,7 +85,7 @@ public class JoinMatchOperationTest {
     }
 
     private UseCase.Output join(GameGateway games, String code, String player) {
-        return new JoinMatchOperation(store, new JsonMatchDeserializer(), new JsonMatchSerializer(), games)
+        return new JoinMatchOperation(store, new JsonMatchDeserializer(), new JsonMatchSerializer(), games, keys)
                 .execute(Map.of("code", code, "playerId", player)::get);
     }
 

@@ -7,13 +7,13 @@ import {applyTheme} from "../infrastructure/adapters/storage/theme.js";
 import {askPromotion, askResign} from "../infrastructure/adapters/ui/dialogs.js";
 import {createGameView} from "../infrastructure/adapters/ui/game-view.js";
 import {codeInAddress, goToMenu} from "../infrastructure/adapters/ui/navigation.js";
-import {findPlayer, games, matches, session} from "../services.js";
+import {findPlayer, games, keys, localGames, matches, session} from "../services.js";
 
 const element = id => document.getElementById(id);
-const readGame = readGameOperation(games);
-const startGame = startGameOperation(games);
-const openLocalTable = openLocalTableOperation(games);
-const openMatchTable = openMatchTableOperation(games, matches, session);
+const readGame = readGameOperation(isMatchCode(codeInAddress()) ? games : localGames);
+const startGame = startGameOperation(localGames);
+const openLocalTable = openLocalTableOperation(localGames);
+const openMatchTable = openMatchTableOperation(games, matches, session, keys);
 let table = null;
 let shown = "";
 let game = null;

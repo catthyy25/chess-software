@@ -6,5 +6,6 @@ import java.util.List;
 
 public interface MatchSerializer {
     String serialize(Match match);
+    String serialize(Match match, String key);
     String serialize(List<Match> matches);
 }

@@ -5,6 +5,7 @@ import org.junit.jupiter.api.Test;
 import software.ulpgc.matchservice.architecture.UseCase;
 import software.ulpgc.matchservice.architecture.domain.CodeGenerator;
 import software.ulpgc.matchservice.architecture.domain.ColorChooser;
+import software.ulpgc.matchservice.architecture.domain.SeatKeys;
 import software.ulpgc.matchservice.architecture.model.Match;
 import software.ulpgc.matchservice.architecture.operations.CreateMatchOperation;
 import software.ulpgc.matchservice.architecture.ports.MatchStore;
@@ -18,6 +19,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 public class CreateMatchOperationTest {
     private final MatchStore store = new InMemoryMatchStore();
+    private final SeatKeys keys = new SeatKeys(new InMemoryKeyStore());
     private final Random random = new Random(1);
 
     @Test
@@ -35,7 +37,15 @@ public class CreateMatchOperationTest {
     void shouldSaveMatch() {
         UseCase.Output output = create(Map.of("playerId", "ana", "color", "Random"));
         assertThat(output.status()).isEqualTo(201);
-        assertThat(store.load(matchIn(output).code())).isEqualTo(new String(output.result()));
+        assertThat(new JsonMatchDeserializer().deserialize(store.load(matchIn(output).code()))).isEqualTo(matchIn(output));
+    }
+
+    @Test
+    @DisplayName("Only the creator receives the key, and it is not saved with the match")
+    void shouldGiveKey() {
+        UseCase.Output output = create(Map.of("playerId", "ana", "color", "White"));
+        assertThat(new String(output.result())).contains("\"key\"");
+        assertThat(store.load(matchIn(output).code())).doesNotContain("key");
     }
 
     @Test
@@ -49,7 +59,7 @@ public class CreateMatchOperationTest {
 
     private UseCase.Output create(Map<String, String> input) {
         return new CreateMatchOperation(store, new JsonMatchSerializer(),
-                new CodeGenerator(store, random), new ColorChooser(random)).execute(input::get);
+                new CodeGenerator(store, random), new ColorChooser(random), keys).execute(input::get);
     }
 
     private Match matchIn(UseCase.Output output) {

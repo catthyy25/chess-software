@@ -30,7 +30,7 @@ import java.sql.DriverManager;
 import java.sql.SQLException;
 
 public class Main {
-    private static final GameStore store = createStore();
+    private static final SqlRunner runner = new SqlRunner(connect());
     private static final GameSerializer serializer = new FenGameSerializer(
             new FenPositionSerializer(new FenBoardSerializer(), new FenStateSerializer()));
     private static final GameDeserializer deserializer = new FenGameDeserializer(
@@ -42,11 +42,10 @@ public class Main {
         Javalin.create(Main::init).start(8080);
     }
 
-    private static GameStore createStore() {
+    private static Connection connect() {
         try {
-            Connection connection = DriverManager.getConnection("jdbc:mysql://" + host("MYSQL_HOST") + ":3306/register_db",
+            return DriverManager.getConnection("jdbc:mysql://" + host("MYSQL_HOST") + ":3306/register_db",
                     System.getenv("MYSQL_USER"), System.getenv("MYSQL_PASSWORD"));
-            return new SqlGameStore(new SqlRunner(connection), new MySqlDialect());
         } catch (SQLException e) {
             throw new RuntimeException(e);
         }
@@ -57,13 +56,18 @@ public class Main {
     }
 
     private static void init(JavalinConfig config) {
-        config.routes.post("/games", c -> execute(c, new CreateGameOperation(store, serializer)));
-        config.routes.get("/games/{id}", c -> execute(c, new RetrieveGameOperation(store)));
-        config.routes.put("/games/{id}/{move}", c -> execute(c, new UpdateGameOperation(
+        addRoutes(config, "/games", new SqlGameStore(runner, new MySqlDialect("games")));
+        addRoutes(config, "/local-games", new SqlGameStore(runner, new MySqlDialect("local_games")));
+    }
+
+    private static void addRoutes(JavalinConfig config, String path, GameStore store) {
+        config.routes.post(path, c -> execute(c, new CreateGameOperation(store, serializer)));
+        config.routes.get(path + "/{id}", c -> execute(c, new RetrieveGameOperation(store)));
+        config.routes.put(path + "/{id}/{move}", c -> execute(c, new UpdateGameOperation(
                 store, deserializer, serializer, new CoordinateMoveDeserializer(), new MoveValidator(), status)));
-        config.routes.post("/games/{id}/resignation", c -> execute(c, new ResignGameOperation(store, deserializer, serializer, status)));
-        config.routes.get("/games/{id}/moves", c -> execute(c, new RetrieveMovesOperation(store, deserializer, legalMoves)));
-        config.routes.get("/games/{id}/status", c -> execute(c, new RetrieveStatusOperation(store, deserializer, status)));
+        config.routes.post(path + "/{id}/resignation", c -> execute(c, new ResignGameOperation(store, deserializer, serializer, status)));
+        config.routes.get(path + "/{id}/moves", c -> execute(c, new RetrieveMovesOperation(store, deserializer, legalMoves)));
+        config.routes.get(path + "/{id}/status", c -> execute(c, new RetrieveStatusOperation(store, deserializer, status)));
     }
 
     private static void execute(Context context, UseCase usecase) {

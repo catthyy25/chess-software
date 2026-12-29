@@ -4,6 +4,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import software.ulpgc.matchservice.architecture.domain.ResultRecorder;
+import software.ulpgc.matchservice.architecture.domain.SeatKeys;
 import software.ulpgc.matchservice.architecture.model.Result;
 import software.ulpgc.matchservice.architecture.UseCase;
 import software.ulpgc.matchservice.architecture.model.Color;
@@ -25,6 +26,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 public class PlayMatchOperationTest {
     private final MatchStore store = new InMemoryMatchStore();
+    private final SeatKeys keys = new SeatKeys(new InMemoryKeyStore());
     private final InMemoryGameGateway games = new InMemoryGameGateway();
     private final ResultRecorder recorder = new ResultRecorder(store, new JsonMatchSerializer(),
             Clock.fixed(Instant.parse("2026-12-28T10:00:00Z"), ZoneOffset.UTC));
@@ -57,8 +59,17 @@ public class PlayMatchOperationTest {
     @DisplayName("Other people cannot play")
     void shouldRejectStranger() {
         assertThat(play(move, "222222", "eva").status()).isEqualTo(403);
-        assertThat(new PlayMatchOperation(store, new JsonMatchDeserializer(), resign, recorder)
+        assertThat(new PlayMatchOperation(store, new JsonMatchDeserializer(), resign, recorder, keys)
                 .execute(Map.of("code", "222222")::get).status()).isEqualTo(403);
+        assertThat(games.received()).isEmpty();
+    }
+
+    @Test
+    @DisplayName("Nobody can play for another person without their key")
+    void shouldRejectImpostor() {
+        keys.give("222222", "ana");
+        assertThat(new PlayMatchOperation(store, new JsonMatchDeserializer(), move, recorder, keys)
+                .execute(Map.of("code", "222222", "playerId", "ana", "move", "e2e4", "key", "invented")::get).status()).isEqualTo(403);
         assertThat(games.received()).isEmpty();
     }
 
@@ -124,7 +135,7 @@ public class PlayMatchOperationTest {
     }
 
     private UseCase.Output play(MatchAction action, String code, String player) {
-        return new PlayMatchOperation(store, new JsonMatchDeserializer(), action, recorder)
-                .execute(Map.of("code", code, "playerId", player, "move", "e2e4")::get);
+        return new PlayMatchOperation(store, new JsonMatchDeserializer(), action, recorder, keys)
+                .execute(Map.of("code", code, "playerId", player, "move", "e2e4", "key", keys.give(code, player))::get);
     }
 }

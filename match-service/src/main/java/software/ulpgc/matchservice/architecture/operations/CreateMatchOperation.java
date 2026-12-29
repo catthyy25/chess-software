@@ -3,6 +3,7 @@ package software.ulpgc.matchservice.architecture.operations;
 import software.ulpgc.matchservice.architecture.UseCase;
 import software.ulpgc.matchservice.architecture.domain.CodeGenerator;
 import software.ulpgc.matchservice.architecture.domain.ColorChooser;
+import software.ulpgc.matchservice.architecture.domain.SeatKeys;
 import software.ulpgc.matchservice.architecture.model.Match;
 import software.ulpgc.matchservice.architecture.ports.MatchStore;
 import software.ulpgc.matchservice.architecture.ports.serialization.MatchSerializer;
@@ -12,12 +13,14 @@ public class CreateMatchOperation implements UseCase {
     private final MatchSerializer serializer;
     private final CodeGenerator codes;
     private final ColorChooser colors;
+    private final SeatKeys keys;
 
-    public CreateMatchOperation(MatchStore store, MatchSerializer serializer, CodeGenerator codes, ColorChooser colors) {
+    public CreateMatchOperation(MatchStore store, MatchSerializer serializer, CodeGenerator codes, ColorChooser colors, SeatKeys keys) {
         this.store = store;
         this.serializer = serializer;
         this.codes = codes;
         this.colors = colors;
+        this.keys = keys;
     }
 
     @Override
@@ -31,8 +34,7 @@ public class CreateMatchOperation implements UseCase {
 
     private String create(String player, String color) {
         Match match = Match.createdBy(player, colors.colorFor(color), codes.next());
-        String value = serializer.serialize(match);
-        store.save(match.code(), value);
-        return value;
+        store.save(match.code(), serializer.serialize(match));
+        return serializer.serialize(match, keys.give(match.code(), player));
     }
 }
