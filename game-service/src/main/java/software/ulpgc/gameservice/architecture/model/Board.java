@@ -15,15 +15,18 @@ public record Board(Map<Square, Piece> pieces) {
     }
 
     public Board move(Square from, Square to) {
-        Map<Square, Piece> newPieces = new HashMap<>(this.pieces);
-        Piece movingPiece = newPieces.remove(from);
-        newPieces.put(to, movingPiece);
-        return new Board(Map.copyOf(newPieces));
+        return remove(from).place(to, pieceAt(from));
     }
 
     public Board remove(Square square) {
         Map<Square, Piece> newPieces = new HashMap<>(this.pieces);
         newPieces.remove(square);
+        return new Board(Map.copyOf(newPieces));
+    }
+
+    public Board place(Square square, Piece piece) {
+        Map<Square, Piece> newPieces = new HashMap<>(this.pieces);
+        newPieces.put(square, piece);
         return new Board(Map.copyOf(newPieces));
     }
 
@@ -38,12 +41,6 @@ public record Board(Map<Square, Piece> pieces) {
 
     public Piece pieceAt(Square square) {
         return pieces.get(square);
-    }
-
-    public Board place(Square square, Piece piece) {
-        Map<Square, Piece> newPieces = new HashMap<>(this.pieces);
-        newPieces.put(square, piece);
-        return new Board(Map.copyOf(newPieces));
     }
 
     public Optional<Square> kingOf(Color color) {

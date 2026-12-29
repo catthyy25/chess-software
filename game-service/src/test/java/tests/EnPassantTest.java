@@ -10,6 +10,7 @@ import software.ulpgc.gameservice.architecture.model.board.Piece;
 import software.ulpgc.gameservice.architecture.model.board.Square;
 
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -20,7 +21,7 @@ public class EnPassantTest {
     private final MoveValidator validator = new MoveValidator();
     private final Position afterDoubleStep = new Position(
             new Board(Map.of(Square.of("e2"), Piece.WhitePawn, Square.of("d4"), Piece.BlackPawn)),
-            new State(Color.White, Set.of()))
+            new State(Color.White, Set.of(), Optional.empty()))
             .apply(new Move(Square.of("e2"), Square.of("e4")));
 
     @Test
@@ -49,7 +50,7 @@ public class EnPassantTest {
     void shouldRejectLateEnPassant() {
         Position position = new Position(
                 new Board(Map.of(Square.of("e4"), Piece.WhitePawn, Square.of("d4"), Piece.BlackPawn)),
-                new State(Color.Black, Set.of()));
+                new State(Color.Black, Set.of(), Optional.empty()));
         assertThatThrownBy(() -> validator.validate(position, new Move(Square.of("d4"), Square.of("e3"))))
                 .isInstanceOf(MoveException.class);
     }

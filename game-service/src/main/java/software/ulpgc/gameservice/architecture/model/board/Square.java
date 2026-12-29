@@ -10,8 +10,8 @@ public record Square(File file, Rank rank) {
         return new Square(fileIn(value), rankIn(value));
     }
 
-    public static Square of(int i, int j) {
-        return new Square(File.values()[i], Rank.values()[j]);
+    public static Square of(int file, int rank) {
+        return new Square(File.values()[file], Rank.values()[rank]);
     }
 
     private static File fileIn(String value) {

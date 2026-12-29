@@ -23,10 +23,18 @@ public class MoveValidator {
         if (piece == null) throw new MoveException("There is no piece on the origin square");
         if (!isTurnOf(piece, position.state())) throw new MoveException("It is not your turn");
         if (capturesOwnPiece(board, move, piece)) throw new MoveException("You cannot capture your own piece");
-        if (!rules.of(piece).allows(board, move) && !castling.allows(position, move) && !enPassant.allows(position, move))
-            throw new MoveException("Move not allowed for " + piece);
-        if (check.isInCheck(position.apply(move).board(), position.state().side()))
-            throw new MoveException("You cannot leave your king in check");
+        if (!isAllowed(position, move, piece)) throw new MoveException("Move not allowed for " + piece);
+        if (leavesKingInCheck(position, move)) throw new MoveException("You cannot leave your king in check");
+    }
+
+    private boolean isAllowed(Position position, Move move, Piece piece) {
+        return rules.of(piece).allows(position.board(), move)
+                || castling.allows(position, move)
+                || enPassant.allows(position, move);
+    }
+
+    private boolean leavesKingInCheck(Position position, Move move) {
+        return check.isInCheck(position.apply(move).board(), position.state().side());
     }
 
     private boolean capturesOwnPiece(Board board, Move move, Piece piece) {

@@ -5,10 +5,7 @@ import org.junit.jupiter.api.Test;
 import software.ulpgc.gameservice.architecture.domain.MoveValidator;
 import software.ulpgc.gameservice.architecture.exceptions.MoveException;
 import software.ulpgc.gameservice.architecture.model.*;
-import software.ulpgc.gameservice.architecture.model.board.Color;
 import software.ulpgc.gameservice.architecture.model.board.Square;
-
-import java.util.Set;
 
 import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -16,7 +13,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 public class MoveValidatorTest {
     private final MoveValidator validator = new MoveValidator();
     private final Position position = new Position(Board.initial(),
-            new State(Color.White, Set.of(CastlingRight.values())));
+            State.initial());
 
     @Test
     @DisplayName("A legal move does not throw an exception")

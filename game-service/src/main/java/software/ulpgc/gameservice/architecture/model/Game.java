@@ -11,16 +11,35 @@ import java.util.stream.Stream;
 public class Game implements Iterable<Position> {
     private final List<Position> positions;
     private final Optional<Color> resigned;
-    private final List<Observer> observers;
-
-    public Game(List<Position> positions) {
-        this(positions, Optional.empty());
-    }
+    private final List<Observer> observers = new ArrayList<>();
 
     public Game(List<Position> positions, Optional<Color> resigned) {
         this.positions = positions;
         this.resigned = resigned;
-        this.observers = new ArrayList<>();
+    }
+
+    public static Game initial() {
+        return new Game(List.of(Position.initial()), Optional.empty());
+    }
+
+    public Game with(Position position) {
+        return notifying(new Game(Stream.concat(stream(), Stream.of(position)).toList(), resigned));
+    }
+
+    public Game resign(Color loser) {
+        return notifying(new Game(positions, Optional.of(loser)));
+    }
+
+    public Position last() {
+        return positions.getLast();
+    }
+
+    public Optional<Color> resigned() {
+        return resigned;
+    }
+
+    public Stream<Position> stream() {
+        return positions.stream();
     }
 
     @Override
@@ -28,34 +47,14 @@ public class Game implements Iterable<Position> {
         return positions.iterator();
     }
 
-    public Stream<Position> stream() {
-        return positions.stream();
-    }
-
-    public Position last() {
-        return positions.get(positions.size()-1);
-    }
-
-    public Optional<Color> resigned() {
-        return resigned;
-    }
-
-    public Game add(Observer observer){
+    public Game add(Observer observer) {
         observers.add(observer);
         return this;
     }
 
-    public Game with(Position position) {
-        return notifying(new Game(Stream.concat(positions.stream(), Stream.of(position)).toList()));
-    }
-
-    public Game resign(Color loser) {
-        return notifying(new Game(positions, Optional.of(loser)));
-    }
-
     private Game notifying(Game next) {
         observers.forEach(next::add);
-        observers.forEach(o -> o.gameChanged(next));
+        observers.forEach(observer -> observer.gameChanged(next));
         return next;
     }
 

@@ -18,7 +18,7 @@ public class GameObserverTest {
     @Test
     @DisplayName("The observer receives the new game after a move")
     void shouldNotifyObserverWithNewGame() {
-        Game game = new Game(List.of(Position.initial())).add(notified::add);
+        Game game = Game.initial().add(notified::add);
         Game next = game.with(Position.initial().apply(new Move(Square.of("e2"), Square.of("e4"))));
         assertThat(notified).containsExactly(next);
     }
@@ -26,7 +26,7 @@ public class GameObserverTest {
     @Test
     @DisplayName("The observer keeps being notified on later moves")
     void shouldKeepObserverAfterMove() {
-        Game game = new Game(List.of(Position.initial())).add(notified::add);
+        Game game = Game.initial().add(notified::add);
         Game first = game.with(game.last().apply(new Move(Square.of("e2"), Square.of("e4"))));
         Game second = first.with(first.last().apply(new Move(Square.of("e7"), Square.of("e5"))));
         assertThat(notified).containsExactly(first, second);
@@ -35,7 +35,7 @@ public class GameObserverTest {
     @Test
     @DisplayName("Nobody is notified when no move is made")
     void shouldNotNotifyWithoutMove() {
-        new Game(List.of(Position.initial())).add(notified::add);
+        Game.initial().add(notified::add);
         assertThat(notified).isEmpty();
     }
 }

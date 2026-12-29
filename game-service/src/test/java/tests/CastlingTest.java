@@ -3,19 +3,17 @@ package tests;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import software.ulpgc.gameservice.architecture.model.*;
-import software.ulpgc.gameservice.architecture.model.board.Color;
 import software.ulpgc.gameservice.architecture.model.board.Piece;
 import software.ulpgc.gameservice.architecture.model.board.Square;
 
 import java.util.Map;
-import java.util.Set;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
 public class CastlingTest {
     private final Position position = new Position(
             new Board(Map.of(Square.of("e1"), Piece.WhiteKing, Square.of("h1"), Piece.WhiteRook)),
-            new State(Color.White, Set.of(CastlingRight.values())));
+            State.initial());
     private final Position castled = position.apply(new Move(Square.of("e1"), Square.of("g1")));
 
     @Test

@@ -12,6 +12,7 @@ import software.ulpgc.gameservice.architecture.model.board.Piece;
 import software.ulpgc.gameservice.architecture.model.board.Square;
 
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -42,7 +43,7 @@ public class CheckTest {
     void shouldRejectMoveThatExposesKing() {
         Position position = new Position(new Board(Map.of(Square.of("e1"), Piece.WhiteKing,
                 Square.of("e2"), Piece.WhiteBishop, Square.of("e8"), Piece.BlackRook)),
-                new State(Color.White, Set.of()));
+                new State(Color.White, Set.of(), Optional.empty()));
         assertThatThrownBy(() -> validator.validate(position, new Move(Square.of("e2"), Square.of("d3"))))
                 .isInstanceOf(MoveException.class)
                 .hasMessage("You cannot leave your king in check");
@@ -52,7 +53,7 @@ public class CheckTest {
     @DisplayName("The king can escape from check")
     void shouldAllowEscapingCheck() {
         Position position = new Position(new Board(Map.of(Square.of("e1"), Piece.WhiteKing,
-                Square.of("e8"), Piece.BlackRook)), new State(Color.White, Set.of()));
+                Square.of("e8"), Piece.BlackRook)), new State(Color.White, Set.of(), Optional.empty()));
         assertThatCode(() -> validator.validate(position, new Move(Square.of("e1"), Square.of("d1"))))
                 .doesNotThrowAnyException();
     }

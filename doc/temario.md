@@ -24,7 +24,7 @@ Lo que se explica en los vídeos de las katas (MySQL, NGINX, Consul, Javalin, DT
 
 | Patrón | Qué resuelve | En el proyecto |
 |---|---|---|
-| Factory Method | Crear objetos con un método estático | `Square.of("e4")`, `Board.initial()`, `Position.initial()`, `Match.createdBy(...)` |
+| Factory Method | Crear objetos con un método estático | `Square.of("e4")`, `Board.initial()`, `State.initial()`, `Position.initial()`, `Game.initial()`, `Match.createdBy(...)` |
 | Iterator | Recorrer sin enseñar cómo se guarda | `Game implements Iterable<Position>` |
 | Command | Cada acción es un objeto | Cada operación implementa `UseCase` y se lanza con `execute` |
 | Observer | Avisar de un cambio sin conocer a quién | `Game.Observer` y `GameSaver` |
@@ -32,7 +32,7 @@ Lo que se explica en los vídeos de las katas (MySQL, NGINX, Consul, Javalin, DT
 | Singleton | Una única instancia de una clase | No se usa |
 | Decorator | Añadir comportamiento envolviendo un objeto | No se usa |
 
-En los apuntes, Factory Method lleva el constructor privado. `Square`, `Board`, `Position` y `Match` son `record`, y un `record` público no puede tener el constructor canónico privado, así que también se pueden crear con `new`.
+En los apuntes, Factory Method lleva el constructor privado. `Square`, `Board`, `State`, `Position` y `Match` son `record`, y un `record` público no puede tener el constructor canónico privado, así que también se pueden crear con `new`.
 
 ## Otros temas
 
@@ -60,6 +60,6 @@ Clases por encima de 40 líneas, sin `import` ni líneas en blanco:
 
 | Clase | Líneas | Comentario |
 |---|---|---|
-| `Game` | 45 | Guarda las posiciones, los observadores y la rendición |
+| `Game` | 43 | Guarda las posiciones, los observadores y la rendición |
 | `SqlUserStore` | 41 | En el límite; 8 son la interfaz `SqlDialect` |
 | `Piece` | 41 | En el límite |

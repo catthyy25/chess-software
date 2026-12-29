@@ -5,12 +5,10 @@ import org.junit.jupiter.api.Test;
 import software.ulpgc.gameservice.architecture.domain.MoveValidator;
 import software.ulpgc.gameservice.architecture.exceptions.MoveException;
 import software.ulpgc.gameservice.architecture.model.*;
-import software.ulpgc.gameservice.architecture.model.board.Color;
 import software.ulpgc.gameservice.architecture.model.board.Piece;
 import software.ulpgc.gameservice.architecture.model.board.Square;
 
 import java.util.Map;
-import java.util.Set;
 
 import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -73,6 +71,6 @@ public class CastlingRuleTest {
                 Square.of("a1"), Piece.WhiteRook,
                 Square.of("h1"), Piece.WhiteRook,
                 Square.of(square), attacker)),
-                new State(Color.White, Set.of(CastlingRight.values())));
+                State.initial());
     }
 }

@@ -40,13 +40,16 @@ public class UpdateGameOperation implements UseCase {
     }
 
     private String update(Input input) throws MoveException {
-        String id = input.get("id");
-        Game game = gameDeserializer.deserialize(store.load(id)).add(new GameSaver(id, store, gameSerializer));
+        Game game = load(input.get("id"));
         if (status.isFinished(game)) throw new MoveException("Game is over");
         if (!isTurnOf(input.get("color"), game)) throw new MoveException("It is not your turn");
         Move move = moveDeserializer.deserialize(input.get("move"));
         validator.validate(game.last(), move);
         return gameSerializer.serialize(game.with(game.last().apply(move)));
+    }
+
+    private Game load(String id) {
+        return gameDeserializer.deserialize(store.load(id)).add(new GameSaver(id, store, gameSerializer));
     }
 
     private boolean isTurnOf(String color, Game game) {

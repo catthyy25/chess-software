@@ -1,15 +1,12 @@
 package software.ulpgc.gameservice.architecture.model;
 
-import software.ulpgc.gameservice.architecture.model.board.Color;
 import software.ulpgc.gameservice.architecture.model.board.Piece;
 import software.ulpgc.gameservice.architecture.model.board.Square;
-
-import java.util.Set;
 
 public record Position(Board board, State state) {
 
     public static Position initial() {
-        return new Position(Board.initial(), new State(Color.White, Set.of(CastlingRight.values())));
+        return new Position(Board.initial(), State.initial());
     }
 
     public Position apply(Move move) {
@@ -18,7 +15,9 @@ public record Position(Board board, State state) {
 
     private Board boardAfter(Move move) {
         Board moved = board.move(move.from(), move.to());
-        return promoted(castled(enPassantCaptured(moved, move), move), move);
+        Board captured = enPassantCaptured(moved, move);
+        Board castled = castled(captured, move);
+        return promoted(castled, move);
     }
 
     private Board enPassantCaptured(Board moved, Move move) {

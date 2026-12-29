@@ -8,24 +8,11 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
 
-public class State {
-    private final Color side;
-    private final Set<CastlingRight> castlingRights;
-    private final Optional<Square> enPassant;
+public record State(Color side, Set<CastlingRight> castlingRights, Optional<Square> enPassant) {
 
-    public State(Color side, Set<CastlingRight> castlingRights) {
-        this(side, castlingRights, Optional.empty());
+    public static State initial() {
+        return new State(Color.White, Set.of(CastlingRight.values()), Optional.empty());
     }
-
-    public State(Color side, Set<CastlingRight> castlingRights, Optional<Square> enPassant) {
-        this.side = side;
-        this.castlingRights = castlingRights;
-        this.enPassant = enPassant;
-    }
-
-    public Color side() { return side; }
-    public Set<CastlingRight> castlingRights() { return castlingRights; }
-    public Optional<Square> enPassant() { return enPassant; }
 
     public State next(Move move, Piece piece) {
         return new State(side.opposite(), remainingRights(move), enPassantAfter(move, piece));
