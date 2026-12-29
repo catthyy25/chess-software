@@ -7,15 +7,12 @@ import software.ulpgc.playerservice.architecture.model.Player;
 import software.ulpgc.playerservice.architecture.ports.PlayerStore;
 import software.ulpgc.playerservice.architecture.operations.CreateGuestOperation;
 import software.ulpgc.playerservice.infrastructure.adapters.deserialization.JsonPlayerDeserializer;
-import software.ulpgc.playerservice.infrastructure.adapters.persistence.FilePlayerStore;
 import software.ulpgc.playerservice.infrastructure.adapters.serialization.JsonPlayerSerializer;
-
-import java.io.File;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
 public class CreateGuestOperationTest {
-    private final PlayerStore store = new FilePlayerStore(new File("players"));
+    private final PlayerStore store = new InMemoryPlayerStore();
     private final UseCase operation = new CreateGuestOperation(store, new JsonPlayerSerializer());
 
     @Test

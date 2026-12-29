@@ -40,7 +40,7 @@ public class Main {
     private static final MatchStore store = createStore();
     private static final MatchSerializer serializer = new JsonMatchSerializer();
     private static final MatchDeserializer deserializer = new JsonMatchDeserializer();
-    private static final GameGateway games = new HttpGameGateway("http://localhost:8080");
+    private static final GameGateway games = new HttpGameGateway("http://" + host("GAME_HOST") + ":8080");
     private static final RandomGenerator random = new SecureRandom();
     private static final ResultRecorder recorder = new ResultRecorder(store, serializer, Clock.systemUTC());
 
@@ -50,12 +50,16 @@ public class Main {
 
     private static MatchStore createStore() {
         try {
-            Connection connection = DriverManager.getConnection("jdbc:mysql://localhost:3306/register_db",
+            Connection connection = DriverManager.getConnection("jdbc:mysql://" + host("MYSQL_HOST") + ":3306/register_db",
                     System.getenv("MYSQL_USER"), System.getenv("MYSQL_PASSWORD"));
             return new SqlMatchStore(new SqlRunner(connection), new MySqlDialect());
         } catch (SQLException e) {
             throw new RuntimeException(e);
         }
+    }
+
+    private static String host(String variable) {
+        return System.getenv().getOrDefault(variable, "localhost");
     }
 
     private static void init(JavalinConfig config) {

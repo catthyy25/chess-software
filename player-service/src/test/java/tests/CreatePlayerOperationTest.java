@@ -4,16 +4,13 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import software.ulpgc.playerservice.architecture.UseCase;
 import software.ulpgc.playerservice.architecture.operations.CreatePlayerOperation;
-import software.ulpgc.playerservice.infrastructure.adapters.persistence.FilePlayerStore;
 import software.ulpgc.playerservice.infrastructure.adapters.serialization.JsonPlayerSerializer;
-
-import java.io.File;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
 public class CreatePlayerOperationTest {
     private final UseCase operation = new CreatePlayerOperation(
-            new FilePlayerStore(new File("players")), new JsonPlayerSerializer());
+            new InMemoryPlayerStore(), new JsonPlayerSerializer());
 
     @Test
     @DisplayName("Returns 400 without a name")

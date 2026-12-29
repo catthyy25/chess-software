@@ -26,9 +26,9 @@ Resumen de las 6 katas de Ingeniería del Software II del canal [@cathaysamoreno
 | `ResultSet` no sale del adaptador | [3:05](https://www.youtube.com/watch?v=4TsOA7whoWc&t=185s) | Se cumple |
 | Con `setAutoCommit(false)`, nada se guarda hasta hacer `commit()` | [3:21](https://www.youtube.com/watch?v=4TsOA7whoWc&t=201s) | No se usa: `SqlRunner` deja el guardado automático |
 | MySQL y Adminer se arrancan con Docker Compose | [4:32](https://www.youtube.com/watch?v=4TsOA7whoWc&t=272s) | Hecho en `docker-compose.yaml` |
-| Migrar es leer de un store y escribir en otro | [5:49](https://www.youtube.com/watch?v=4TsOA7whoWc&t=349s) | Serviría para pasar a MySQL las partidas que están en ficheros |
+| Migrar es leer de un store y escribir en otro | [5:49](https://www.youtube.com/watch?v=4TsOA7whoWc&t=349s) | Así pasaron a MySQL las partidas y los jugadores que estaban en ficheros |
 
-**Receta para game-service y player-service:** crear `SqlGameStore` con su `SqlDialect` dentro, crear `MySqlDialect` y cambiar el store en `Main`. Las operaciones no se tocan.
+**Hecho en game-service y player-service:** `SqlGameStore` con su `SqlDialect` dentro, `MySqlDialect` y el store cambiado en `Main`. Las operaciones no se tocaron.
 
 **Diferencias con la kata:** su puerto guarda objetos (`store(Person)`), y los nuestros guardan texto (`save(id, String)`). Además, el suyo es `Closeable` y cierra la conexión; el nuestro la deja abierta mientras el servicio funciona.
 
@@ -45,7 +45,7 @@ NGINX es la única entrada y reparte las peticiones entre las réplicas. Consul 
 | Consul pregunta cada cierto tiempo si el servicio sigue vivo | [0:36](https://www.youtube.com/watch?v=uTXxrna7Lgk&t=36s) | No se usa |
 | Un `upstream` por servicio y un `location` por ruta; lo demás, 404 | [1:14](https://www.youtube.com/watch?v=uTXxrna7Lgk&t=74s) | Hecho para `/games`, `/players/guest`, `/users` y `/login` en `frontend/nginx.conf`. Lo demás es la página |
 | La cabecera `X-Node` dice qué réplica ha contestado | [2:03](https://www.youtube.com/watch?v=uTXxrna7Lgk&t=123s) | Solo hace falta si hay réplicas |
-| Desde Docker, tu ordenador es `host.docker.internal` y no `localhost` | [2:12](https://www.youtube.com/watch?v=uTXxrna7Lgk&t=132s) | Se usa en `frontend/nginx.conf` |
+| Desde Docker, tu ordenador es `host.docker.internal` y no `localhost` | [2:12](https://www.youtube.com/watch?v=uTXxrna7Lgk&t=132s) | Ya no hace falta: cada servicio tiene su contenedor y se usa su nombre |
 | `CompletableFuture` hace peticiones sin bloquear el programa | [3:31](https://www.youtube.com/watch?v=uTXxrna7Lgk&t=211s) | Opcional en backend |
 
 **Decisión:** aquí se usa NGINX, pero no Consul. En vez de preguntar a Consul, NGINX lleva escrita la dirección de cada servicio.
@@ -54,19 +54,19 @@ La configuración de la kata, adaptada a los cuatro servicios. La que se usa de 
 
 ```nginx
 upstream game {
-    server host.docker.internal:8080;
+    server game-service:8080;
 }
 
 upstream player {
-    server host.docker.internal:8081;
+    server player-service:8081;
 }
 
 upstream register {
-    server host.docker.internal:8082;
+    server register-service:8082;
 }
 
 upstream login {
-    server host.docker.internal:8083;
+    server login-service:8083;
 }
 
 server {
@@ -103,8 +103,8 @@ server {
 A tener en cuenta:
 
 - NGINX usa el puerto 8000. El 8080 de la kata ya lo usa game-service, y el 8091, Adminer.
-- `host.docker.internal` vale mientras los servicios se arranquen desde IntelliJ. Cuando cada uno tenga su contenedor, se cambia por el nombre del contenedor en Docker Compose.
-- Para tener dos réplicas hay que poder cambiar el puerto, que está fijo en cada `Main`. Además, conviene pasar antes a MySQL: con los datos en ficheros, dos réplicas en contenedores distintos no verían las mismas partidas.
+- En `frontend/nginx.conf` se usa el nombre de cada servicio en Docker Compose, como `game-service`, en vez de `host.docker.internal`.
+- Para tener dos réplicas hay que poder cambiar el puerto, que está fijo en cada `Main`. Los datos ya están en MySQL, así que dos réplicas verían las mismas partidas.
 
 ## Kata 4: servidor con Javalin
 
@@ -113,7 +113,7 @@ A tener en cuenta:
 | Idea | Minuto | En el ajedrez |
 |---|---|---|
 | A una librería la llamas tú; un framework te llama a ti | [0:12](https://www.youtube.com/watch?v=HaR-HHDu0BY&t=12s) | Gson es librería y Javalin es framework |
-| NGINX está en la red pública y los servicios en una red privada | [0:36](https://www.youtube.com/watch?v=HaR-HHDu0BY&t=36s) | Falta; va con la kata 5 |
+| NGINX está en la red pública y los servicios en una red privada | [0:36](https://www.youtube.com/watch?v=HaR-HHDu0BY&t=36s) | Hecho: los servicios no abren puertos al ordenador |
 | Parámetros en la ruta (`/hola/{name}`) y en la consulta (`?n=10`) | [1:58](https://www.youtube.com/watch?v=HaR-HHDu0BY&t=118s) | `JavalinContextInput` lee los dos en player-service. En register-service lee la ruta y el cuerpo. En login-service, `WebLoginDialog` lee el cuerpo |
 | Lo que depende de algo externo es "sucio" y va en `infrastructure` | [3:37](https://www.youtube.com/watch?v=HaR-HHDu0BY&t=217s) | Se cumple, salvo `@NotNull` en `Game` |
 | Un caso de uso recibe un `Input` y devuelve un `Output` | [4:02](https://www.youtube.com/watch?v=HaR-HHDu0BY&t=242s) | `UseCase`, `JavalinContextInput` y `Response` |
@@ -142,7 +142,7 @@ A tener en cuenta:
 | Idea | Minuto | En el ajedrez |
 |---|---|---|
 | Hay que leer un texto con la misma codificación con la que se guardó | [1:11](https://www.youtube.com/watch?v=hBOb1vX-ogk&t=71s) | Java usa UTF-8 si no se indica otra |
-| `Stream` para bytes y `Reader` para caracteres | [2:12](https://www.youtube.com/watch?v=hBOb1vX-ogk&t=132s) | `Files.readAllBytes` en los stores de ficheros |
+| `Stream` para bytes y `Reader` para caracteres | [2:12](https://www.youtube.com/watch?v=hBOb1vX-ogk&t=132s) | Ya no se usa: los datos están en MySQL |
 | `try` con recursos los cierra solos | [3:05](https://www.youtube.com/watch?v=hBOb1vX-ogk&t=185s) | `SqlRunner`, con el `PreparedStatement` |
 | Programar con interfaces y métodos muy cortos | [6:39](https://www.youtube.com/watch?v=hBOb1vX-ogk&t=399s) | Normas de [temario.md](temario.md) |
 
@@ -154,7 +154,7 @@ A tener en cuenta:
 |---|---|---|
 | Se trabaja en `develop` y se fusiona en `master` al terminar | [0:58](https://www.youtube.com/watch?v=PQPhtOAE2AQ&t=58s) | Se trabaja en `develop` |
 | Un commit por cada paso | [1:27](https://www.youtube.com/watch?v=PQPhtOAE2AQ&t=87s) | Decisión de [estado.md](estado.md) |
-| Los números mágicos se convierten en constantes | [3:12](https://www.youtube.com/watch?v=PQPhtOAE2AQ&t=192s) | Mejorable: el 9 y el 3 de `toFile` en los stores de ficheros |
+| Los números mágicos se convierten en constantes | [3:12](https://www.youtube.com/watch?v=PQPhtOAE2AQ&t=192s) | Hecho en `CreatePlayerOperation`, con `EMAIL` |
 | Una clase que solo tiene datos se convierte en `record` | [4:12](https://www.youtube.com/watch?v=PQPhtOAE2AQ&t=252s) | `Player`, `User`, `Move`... |
 
 ## De dónde sale

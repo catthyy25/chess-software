@@ -1,13 +1,13 @@
 # Estado del proyecto
 
-Revisado el 28 de diciembre de 2026.
+Revisado el 29 de diciembre de 2026.
 
 ## Resumen
 
 | Servicio | Puerto | Estado | Guarda en | Tests |
 |---|---|---|---|---|
-| game-service | 8080 | Se puede jugar una partida | Ficheros (`games/`) | 90 |
-| player-service | 8081 | Hecho | Ficheros (`players/`) | 11 |
+| game-service | 8080 | Se puede jugar una partida | MySQL, la misma base de datos que register-service | 90 |
+| player-service | 8081 | Hecho | MySQL, la misma base de datos que register-service | 11 |
 | register-service | 8082 | Hecho: registro, perfil y baja | MySQL | 39 |
 | login-service | 8083 | Login hecho | MySQL, la misma base de datos que register-service | 8 |
 | match-service | 8084 | Terminado: jugar con un amigo, resultado e historial | MySQL, la misma base de datos que register-service | 43 |
@@ -26,12 +26,14 @@ Los 191 tests pasan.
 - **Movimientos posibles:** `GET /games/{id}/moves` devuelve todos los movimientos legales de quien tiene el turno. Los busca `LegalMoveDetector`, que también usan el mate y el ahogado.
 - **Color opcional:** mover y rendirse aceptan `?color=White`. Si llega, solo mueve quien tiene el turno, y se rinde ese color. Sin él, se usa el del turno, como en el modo de un solo ordenador.
 - **Guardado automático:** `Game` avisa a sus observadores en cada movimiento y `GameSaver` guarda la partida.
+- **MySQL:** `SqlGameStore` guarda cada partida en la tabla `games`, que crea al arrancar.
 - **Formato:** las partidas se guardan en FEN, una línea por posición. Si alguien se rinde, se añade una última línea: `0-1` si ganan negras o `1-0` si ganan blancas.
 
 ### player-service
 
 - Crear, consultar y modificar jugadores (nombre, avatar y email).
 - Crear invitados con el nombre `Invitado-xxxx`, avatar por defecto y sin email.
+- `SqlPlayerStore` los guarda en la tabla `players`, que crea al arrancar.
 - Al modificar, solo cambian el nombre y el avatar, y lo que llega vacío no borra lo anterior.
 
 ### register-service
@@ -74,6 +76,13 @@ Los 191 tests pasan.
 - La tabla `matches` la crea `SqlMatchStore` al arrancar.
 - Si dos personas se unen en el mismo instante, podría quedarse la última. Está sin resolver.
 - No comprueba que el jugador exista en player-service.
+
+### Contenedores
+
+- `docker compose up -d --build` enciende todo: MySQL, Adminer, los cinco servicios y NGINX.
+- Los cinco servicios usan el mismo `Dockerfile`. Cambia el argumento `SERVICE`, que dice qué módulo va dentro.
+- Todos dependen de MySQL y esperan a que esté listo (`service_healthy`). Además, register-service espera a player-service y match-service a game-service.
+- La dirección de MySQL y de los otros servicios llega en `MYSQL_HOST`, `PLAYER_HOST` y `GAME_HOST`. Sin ellas se usa `localhost`.
 
 ### frontend
 
@@ -129,6 +138,9 @@ Los 191 tests pasan.
 | El perfil se guarda en una sola petición a register-service, que avisa a player-service | La página no tiene que coordinar dos servicios, y la contraseña se comprueba en un solo sitio |
 | Al darse de baja, el jugador pasa a llamarse `Deleted player` | El enunciado pide conservarlo para el historial. Sin su nombre se protege su privacidad, y no se confunde con quien use después ese usuario |
 | Para guardar el perfil hay que escribir la contraseña | Sin sesión segura, bastaría con saber el id de una cuenta para cambiarla |
+| Todo se guarda en MySQL, sin ficheros | Una sola forma de guardar. Además, un contenedor pierde sus ficheros al crearse de nuevo |
+| Un solo `Dockerfile` para los cinco servicios | Se construyen igual. Con uno por servicio, estaría repetido cinco veces |
+| Solo NGINX, MySQL y Adminer abren puertos al ordenador | Los servicios hablan entre ellos por la red privada de Docker, y se entra solo por NGINX |
 | La tabla de usuarios se define solo en `MySqlDialect` | Para no tenerla escrita en dos sitios |
 | Adminer se abre en el puerto 8091 | El 8080 es de game-service, y el 8090 lo ocupa otro programa en el ordenador de desarrollo |
 | NGINX será la única entrada de las peticiones HTTP, sin Consul | NGINX reparte cada ruta a su servicio. Con pocos servicios y puertos fijos, basta con escribir sus direcciones en la configuración |
@@ -174,3 +186,4 @@ Los 191 tests pasan.
 | 28 dic | match-service: mover y rendirse cada persona con su color, con `PlayMatchOperation` y `MatchAction` |
 | 28 dic | Páginas para jugar con un amigo: `play.html`, `room.html`, `waiting.html` y `join.html`. Cancelar la sala con `CancelMatchOperation` |
 | 28 dic | match-service: guardar el resultado con `ResultRecorder` y enseñar el historial en el perfil, con `RetrieveHistoryOperation` |
+| 29 dic | game-service y player-service guardan en MySQL, con `SqlGameStore` y `SqlPlayerStore`. Se quitan los stores de ficheros. Un contenedor por servicio |

@@ -52,16 +52,14 @@ Compilar y probar:
 & $mvn -pl game-service test "-Dtest=CastlingTest"
 ```
 
-Arrancar game-service (8080) y player-service (8081), cada uno en su terminal. Se paran con Ctrl+C:
+Arrancar todo, con Docker Desktop abierto:
 
 ```powershell
-& $mvn -pl game-service compile org.codehaus.mojo:exec-maven-plugin:3.8.0:java "-Dexec.mainClass=software.ulpgc.gameservice.Main"
-& $mvn -pl player-service compile org.codehaus.mojo:exec-maven-plugin:3.8.0:java "-Dexec.mainClass=software.ulpgc.playerservice.Main"
+docker compose up -d --build
 ```
 
-register-service (8082) y login-service (8083) necesitan MySQL y las variables `MYSQL_USER` y `MYSQL_PASSWORD`, que pongo yo.
-Con Docker Desktop abierto, `docker compose up -d` enciende MySQL y Adminer. Después se arrancan sus `Main` desde IntelliJ, primero el de register-service, que crea la tabla.
-Adminer se abre en `http://localhost:8091` y puede estar encendido a la vez que game-service.
+La página se abre en `http://localhost:8000` y Adminer en `http://localhost:8091`.
+Hay que repetir el comando después de cambiar código Java. El usuario y la contraseña de MySQL salen del `.env`.
 
 ## Forma de trabajar
 

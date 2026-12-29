@@ -20,13 +20,17 @@ import software.ulpgc.gameservice.architecture.operations.RetrieveStatusOperatio
 import software.ulpgc.gameservice.architecture.operations.UpdateGameOperation;
 import software.ulpgc.gameservice.infrastructure.adapters.JavalinContextInput;
 import software.ulpgc.gameservice.infrastructure.adapters.deserialization.*;
-import software.ulpgc.gameservice.infrastructure.adapters.persistence.FileGameStore;
+import software.ulpgc.gameservice.infrastructure.adapters.persistence.SqlGameStore;
+import software.ulpgc.gameservice.infrastructure.adapters.persistence.SqlRunner;
+import software.ulpgc.gameservice.infrastructure.adapters.persistence.dialects.MySqlDialect;
 import software.ulpgc.gameservice.infrastructure.adapters.serialization.*;
 
-import java.io.File;
+import java.sql.Connection;
+import java.sql.DriverManager;
+import java.sql.SQLException;
 
 public class Main {
-    private static final GameStore store = new FileGameStore(new File("games"));
+    private static final GameStore store = createStore();
     private static final GameSerializer serializer = new FenGameSerializer(
             new FenPositionSerializer(new FenBoardSerializer(), new FenStateSerializer()));
     private static final GameDeserializer deserializer = new FenGameDeserializer(
@@ -36,6 +40,20 @@ public class Main {
 
     static void main() {
         Javalin.create(Main::init).start(8080);
+    }
+
+    private static GameStore createStore() {
+        try {
+            Connection connection = DriverManager.getConnection("jdbc:mysql://" + host("MYSQL_HOST") + ":3306/register_db",
+                    System.getenv("MYSQL_USER"), System.getenv("MYSQL_PASSWORD"));
+            return new SqlGameStore(new SqlRunner(connection), new MySqlDialect());
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    private static String host(String variable) {
+        return System.getenv().getOrDefault(variable, "localhost");
     }
 
     private static void init(JavalinConfig config) {

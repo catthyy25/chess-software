@@ -23,11 +23,15 @@ public class Main {
 
     private static SessionHandler createSessionHandler() {
         try {
-            return new MySqlSessionHandler(DriverManager.getConnection("jdbc:mysql://localhost:3306/register_db",
+            return new MySqlSessionHandler(DriverManager.getConnection("jdbc:mysql://" + host("MYSQL_HOST") + ":3306/register_db",
                     System.getenv("MYSQL_USER"), System.getenv("MYSQL_PASSWORD")), new Sha256PasswordHasher());
         } catch (SQLException e) {
             throw new RuntimeException(e);
         }
+    }
+
+    private static String host(String variable) {
+        return System.getenv().getOrDefault(variable, "localhost");
     }
 
     private static void init(JavalinConfig config) {

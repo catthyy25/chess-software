@@ -14,7 +14,7 @@ infrastructure/
   adapters/          implementaciones de los ports
     serialization/   objeto a texto
     deserialization/ texto a objeto
-    persistence/     ficheros o MySQL
+    persistence/     MySQL
 Main                 une las piezas y define las rutas
 ```
 
@@ -161,19 +161,22 @@ rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq e3 0 1
 
 ## Cómo arrancar
 
-1. Abrir Docker Desktop y, en la raíz del proyecto, ejecutar `docker compose up -d`.
-2. Esperar unos 30 segundos a que MySQL arranque. Adminer se abre en `http://localhost:8091`.
-3. Arrancar el `Main` de cada servicio en IntelliJ. Para jugar como invitado en un solo ordenador bastan los de game-service y player-service. Para jugar con un amigo también hace falta match-service. Para registrarse o cambiar el perfil también hace falta player-service.
-4. Abrir la página en `http://localhost:8000`. El 8080 es solo el servicio, sin página.
+1. Abrir Docker Desktop y, en la raíz del proyecto, ejecutar `docker compose up -d --build`. La primera vez tarda unos minutos, porque descarga Java y Maven.
+2. Abrir la página en `http://localhost:8000`. Si dice que un servicio no está disponible, esperar unos segundos y recargar.
+3. Para ver la base de datos, abrir Adminer en `http://localhost:8091`.
 
-El proyecto compila con Java 27. register-service, login-service y match-service necesitan las variables de entorno `MYSQL_USER` y `MYSQL_PASSWORD` en su configuración de ejecución. La primera vez hay que arrancar antes register-service, que es quien crea la tabla `users`. El `.env` lo lee Docker, no Java.
+Después de cambiar código Java hay que repetir el mismo comando: `--build` mete el código nuevo en los contenedores. Los cambios en `frontend/public` se ven al recargar la página.
+
+El `.env` lo lee Docker y le pasa el usuario y la contraseña a cada servicio.
+
+Un servicio también se puede arrancar desde IntelliJ, con `MYSQL_USER` y `MYSQL_PASSWORD` en su configuración de ejecución, pero la página usa siempre el del contenedor.
 
 Prueba rápida en PowerShell:
 
 ```
-curl.exe -X POST localhost:8080/games
-curl.exe -X PUT localhost:8080/games/TU_ID/e2e4
-curl.exe localhost:8080/games/TU_ID/status
+curl.exe -X POST localhost:8000/games
+curl.exe -X PUT localhost:8000/games/TU_ID/e2e4
+curl.exe localhost:8000/games/TU_ID/status
 ```
 
 ## Problemas conocidos al arrancar
@@ -181,10 +184,11 @@ curl.exe localhost:8080/games/TU_ID/status
 | Síntoma | Causa y solución |
 |---|---|
 | El puerto 8080 está ocupado | Puede quedar un contenedor de Adminer con la configuración antigua. Ejecutar `docker compose up -d` para que pase al 8091 |
-| La página dice `The game service is not available`, o lo mismo con `player`, `register`, `login` o `match` | Ese servicio está parado. Arrancar su `Main` |
+| La página dice `The game service is not available`, o lo mismo con `player`, `register`, `login` o `match` | Ese servicio está arrancando o parado. Ver qué dice con `docker compose logs game-service` |
 | La página dice `404 Not Found` o `405 Not Allowed` al entrar | NGINX sigue con la configuración antigua. Ejecutar `docker compose restart nginx` |
 | Al registrarse o entrar, la página se recarga o sale `405 Not Allowed`, y no llega al tablero | El navegador guarda un JavaScript antiguo. Pulsar `F12`, clic derecho en recargar y elegir vaciar caché y volver a cargar |
-| La página dice `The player service is not available` al registrarse o guardar el perfil | Falta arrancar player-service. No se ha guardado nada |
+| La página dice `The player service is not available` al registrarse o guardar el perfil | player-service está parado. No se ha guardado nada |
 | `Communications link failure` | MySQL no está encendido. Primero Docker, después el servicio |
-| `Server Error` tras reiniciar Docker | register-service, login-service y match-service abren una sola conexión al arrancar. Reiniciarlos también |
+| `Server Error` tras reiniciar Docker | Los servicios abren una sola conexión con MySQL al arrancar. Ejecutar `docker compose restart` |
+| He cambiado el código y no se nota | El contenedor lleva el código anterior. Ejecutar `docker compose up -d --build` |
 | `docker compose down -v` no vacía la base de datos | Los datos están en la carpeta `db/mysql` del proyecto. Hay que borrar las filas en Adminer, o esa carpeta con Docker parado |

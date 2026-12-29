@@ -8,17 +8,15 @@ import software.ulpgc.playerservice.architecture.model.Player;
 import software.ulpgc.playerservice.architecture.ports.PlayerStore;
 import software.ulpgc.playerservice.architecture.operations.UpdatePlayerOperation;
 import software.ulpgc.playerservice.infrastructure.adapters.deserialization.JsonPlayerDeserializer;
-import software.ulpgc.playerservice.infrastructure.adapters.persistence.FilePlayerStore;
 import software.ulpgc.playerservice.infrastructure.adapters.serialization.JsonPlayerSerializer;
 
-import java.io.File;
 import java.util.Map;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
 public class UpdatePlayerOperationTest {
-    private final PlayerStore store = new FilePlayerStore(new File("players"));
+    private final PlayerStore store = new InMemoryPlayerStore();
     private final UseCase operation = new UpdatePlayerOperation(store, new JsonPlayerSerializer(), new JsonPlayerDeserializer());
     private final String id = UUID.randomUUID().toString();
 

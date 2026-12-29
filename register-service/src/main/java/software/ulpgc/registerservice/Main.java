@@ -38,7 +38,7 @@ public class Main {
     private static final UserSerializer responseSerializer = new JsonUserResponseSerializer();
     private static final UserDeserializer deserializer = new JsonUserDeserializer();
     private static final PasswordHasher hasher = new Sha256PasswordHasher();
-    private static final PlayerGateway players = new HttpPlayerGateway("http://localhost:8081");
+    private static final PlayerGateway players = new HttpPlayerGateway("http://" + host("PLAYER_HOST") + ":8081");
     private static final ProfileEditor editor = new ProfileEditor(hasher, players);
     private static final UserValidator validator = new UserValidator();
 
@@ -48,12 +48,16 @@ public class Main {
 
     private static UserStore createStore() {
         try {
-            Connection connection = DriverManager.getConnection("jdbc:mysql://localhost:3306/register_db",
+            Connection connection = DriverManager.getConnection("jdbc:mysql://" + host("MYSQL_HOST") + ":3306/register_db",
                     System.getenv("MYSQL_USER"), System.getenv("MYSQL_PASSWORD"));
             return new SqlUserStore(new SqlRunner(connection), new MySqlDialect());
         } catch (SQLException e) {
             throw new RuntimeException(e);
         }
+    }
+
+    private static String host(String variable) {
+        return System.getenv().getOrDefault(variable, "localhost");
     }
 
     private static void init(JavalinConfig config) {
